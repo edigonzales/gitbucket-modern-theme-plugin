@@ -1,0 +1,126 @@
+# Design notes
+
+## Reference and scope
+
+This theme applies the **Datenwerkstatt neutral design system, version 1.4** (standard theme `neutral-blue`) to GitBucket 4.48.0. The reference specifies a quiet working surface for data work: white working areas, neutral functional surfaces, a restrained slate-blue action colour, accessible status roles, a 4 px grid, visible keyboard focus and minimal decoration.
+
+The one deliberate typography change requested for this project is **Inter Variable instead of Source Sans 3** for the UI. The code face stays JetBrains Mono 2.304. Both fonts are bundled locally and documented in [FONT_PROVENANCE.md](FONT_PROVENANCE.md).
+
+GitBucket's existing AdminLTE 2.4.2 / Bootstrap 3.4.1 structure stays in place. This is a skin, not a replacement for GitBucket's server-rendered pages, JavaScript or permissions. There are no external fonts, CSS, JavaScript, icons or image requests.
+
+## Tokens
+
+The single source of truth is the `:root` block in [`src/theme/modern.css`](../src/theme/modern.css). Components consume semantic tokens rather than raw colour literals.
+
+### Typography
+
+| Token | Value / role |
+| --- | --- |
+| `--gbm-font-ui` | `"Inter Variable"`, system UI fallback, sans-serif |
+| `--gbm-font-code` | `"JetBrains Mono"`, system monospace fallback |
+| `--gbm-weight-regular` / `medium` / `semibold` / `strong` | 400 / 500 / 600 / 700 |
+| `--gbm-space-1` … `--gbm-space-16` | 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 px |
+
+Inter Variable is served as WOFF2 with `font-display: swap` and a normal/italic range of 100–900. Body copy is 16 px on a 16 px root with 1.5 line height. Form labels, navigation and table headers are 14 px; labels use medium weight and a unitless 1.42857143 line height. Headings use 600 with restrained letter-spacing. Code and diffs use JetBrains Mono at 14 px in their main editing/reading surfaces; metadata uses 12–13 px.
+
+### Colour roles
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--gbm-surface` | `#ffffff` | Working surfaces, inputs, panels |
+| `--gbm-surface-subtle` | `#f3f5f7` | Toolbars, table headers, code gutter, page wash |
+| `--gbm-surface-neutral` | `#eef1f4` | Neutral badges and quiet fills |
+| `--gbm-text` | `#25313c` | Main text |
+| `--gbm-text-secondary` | `#5b6673` | Metadata and help text |
+| `--gbm-border-subtle` | `#d9dfe5` | Dividers |
+| `--gbm-border-control` | `#7c8793` | Recognisable control outline |
+| `--gbm-action-bg` / `--gbm-action-bg-hover` / `--gbm-action-bg-pressed` | `#2b5c8a` / `#234e75` / `#1d4162` | Primary action |
+| `--gbm-action-fg` | `#ffffff` | Text on primary action |
+| `--gbm-link` / `--gbm-link-hover` | `#2b5c8a` / `#234e75` | Links |
+| `--gbm-selection-bg` / `--gbm-selection-fg` / `--gbm-selection-border` | `#eaf1f8` / `#2b5c8a` / `#2b5c8a` | Selected navigation and active filters |
+| `--gbm-focus-ring` | `#0b5fff` | Keyboard focus ring |
+| `--gbm-info-fg` / `bg` | `#245c83` / `#ecf3f9` | Information |
+| `--gbm-success-fg` / `bg` | `#276749` / `#ebf5ef` | Success / open status |
+| `--gbm-warning-fg` / `bg` | `#8a5700` / `#fff4db` | Warning |
+| `--gbm-error-fg` / `bg` | `#b42318` / `#fef3f2` | Error |
+| `--gbm-danger-bg` / hover / pressed | `#b42318` / `#912018` / `#751a14` | Destructive confirmation |
+| `--gbm-disabled-bg` / `--gbm-disabled-text` | `#eceff2` / `#626d79` | Disabled controls (explicit colours, not opacity) |
+
+Info, success, warning and error are separate roles. `--gbm-danger-*` is reserved for destructive actions. Status is never conveyed only by colour: status labels retain words, issue state has "Open"/"Closed" text, and added/deleted diff lines carry both a background and a solid inset line at the start of the code cell.
+
+### Geometry and elevation
+
+| Token | Value |
+| --- | --- |
+| `--gbm-radius-control` | 4 px for controls, menus, dialogs, panes |
+| `--gbm-border-width` | 1 px |
+| `--gbm-selection-width` | 2 px inset selection contour |
+| `--gbm-control-min-height` | 40 px |
+| `--gbm-control-compact-min-height` | 32 px |
+| `--gbm-touch-target-min-size` | 44 px for coarse pointers |
+| `--gbm-focus-width` | 3 px |
+| `--gbm-focus-offset` | 2 px |
+| `--gbm-header-height` | 56 px |
+| `--gbm-sidebar-width` | 232 px |
+| `--gbm-shadow-floating` | Two-layer soft shadow, only for floating menus, tooltips, dialogs/facebox |
+| `--gbm-shadow-none` | `none` for ordinary panels |
+
+Cards do not receive shadows. The sidebar, header, panels, tables, file lists and comment panels are separated by borders and spacing. The sign-in card uses a border only.
+
+### Syntax and diff roles
+
+Code uses the semantic syntax tokens `--gbm-code-keyword`, `--gbm-code-type`, `--gbm-code-string`, `--gbm-code-number`, `--gbm-code-comment` and `--gbm-code-punctuation`; these deliberately reuse the muted blue/green/amber family. The existing Google Code Prettify classes (`.kwd`, `.typ`, `.str`, `.com`, `.pun`, …) are mapped to them for both source and diff views.
+
+Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, `--gbm-diff-del-line` and `--gbm-diff-context-bg`. Added code additionally gets an inset green line, deleted code an inset red line; old/new line numbers remain available. Diffs scroll inside their own `.diffText` container rather than widening the page.
+
+## Shell and layout
+
+- The header is a white 56 px bar with a single subtle bottom separator. GitBucket's logo and wording remain; no replacement brand is introduced.
+- The sidebar is a light neutral column (232 px, a small adaptation from GitBucket's 230 px baseline to keep the existing AdminLTE geometry) with a 1 px separator. Links are 14 px medium-weight, have 40 px rows and 4 px corners.
+- The **current navigation item** uses both a light selection fill and a 2 px inset selection contour. It is not marked only by a coloured bar. Hover is neutral.
+- The standard page uses a white working surface with 24 px vertical / 28 px horizontal content padding. At widths below 768 px the header stacks into two 56 px rows, the sidebar becomes an off-canvas panel and the content padding becomes 16 px. The mobile menu slides in over the page; the desktop sidebar-collapse behaviour is retained.
+- The focus ring is `3px solid var(--gbm-focus-ring)` with a 2 px offset. A more specific rule for header and sidebar links keeps the ring outside these navigation containers. Form inputs combine the ring with a distinct border colour.
+- Links inside running prose (Markdown, discussion text, readme paragraphs) are always underlined; navigation and button-shaped links are not. No visited colour is introduced.
+
+## Component mapping
+
+| GitBucket / Bootstrap element | Theme treatment |
+| --- | --- |
+| `.btn`, `.btn-default` | 40 px secondary buttons with a visible control border; white surface, neutral hover, explicit disabled roles |
+| `.btn-success`, `.btn-primary` | Primary action: slate-blue fill (not green), white text, darker hover/pressed states |
+| `.btn-danger` | Filled destructive confirmation; destructive meaning is also in the text |
+| `.btn-sm` | 32 px compact buttons for dense toolbars |
+| `.nav-tabs` | Underlined tab strip; active tab has light selection fill and the selection contour, no colour-only cue |
+| `.nav-pills` / issue filters | Rounded 4 px filter links; active filter uses the same selection fill + contour |
+| `.label-*`, `.badge` | Small 4 px status labels; AdminLTE status colours are replaced by light semantic pairs with dark-enough foreground contrast. Issue label colours keep GitBucket's inline contrast-aware colours. |
+| `.form-control` | 40 px control, 1 px control outline, 4 px radius, white surface, explicit focus/readonly/disabled/error states |
+| `.panel`, `.box-header`, `.box-content-bottom` | White surfaces with 1 px borders; subtle headers; no card shadows |
+| `.alert-*` | Full notice surface using the corresponding light status pair; text/alias links remain readable; no decorative side stripe |
+| `.dropdown-menu` | Floating white menu, 1 px border, 4 px radius, one soft shadow, 44 px-coarse-pointer targets where applicable |
+| `#facebox` / Bootstrap modal | 4 px corners, 24 px internal spacing, floating shadow, clear close control |
+| `.markdown-body` | Readable 16 px prose, 1.75 rem page-like h1 inside README, section borders, code blocks, table borders and underlined prose links |
+| `.box-header` / source file viewer | Box header plus code pane; JetBrains Mono, 14 px, line-number gutter, horizontal internal scroll at small widths |
+| `.issue-comment-box` | Bordered panel with subtle header, 16–18 px body padding, readable metadata |
+| `.diff-outside` / `table.diff` | File header, diff stat, light add/delete rows, syntax tokens, no hover yellow flash; internal horizontal scroll; 1024/390 layouts keep controls visible |
+| Admin forms (`/admin/system`, repo settings) | Existing Bootstrap form-horizontal grids remain; labels, controls, hints, tabs, dividers and primary save button use the shared theme |
+
+### GitBucket-specific adaptations
+
+- **`.btn-success` is the primary action in GitBucket templates.** It is mapped to the design system's action role rather than to a green fill. `.label-success` stays a status success role.
+- **AdminLTE uses `!important` for status colours and sidebar count badges.** The theme re-asserts its light status pairs and neutral count badges with scoped `!important` declarations. Other `!important` uses are limited to overriding GitBucket's inline 24 px toolbar height, inline header icon colours and a few layout values that would otherwise clip the theme; they are commented in the stylesheet where they occur.
+- **The Markdown page heading** is 28 px with a restrained bottom divider, while section headings use a 22 px/18 px hierarchy. This keeps README pages readable without turning every block into a card.
+- **Selected tabs** use the design system's selection fill and contour. They deliberately do not use a saturated underline only, so the state remains clear without relying on hue alone.
+- **Responsive tables:** at 390 px the repository file table and diff table scroll inside their own boxes; the page itself does not widen. Diff file headers become a wrapping flex row so "Ignore Space", "Show notes" and "View" remain reachable. Mobile issue/PR search clears the floated tabs and uses a full-width input group.
+
+## Accessibility notes
+
+- Text, control and state contrast targets follow WCAG 2.2 AA. The tokens match the reference palette; the reference appendix's computed pairs are the baseline. The Playwright suite additionally recomputes contrast for the core token pairs it uses (see [verification.md](verification.md)).
+- Focus is visible with a 3 px ring, also for links in the header and sidebar. No global `outline: none` is used to hide focus.
+- Inputs keep labels and native semantics. Required fields are not marked with asterisks; no required field is hidden. Error text is also a text message, not only a red border.
+- Contrast and status are backed by labels or shape: "Open"/"Closed", plus/minus diff region cues, input borders and focus contours.
+- Touch/coarse-pointer rules raise button, input, navigation and menu rows to at least 44 px.
+- No claim of full WCAG conformance is made. A full manual audit, screen-reader check and cross-browser pass remain open.
+
+## Deliberate omissions (out of scope)
+
+No Dark Mode, no new navigation hierarchy, no JavaScript-driven layout, no custom frontend framework or build step, no external icon set, no plugin JAR and no business plugin UI. Those belong to later phases; the tokens are ready to be reused by them.
