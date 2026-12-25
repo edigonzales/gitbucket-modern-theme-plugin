@@ -1,11 +1,13 @@
 # Theme verification record
 
-Executed on **2026-12-25** against the real local GitBucket preview.
+Executed on **2026-12-25** against the real local GitBucket preview; last updated after the brand-blue header change.
 
 ## Source revisions tested
 
 - Theme CSS/fonts: `1ad9603` (`feat: add modern light theme and local fonts`)
 - Theme tests/screenshots: `afb3edd` (`test: add real GitBucket theme validation and screenshots`)
+- Blue header CSS: `96079f5` (`feat: apply brand-blue header with accessible contrast`)
+- Blue header tests/screenshots: `d0b2fea` (`test: cover accessible blue header and refresh screenshots`)
 - Infra runtime/fixtures: `f6d72fd` (`feat: add pinned GitBucket runtime and synthetic fixtures`)
 
 The commits after those revisions are documentation/agent-guidance changes only; they do not alter the tested runtime or CSS.
@@ -28,32 +30,35 @@ The commits after those revisions are documentation/agent-guidance changes only;
 | `./scripts/seed.sh` | `gitbucket-infra` | Exit 0; 2 users, 1 group, 3 repositories, 2 non-PR issues and 1 PR. A second run exited 0 without duplicate data and without changing the GitBucket container ID. |
 | `./scripts/smoke-test.sh` | `gitbucket-infra` | Exit 0; **23 PASS / 0 FAIL** runtime assertions. |
 | `node tests/p0-live-css.mjs` | `gitbucket-modern-theme-plugin` | Exit 0; four PASS lines: token change after refresh, token restoration, admin toggle off, admin toggle on. GitBucket container ID and `StartedAt` unchanged. |
-| `npm run test:theme` | `gitbucket-modern-theme-plugin` | Exit 0; **10 passed, 0 failed** in 1.3 minutes (one worker, Chromium). |
+| `npm run test:theme` | `gitbucket-modern-theme-plugin` | Exit 0; **11 passed, 0 failed** in 1.9 minutes (one worker, Chromium; latest run after the blue header change). |
 | `docker compose down` then `docker compose up -d` | `gitbucket-infra` | Earlier P0 run passed: issue #1 and PR #3 (including head SHA) persisted; the native CSS import was retained. |
 | `THEME_DIR=/tmp/does-not-exist docker compose ... up --no-start` | `gitbucket-infra` | Earlier P0 negative check failed as intended with `bind source path does not exist`; no empty directory was created. |
 
 The final local preview was left running after the checks, healthy and with the theme import enabled.
 
+An operational mount detail was handled during this pass: switching Git branches temporarily replaced the theme directory, after which Docker Desktop's existing Caddy bind mount was empty and `/__theme/modern.css` returned 404. `docker compose restart caddy` (in `gitbucket-infra`) restored the read-only mount; GitBucket was not restarted. Normal CSS edits do not need this and no rebuild is involved. The theme README documents the remedy.
+
 ## Playwright tests executed
 
-`npm run test:theme` passed these ten tests (one worker, no retries):
+`npm run test:theme` passed these eleven tests (one worker, no retries):
 
 1. **Capture standard-theme baseline and themed screenshots at 1440, 1024 and 390 px** — disables the theme through GitBucket's native admin form, captures all four required views at 1440×900, 1024×768 and 390×844, enables the theme again, recaptures the same fixtures/viewports, and restores it in `finally`.
 2. **Capture additional real views, login, admin, dropdown, dialog and mobile menu** — login page (anonymous), source view, issue list, PR conversation, repository settings, admin system settings, open Watching dropdown, fork facebox dialog, and the 390 px mobile navigation drawer.
 3. **Capture themed responsive screenshots at 1024 and 390 px** — the four required views at the two narrower viewports.
-4. **Load local fonts and tokens without external requests** — checks the actual request/response log for same-origin-only traffic and successful `/__theme/` CSS and Inter/JetBrains font responses; checks `document.fonts`, the token values, `no-store` and CSS MIME, no remote `url()`/`@import` in the CSS, and computes nine targeted token contrast ratios.
-5. **Login keeps keyboard focus visible, labels associated and errors readable** — checks initial autofocus and Tab order on the login form, the 3 px / 2 px blue focus ring on username, password and submit; submits a wrong password, checks the readable error and its error role, then signs in successfully.
-6. **Renders and navigates the core repository, issue and pull-request views** — Dashboard → Repositories → repository README; Java source render (20 lines, syntax token colours); commit history (four rows, non-wrapping dates); issue list search (`We've found 1 issue`) → issue detail comments/labels; pull requests → conversation → Files Changed → three real diff files and the addition background colour.
-7. **Keeps dropdowns, the fork dialog, the clone control and copy interaction working** — opens/closes the Watching and branch menus, opens/closes the fork facebox dialog, reads the clone URL, clicks the copy control and reads the value back from the clipboard.
-8. **Keeps repository settings and administration pages styled and operable** — checks the admin plugins page and a real GitBucket plugin panel, repository settings tabs, the existing description value, a 40 px input and the Apply button.
-9. **Keeps responsive pages usable with internal scrolling and an opening mobile menu** — asserts no page-level horizontal overflow at 1024 and 390 px for five views; checks internal horizontal scrolling for the file table, diff text and source view; opens the mobile sidebar from the header toggle.
-10. **Renders the displayed theme surface in the real admin page** — verifies the native `userDefinedCss` value, primary button colour, label association, Inter body font, page wash colour and no page-level horizontal overflow.
+4. **Load local fonts and tokens without external requests** — checks the actual request/response log for same-origin-only traffic and successful `/__theme/` CSS and Inter/JetBrains font responses; checks `document.fonts`, the token values, `no-store` and CSS MIME, no remote `url()`/`@import` in the CSS, and computes 16 targeted token contrast ratios (including the header palette).
+5. **Uses the brand-blue header with readable controls, white focus rings and light dropdowns** — verifies the computed header/logo/navbar background `#2b5c8a`, white title/nav/icon/caret colours, white search field with dark text and secondary placeholder, hover state, keyboard focus rings on logo/search/top-level nav, a white floating dropdown menu with dark entries, and the blue two-row header at 390 px.
+6. **Login keeps keyboard focus visible, labels associated and errors readable** — checks initial autofocus and Tab order on the login form, the 3 px / 2 px blue focus ring on username, password and submit; submits a wrong password, checks the readable error and its error role, then signs in successfully.
+7. **Renders and navigates the core repository, issue and pull-request views** — Dashboard → Repositories → repository README; Java source render (20 lines, syntax token colours); commit history (four rows, non-wrapping dates); issue list search (`We've found 1 issue`) → issue detail comments/labels; pull requests → conversation → Files Changed → three real diff files and the addition background colour.
+8. **Keeps dropdowns, the fork dialog, the clone control and copy interaction working** — opens/closes the Watching and branch menus, opens/closes the fork facebox dialog, reads the clone URL, clicks the copy control and reads the value back from the clipboard.
+9. **Keeps repository settings and administration pages styled and operable** — checks the admin plugins page and a real GitBucket plugin panel, repository settings tabs, the existing description value, a 40 px input and the Apply button.
+10. **Keeps responsive pages usable with internal scrolling and an opening mobile menu** — asserts no page-level horizontal overflow at 1024 and 390 px for five views; checks internal horizontal scrolling for the file table, diff text and source view; opens the mobile sidebar from the header toggle.
+11. **Renders the displayed theme surface in the real admin page** — verifies the native `userDefinedCss` value, primary button colour, label association, Inter body font, page wash colour and no page-level horizontal overflow.
 
 ## Responsive results
 
-- 1440×900: all four required views fit the page width; captured for baseline and theme.
+- 1440×900: all four required views fit the page width; captured for baseline and theme. The blue header, white foreground, search field, hover and focus states were checked in the browser.
 - 1024×768: the theme's shell, content, tabs, buttons and controls fit; diff/source content scrolls inside its own region. No page-level horizontal overflow.
-- 390×844: header stacks to 112 px, sidebar is off-canvas and can be opened from the header; content uses 16 px padding. No page-level horizontal overflow at 390 px.
+- 390×844: the blue header stacks to two 56 px rows; sidebar is off-canvas and can be opened from the header; content uses 16 px padding. No page-level horizontal overflow at 390 px.
   - Repository file table becomes an internal horizontal scroller at 390 px (minimum content width 660 px) instead of squeezing names/messages.
   - Diff blocks scroll horizontally inside `.diffText`; diff file headers wrap the Ignore Space / Show notes / View controls instead of clipping them.
   - Source `.prettyprint` blocks scroll horizontally.
@@ -70,6 +75,7 @@ The final local preview was left running after the checks, healthy and with the 
 - `docs/screenshots/after/`: 21 files — the same 12 fixtures/viewports with the theme, plus login, source Java file, issue list, PR conversation, repository settings, admin system settings, open Watching dropdown (1440×900), fork dialog (1440×900) and mobile menu (390×844).
 
 The before/after pairs use the same seeded issue/PR/repository, same browser, same viewport and same logged-in demo user. The screenshot test's native admin toggle restores the theme after the run.
+All after screenshots were regenerated after the brand-blue header change; the before set remains the unmodified standard GitBucket appearance.
 
 ## Contrast checks (tokens, computed in the browser)
 
@@ -86,6 +92,13 @@ The test reads these custom-property pairs and computes WCAG relative-luminance 
 | success `#276749` on `#ebf5ef` | 4.5:1 | 6.03:1 |
 | warning `#8a5700` on `#fff4db` | 4.5:1 | 5.58:1 |
 | error `#b42318` on `#fef3f2` | 4.5:1 | 6.05:1 |
+| header foreground `#ffffff` on `#2b5c8a` | 4.5:1 | 7.00:1 |
+| header foreground `#ffffff` on hover `#234e75` | 4.5:1 | 8.68:1 |
+| header foreground `#ffffff` on pressed `#1d4162` | 4.5:1 | 10.58:1 |
+| header focus ring `#ffffff` on `#2b5c8a` | 3:1 | 7.00:1 |
+| header search text `#25313c` on `#ffffff` | 4.5:1 | 13.26:1 |
+| header search placeholder `#5b6673` on `#ffffff` | 4.5:1 | 5.84:1 |
+| header boundary `#2b5c8a` against `#ffffff` | 3:1 | 7.00:1 |
 
 The suite's assertions use the same minimum thresholds. The design-system reference's appendix was the source of the semantic roles; the test recomputes the values from the live CSS custom properties. Issue-label colours (for example GitBucket's `enhancement` label) are inline, contrast-aware colours generated by GitBucket and were not replaced.
 
@@ -101,6 +114,7 @@ The suite's assertions use the same minimum thresholds. The design-system refere
 - The Caddy image's file capability made `cap_drop: ALL` fail at container exec. Removed only that capability drop for Caddy and kept `no-new-privileges`; documented the exception.
 - The header's inline black icon colours and the sign-in panel shadow were corrected to token roles/neutral styling in the theme.
 - Issue search results use a separate result layout, not the issues table; the test now asserts the real "We've found 1 issue" text and result link. Highlight marks use the warning token.
+- The header was recoloured from white to Datenwerkstatt action blue at the user's request. Logo mark, wording, navigation, carets/icons and focus states were switched to white or darker header tones; the search field became white; header dropdowns remain white. The new header test and token contrast checks cover this, and all after screenshots were regenerated.
 
 ## Not executed / remaining limits
 

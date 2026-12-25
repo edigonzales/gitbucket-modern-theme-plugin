@@ -1,6 +1,6 @@
 # GitBucket Modern Theme
 
-A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gitbucket/gitbucket/releases/tag/4.48.0). It gives GitBucket a calm, modern developer-tool surface based on the Datenwerkstatt neutral design system: white working surfaces, subtle slate-blue actions, clear focus states and locally hosted Inter Variable typography.
+A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gitbucket/gitbucket/releases/tag/4.48.0). It gives GitBucket a calm, modern developer-tool surface based on the Datenwerkstatt neutral design system: a brand-blue header, white working surfaces, subtle slate-blue actions, clear focus states and locally hosted Inter Variable typography.
 
 The theme is independent of the GitBucket source tree. It is loaded live through the sibling [gitbucket-infra](https://github.com/edigonzales/gitbucket-infra) development environment; no fork, WAR patch or plugin build is required. A packaged plugin JAR is deliberately out of scope for this phase.
 
@@ -36,6 +36,8 @@ That is the whole loop. Caddy serves the read-only theme directory at `/__theme/
 ```
 
 No Docker rebuild, WAR change, plugin compilation or GitBucket restart is part of this loop. Fonts and CSS stay in this repository. The infra environment mounts `src/theme` read-only.
+
+On macOS/Docker Desktop, switching to a branch that temporarily replaces the `src/theme` directory while the stack is running can leave Caddy's bind mount empty. If `/__theme/modern.css` then returns 404, refresh only the mount with `cd ../gitbucket-infra && docker compose restart caddy`. Normal CSS edits need no restart and GitBucket itself never needs to be restarted for this.
 
 ### Return to the standard GitBucket theme
 
@@ -96,6 +98,7 @@ All theme values are CSS custom properties on `:root`, with the `--gbm-` prefix.
 | Status | `--gbm-info-*`, `--gbm-success-*`, `--gbm-warning-*`, `--gbm-error-*`, `--gbm-danger-*` |
 | Code and diff | `--gbm-code-bg`, `--gbm-code-keyword`, `--gbm-code-type`, `--gbm-code-string`, `--gbm-code-comment`, `--gbm-diff-add-bg`, `--gbm-diff-del-bg` |
 | Spacing and geometry | `--gbm-space-1` … `--gbm-space-16`, `--gbm-radius-control`, `--gbm-control-min-height`, `--gbm-focus-width`, `--gbm-focus-offset` |
+| Header chrome | `--gbm-header-bg`, `--gbm-header-bg-hover`, `--gbm-header-bg-pressed`, `--gbm-header-fg`, `--gbm-header-border`, `--gbm-header-focus-ring`, `--gbm-header-input-*` |
 | Shell and elevation | `--gbm-header-height`, `--gbm-sidebar-width`, `--gbm-shadow-floating` |
 
 The tokens are intentionally available for a future INTERLIS or GRETL plugin, without introducing a shared UI library now.
@@ -129,10 +132,11 @@ Requirements for this optional runner: Node.js 22 and npm on the developer host.
 
 The suite:
 
-- captures the standard-theme baseline and themed 1440×900 screenshots for Dashboard, Repository Code, Issue Detail and Pull Request Diff using the same fixtures;
-- captures themed 1024×768 and 390×844 screenshots and checks for page-level horizontal overflow;
+- captures the standard-theme baseline and themed screenshots at 1440×900, 1024×768 and 390×844 for Dashboard, Repository Code, Issue Detail and Pull Request Diff using the same fixtures;
+- checks for page-level horizontal overflow and the themed screenshots at the narrower screen sizes;
 - verifies that diff, source and file-list areas scroll inside their own regions on narrow screens;
-- checks local Inter Variable / JetBrains Mono loading, local-only network requests, CSS MIME/no-store headers and the token palette;
+- checks local Inter Variable / JetBrains Mono loading, local-only network requests, CSS MIME/no-store headers, the token palette and the brand-blue header's text, icon, search, hover and focus colours;
+- verifies that header dropdowns stay light with dark text and that the blue header remains intact at 390 px;
 - checks keyboard focus rings on the login form, login error state, labels, search form, navigation, tabs, dropdown, fork dialog, clone copy control, settings and administration;
 - calculates targeted WCAG contrast ratios for core token pairs;
 - toggles the theme only through GitBucket's native admin setting and restores it in `finally` blocks.
