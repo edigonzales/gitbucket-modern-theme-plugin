@@ -16,6 +16,16 @@ const TOKEN_NAMES = [
   '--gbm-selection-bg',
   '--gbm-selection-fg',
   '--gbm-focus-ring',
+  '--gbm-header-bg',
+  '--gbm-header-bg-hover',
+  '--gbm-header-bg-pressed',
+  '--gbm-header-fg',
+  '--gbm-header-border',
+  '--gbm-header-focus-ring',
+  '--gbm-header-input-bg',
+  '--gbm-header-input-fg',
+  '--gbm-header-input-placeholder',
+  '--gbm-header-input-border-focus',
   '--gbm-success-fg',
   '--gbm-success-bg',
   '--gbm-warning-fg',
@@ -141,6 +151,11 @@ test('loads local fonts and tokens without external requests', async ({ browser 
     expect(tokens['--gbm-action-bg']).toBe('#2b5c8a');
     expect(tokens['--gbm-action-fg']).toBe('#ffffff');
     expect(tokens['--gbm-focus-ring']).toBe('#0b5fff');
+    expect(tokens['--gbm-header-bg']).toBe('#2b5c8a');
+    expect(tokens['--gbm-header-fg']).toBe('#ffffff');
+    expect(tokens['--gbm-header-focus-ring']).toBe('#ffffff');
+    expect(tokens['--gbm-header-input-bg']).toBe('#ffffff');
+    expect(tokens['--gbm-header-input-fg']).toBe('#25313c');
     expect(tokens['--gbm-radius-control']).toBe('4px');
     expect(tokens['--gbm-focus-width']).toBe('3px');
     expect(tokens['--gbm-focus-offset']).toBe('2px');
@@ -158,6 +173,13 @@ test('loads local fonts and tokens without external requests', async ({ browser 
       ['--gbm-error-fg', '--gbm-error-bg', 4.5, 'error status'],
       ['--gbm-focus-ring', '--gbm-surface', 3, 'focus ring'],
       ['--gbm-border-control', '--gbm-surface', 3, 'control border'],
+      ['--gbm-header-fg', '--gbm-header-bg', 4.5, 'header navigation'],
+      ['--gbm-header-fg', '--gbm-header-bg-hover', 4.5, 'header hover'],
+      ['--gbm-header-fg', '--gbm-header-bg-pressed', 4.5, 'header pressed/active'],
+      ['--gbm-header-focus-ring', '--gbm-header-bg', 3, 'header focus ring'],
+      ['--gbm-header-input-fg', '--gbm-header-input-bg', 4.5, 'header search text'],
+      ['--gbm-header-input-placeholder', '--gbm-header-input-bg', 4.5, 'header search placeholder'],
+      ['--gbm-header-bg', '--gbm-surface', 3, 'header boundary against the page'],
     ];
     for (const [foreground, background, minimum, label] of textPairs) {
       const ratio = contrast(tokens[foreground], tokens[background]);
@@ -166,6 +188,93 @@ test('loads local fonts and tokens without external requests', async ({ browser 
   } finally {
     await context.close();
   }
+});
+
+test('uses the brand-blue header with readable controls, white focus rings and light dropdowns', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/datenwerkstatt/civic-data');
+
+  const header = page.locator('.main-header');
+  const logo = page.locator('.main-header > .logo');
+  const navbar = page.locator('.main-header .navbar');
+  const topLink = navbar.locator('.nav > li > a', { hasText: 'Pull requests' }).first();
+  const search = page.locator('#navbar-search-input');
+
+  await expect(header).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+  await expect(logo).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+  await expect(navbar).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(topLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+
+  const iconAndCaret = await page.evaluate(() => {
+    const icon = document.querySelector('.main-header .navbar .nav > li > a .octicon')!;
+    const caret = document.querySelector('.main-header .navbar .nav > li > a .caret')!;
+    return {
+      icon: getComputedStyle(icon).color,
+      caret: getComputedStyle(caret).color,
+      caretBorder: getComputedStyle(caret).borderTopColor,
+    };
+  });
+  expect(iconAndCaret.icon).toBe('rgb(255, 255, 255)');
+  expect(iconAndCaret.caret).toBe('rgb(255, 255, 255)');
+  expect(iconAndCaret.caretBorder).toBe('rgb(255, 255, 255)');
+
+  await expect(search).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(search).toHaveCSS('color', 'rgb(37, 49, 60)');
+  expect(
+    await search.evaluate((element) => getComputedStyle(element, '::placeholder').color),
+  ).toBe('rgb(91, 102, 115)');
+
+  await topLink.hover();
+  await expect(topLink).toHaveCSS('background-color', 'rgb(35, 78, 117)');
+  await expect(topLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.mouse.move(700, 300);
+  await expect(topLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('Tab');
+  await expect(logo).toBeFocused();
+  expect(
+    await logo.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [style.outlineColor, style.outlineWidth, style.outlineOffset];
+    }),
+  ).toEqual(['rgb(255, 255, 255)', '3px', '2px']);
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(search).toBeFocused();
+  expect(await search.evaluate((element) => getComputedStyle(element).outlineColor)).toBe(
+    'rgb(255, 255, 255)',
+  );
+
+  await page.keyboard.press('Tab');
+  await expect(topLink).toBeFocused();
+  expect(await topLink.evaluate((element) => getComputedStyle(element).outlineColor)).toBe(
+    'rgb(255, 255, 255)',
+  );
+
+  const trigger = page
+    .locator('.main-header .navbar-custom-menu .navbar-nav > li.dropdown > a.dropdown-toggle.menu')
+    .first();
+  await trigger.click();
+  const menu = page.locator('.main-header .navbar-custom-menu li.dropdown.open > .dropdown-menu').first();
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(
+    'rgb(255, 255, 255)',
+  );
+  const firstMenuLink = menu.locator('a').first();
+  await expect(firstMenuLink).toHaveCSS('color', 'rgb(37, 49, 60)');
+  await page.keyboard.press('Escape');
+  await page.locator('body').click({ position: { x: 700, y: 800 } });
+  await expect(menu).toBeHidden();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForPage(page, '/datenwerkstatt/civic-data');
+  await expect(header).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+  await expect(navbar).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test('login keeps keyboard focus visible, labels associated and errors readable', async ({ page }) => {
