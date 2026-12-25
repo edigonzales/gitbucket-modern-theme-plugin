@@ -50,6 +50,8 @@ The import must stay **unquoted**. GitBucket 4.48.0 HTML-escapes double quotes i
 
 The theme setting is initialized once by the infra environment. It is saved in the named volume's `gitbucket.conf`, so a cleared setting stays cleared after a normal `docker compose down` / `up`; a fresh volume (`down -v`) initializes it again.
 
+For a side-by-side comparison without toggling, the infra repository provides an optional stock-theme GitBucket instance at <http://localhost:8081> with the same synthetic fixtures. See the "Side-by-side original preview" section in the [infra README](../gitbucket-infra/README.md).
+
 ## Repository layout
 
 ```text
