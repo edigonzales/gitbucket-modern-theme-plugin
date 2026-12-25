@@ -5,20 +5,27 @@ description: Validate the GitBucket modern theme in a real running installation 
 
 # Theme validation workflow
 
-Use this workflow for visual and functional verification. Use `gitbucket-theme-development` to make the CSS change; do not treat a stylesheet read-through as validation.
+Use this workflow for visual and functional verification. Use `gitbucket-theme-development` to make the CSS change; a stylesheet read-through is not validation.
+
+## Current reproduced setup
+
+- Start the real preview in the sibling infra repository: `docker compose up -d --build`, then `./scripts/seed.sh`. The preview is `http://localhost:8080/` by default. Synthetic demo user `mira` / `demo-user-password`; admin `root` / `root` (local demo only). Do not add those credentials to tracked files beyond the documented README defaults.
+- From this repository, run `npm ci` once, `npm run test:install` once (Chromium download), then `npm run test:theme`. The runner targets `GITBUCKET_URL` when set, otherwise `http://localhost:8080`. It uses Playwright 1.66.1 with Chromium 161 and Node 22 (test-only; normal preview does not require Node).
+- The suite drives only real GitBucket pages. It uses the native admin toggle (not a mock or direct config edit) for baseline/themed switching and restores the import in `finally`.
+- Screenshots go to `docs/screenshots/before/` and `docs/screenshots/after/`. Required names are `{dashboard,repo-code,issue-detail,pr-diff}-1440x900.png`; themed responsive captures use `-1024x768` and `-390x844`. Additional captures include login, source file, issue list, PR conversation, settings, admin, dropdown, fork dialog and mobile menu.
 
 ## Procedure
 
-1. Confirm Docker is running and the real preview is available from the sibling infra repository. Read the current README and `docs/verification.md` for the supported commands. Use the real GitBucket application, not a static replica, and synthetic demo fixtures only.
-2. Capture the standard-theme baseline when a before/after comparison is needed: turn off the native user-defined CSS import (or use the documented preview toggle) and leave data untouched. Capture the same URLs, fixture state, viewport and login state as the themed run. Restore the theme afterward. Store baseline and themed images under `docs/screenshots/` with stable descriptive names.
-3. Run the documented Playwright check against the running preview. Cover the required pages and states: login, dashboard/repository list, repository code tree, source/file view, issue list/detail, pull-request list and diff, settings and administration, dialogs/dropdowns/alerts. Include at least the primary 1440×900 viewport, approximately 1024 px and 390 px widths. Tables and code may scroll internally, but the page must remain usable.
-4. Check interactions and semantics, not only pixels: login or reusable session, opening repositories and source files, tabs, dropdown/Clone control, at least one dialog, one form submission or field state, visible readable diffs and keyboard focus. Check for failed theme CSS/font requests, console errors introduced by the theme and page-level horizontal overflow.
-5. Inspect screenshots yourself and correct visible defects. Re-run the affected check after a correction. Record the exact command, exit code, Git revision, date, browser/runtime versions, viewports, fixture seed and which checks passed, failed or were skipped. Do not claim an accessibility audit or pixel-perfect coverage when only targeted checks ran.
-6. Keep the test setup small and reproducible. The normal preview still requires only Docker Compose and Git; the browser runner is for validation. Do not add a large pixel-diff framework or broad cross-browser matrix in P1.
+1. Confirm Docker is running, the preview is reachable and the synthetic fixtures exist (`./scripts/smoke-test.sh` in the infra repository). Read `docs/verification.md` and `docs/design.md` for current coverage and known limits.
+2. Run `npm run test:theme` (or a targeted `npx playwright test -g "<test name>"`). Do not rely on a prior run's state: every test that needs the theme enables it through the native admin setting. If a test fails, inspect the Playwright error context/screenshot; fix the product issue or the assertion, not the reported result.
+3. The suite should cover: real admin toggle baseline/themed pairs with identical fixtures/viewports, 1440×900 plus 1024×768 and 390×844 page-level overflow checks, internal diff/source/file-table scrolling, local Inter/JetBrains font loading, same-origin requests, cache/MIME headers, token values and targeted token contrast, login/keyboard focus/error state, navigation/search, tabs, dropdowns, fork facebox dialog, clone copy via clipboard permission, issues/PR diff and admin/repo settings.
+4. Inspect the generated after screenshots (at least the four required 1440×900 and the mobile diff/repo views) for layout defects that assertions might miss. Add a check for a fixed defect if it is not already covered.
+5. Record in `docs/verification.md` the exact command, exit code, date, browser/runner version, Git revision, viewports, executed tests and skipped/unverified areas. Keep baseline and after screenshot sets in the repository for comparison.
+6. Leave the native admin setting enabled for the running preview after the test. Do not clean up with `docker compose down -v`; that destroys the synthetic data. Do not commit `test-results` or `playwright-report`.
 
-## Guardrails
+## Manual alternatives and limits
 
-- Do not use real data, secrets, cookies or personal screenshots. The documented local demo login is not a production credential.
-- Do not generate an after image from a page with stale cached CSS; verify the computed style reflects the current live file.
-- Do not hide a skipped browser check behind a passing HTTP check. If no browser runner is available, document exactly what could not be tested and leave a copy/paste command for it.
-- Do not overstate WCAG AA compliance. Report measured contrast checks and targeted keyboard/state checks separately from a full audit.
+- The optional diagnostics are `node tests/toggle-theme.mjs off|on` (same admin UI) and `node tests/p0-live-css.mjs` (records a token, edits the local CSS, refreshes, verifies the computed style, restores it and toggles the native import). They use the same local demo credentials.
+- If Playwright cannot run, use a real browser, the native admin toggle, computed styles and `curl` for headers, and document exactly what was not checked. A passing HTTP check is not visual validation.
+- P1 was validated only in Chromium; Firefox, WebKit, a screen-reader pass, full keyboard trap auditing of existing third-party dialogs and a complete WCAG audit remain open. Do not state or imply they passed.
+- `docs/verification.md` is the report of record; keep it factual and separate executed tests from planned or skipped checks.

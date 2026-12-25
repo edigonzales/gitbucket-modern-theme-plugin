@@ -9,18 +9,25 @@ Use this workflow for theme changes. Use `gitbucket-theme-validation` for a full
 
 ## Procedure
 
-1. Read `AGENTS.md`, `docs/design.md`, the relevant section of `src/theme/modern.css` and the current page/DOM in the running GitBucket preview. Inspect the real markup and existing Bootstrap rules rather than inventing selectors. Confirm the theme is actually loaded through the live mount.
-2. Choose the relevant existing `--gbm-` semantic token. If a new token is required, define its role in the token block, keep literal colours there rather than in component rules, and respect the Datenwerkstatt palette and contrast targets. Inter Variable is the only deliberate substitution for the reference design system; do not load Source Sans 3.
-3. Make the smallest appropriate CSS change. Use the actual DOM structure, low-specificity selectors and shared tokens. Do not restyle functional logic or remove focus outlines. Use `!important` only when necessary and add a short comment explaining the override.
-4. Reload the real GitBucket page after saving; never rebuild the image, WAR or plugin and never restart GitBucket for a CSS edit. Check the browser network for failed CSS/font/asset requests.
-5. Verify the affected view at desktop, medium and narrow widths. Exercise the controls affected by the rule: tabs, dropdowns, dialogs, forms, file/diff scroll regions and keyboard focus. Ensure the change does not cause page-level horizontal overflow or hide actions.
-6. If the change affects the README, screenshots, token list, design notes or validation coverage, update them in the same small local commit. Record any visual limitation instead of hiding it.
+1. Read `AGENTS.md`, `docs/design.md`, the relevant section of `src/theme/modern.css` and the running page/DOM. Start the sibling infra preview and seed it if needed; never design against a mockup. Confirm `/__theme/modern.css` is loaded through the native `@import url(/__theme/modern.css);` and that the browser is showing the themed page.
+2. Identify the real GitBucket/AdminLTE/Bootstrap class from the rendered DOM (browser devtools or a short Playwright evaluate). The pages use an AdminLTE header/sidebar, `.content-wrapper > .content`, `.head`, `.nav-tabs`, `.panel.issue-comment-box`, `.markdown-body`, `.box-header` + `.box-content-bottom`, `.prettyprint.linenums`, `.diff-outside table.diff`, `.form-horizontal`, `.dropdown-menu` etc. Keep selectors specific enough to beat existing AdminLTE rules without a broad reset.
+3. Choose an existing `--gbm-` token in the token block. Add a role token only when a real new role is needed; keep literals out of component rules. Black/white/status contrast already comes from the design-system palette. Inter Variable is the one requested departure from Source Sans 3; code stays JetBrains Mono. Font URLs are relative to the CSS (`./fonts/...`) so they resolve correctly under `/__theme/`.
+4. Make the smallest appropriate change. Preserve existing controls, hidden inputs, JS hooks, form semantics, link targets, layout show/hide logic and dialogs. Do not use a global `*` reset, hide focus, remove content or add JavaScript for styling. Use `!important` only for documented GitBucket/AdminLTE conflicts (inline styles or status rules), with a short comment.
+5. After saving, reload the real page. Do not rebuild the theme, image, WAR or plugin and do not restart GitBucket. Confirm via computed styles or a screenshot that the change is visible and check the network panel for failed CSS/font requests.
+6. Check the affected view at 1440×900, 1024×768 and 390×844 widths when the change is layout-related. Exercise the affected state: tabs, dropdown, modal/facebox, form focus/error/disabled, diff/source horizontal scrolling, mobile sidebar and keyboard focus. Ensure no page-level horizontal overflow; put wide content inside an internal scroll container.
+7. Update docs/screenshots when visual behavior changes and run `npm run test:theme` in the theme repository for the affected coverage. Record changes to tokens, design decisions or limitations in `docs/design.md` and `docs/verification.md` in the same small local commit.
+
+## Known implementation notes
+
+- The theme entry point is only `src/theme/modern.css`; keep it that way unless a split has a clear maintenance benefit. There is no build tool.
+- GitBucket's `.btn-success` is its primary action class: it maps to the slate-blue action tokens, while `.label-success` stays a success status. `.label-*` status colours must re-assert their light role palette because AdminLTE uses `!important` for white-on-colour defaults.
+- The header is 56 px; the sidebar is 232 px and becomes off-canvas below 768 px. Selected navigation and active tabs use a light selection fill plus a 2 px inset contour, not colour alone. Shadows belong only to floating menus, tooltips and dialogs.
+- The unquoted import matters: a quoted import in `userDefinedCss` is HTML-escaped in the inline style. Do not "fix" this by editing GitBucket templates; the infra initializer writes the valid unquoted form and keeps the native admin toggle usable.
+- Mobile: the file table scrolls inside itself (`:has(td.file-icon)`), `.diffText` scrolls horizontally, and the diff header stacks its controls. Keep those paths intact when editing layout.
 
 ## Guardrails
 
-- No CDN, remote font or remote JavaScript asset. The UI font is the locally bundled Inter Variable with a license record; code uses local/system monospace.
-- No Sass, Tailwind, Vite or JavaScript framework unless a demonstrated need outweighs the P1 preference for plain CSS. No script needed for a CSS-only effect.
-- Do not replace GitBucket's server-rendered structure or rewrite HTML just to make styling easier.
-- Preserve all GitBucket functionality, links, form semantics, permissions and modal behavior. Colour alone must not be the only status or selection cue.
-- Use 3 px focus rings with 2 px offset, readable disabled text, 4 px control radii and restrained shadows only on floating elements. Do not make every block a card.
-- Keep the local font path relative so it resolves through `/__theme/`; remember relative URLs resolve from the requested CSS location, not from the page path.
+- No CDN, remote font, remote icon/JS or runtime network dependency. The UI font is the locally bundled Inter Variable with its license record; code uses local JetBrains Mono then a system monospace fallback.
+- No Sass, Tailwind, Vite or framework without a demonstrated need; no JavaScript where CSS works. Do not rewrite server-rendered markup just to make styling easier.
+- Do not claim WCAG conformance. Use the design-system contrast roles, visible focus and non-colour cues, and call out what was not audited.
+- Do not commit generated caches (`node_modules`, `test-results`, `playwright-report`) or real data.

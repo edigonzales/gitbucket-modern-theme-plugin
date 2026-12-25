@@ -1,0 +1,129 @@
+# Theme verification record
+
+Executed on **2026-12-25** against the real local GitBucket preview.
+
+## Source revisions tested
+
+- Theme CSS/fonts: `1ad9603` (`feat: add modern light theme and local fonts`)
+- Theme tests/screenshots: `afb3edd` (`test: add real GitBucket theme validation and screenshots`)
+- Infra runtime/fixtures: `f6d72fd` (`feat: add pinned GitBucket runtime and synthetic fixtures`)
+
+The commits after those revisions are documentation/agent-guidance changes only; they do not alter the tested runtime or CSS.
+
+## Environment
+
+- Apple Silicon Mac, host `arm64`; Docker server `aarch64` (native, not emulated).
+- Docker 29.9.2, Docker Desktop 4.97.0, Docker Compose 5.6.1.
+- GitBucket 4.48.0, unmodified official WAR on embedded Jetty 10.0.26.
+- Eclipse Temurin Java `25.0.5.1+2`, `25-jre-noble` index digest pinned; Caddy 2.10.2-alpine; H2 2.5.250 bundled in the WAR.
+- Playwright 1.66.1 with Chromium `161.0.8219.4` (Playwright's headless Chromium); Node.js 22.23.1.
+- Only synthetic fixtures from `seed/seed.py`: user `mira`, public `datenwerkstatt/civic-data`, private `mira/field-notes`, the open issue #1, closed issue #2 and pull request #3. No real data or credentials.
+
+## Commands actually executed
+
+| Command | Working directory | Result |
+| --- | --- | --- |
+| `docker compose config --quiet` | `gitbucket-infra` | Exit 0; rendered config keeps only `127.0.0.1:${GITBUCKET_PORT:-8080}` published, app volume named, theme bind read-only, no privileged service. |
+| `docker compose up -d --build` | `gitbucket-infra` | Exit 0 on a clean volume; runtime built from the checksum-pinned WAR; GitBucket and Caddy healthy; init-theme exited 0. |
+| `./scripts/seed.sh` | `gitbucket-infra` | Exit 0; 2 users, 1 group, 3 repositories, 2 non-PR issues and 1 PR. A second run exited 0 without duplicate data and without changing the GitBucket container ID. |
+| `./scripts/smoke-test.sh` | `gitbucket-infra` | Exit 0; **23 PASS / 0 FAIL** runtime assertions. |
+| `node tests/p0-live-css.mjs` | `gitbucket-modern-theme-plugin` | Exit 0; four PASS lines: token change after refresh, token restoration, admin toggle off, admin toggle on. GitBucket container ID and `StartedAt` unchanged. |
+| `npm run test:theme` | `gitbucket-modern-theme-plugin` | Exit 0; **10 passed, 0 failed** in 1.3 minutes (one worker, Chromium). |
+| `docker compose down` then `docker compose up -d` | `gitbucket-infra` | Earlier P0 run passed: issue #1 and PR #3 (including head SHA) persisted; the native CSS import was retained. |
+| `THEME_DIR=/tmp/does-not-exist docker compose ... up --no-start` | `gitbucket-infra` | Earlier P0 negative check failed as intended with `bind source path does not exist`; no empty directory was created. |
+
+The final local preview was left running after the checks, healthy and with the theme import enabled.
+
+## Playwright tests executed
+
+`npm run test:theme` passed these ten tests (one worker, no retries):
+
+1. **Capture standard-theme baseline and themed screenshots at 1440, 1024 and 390 px** — disables the theme through GitBucket's native admin form, captures all four required views at 1440×900, 1024×768 and 390×844, enables the theme again, recaptures the same fixtures/viewports, and restores it in `finally`.
+2. **Capture additional real views, login, admin, dropdown, dialog and mobile menu** — login page (anonymous), source view, issue list, PR conversation, repository settings, admin system settings, open Watching dropdown, fork facebox dialog, and the 390 px mobile navigation drawer.
+3. **Capture themed responsive screenshots at 1024 and 390 px** — the four required views at the two narrower viewports.
+4. **Load local fonts and tokens without external requests** — checks the actual request/response log for same-origin-only traffic and successful `/__theme/` CSS and Inter/JetBrains font responses; checks `document.fonts`, the token values, `no-store` and CSS MIME, no remote `url()`/`@import` in the CSS, and computes nine targeted token contrast ratios.
+5. **Login keeps keyboard focus visible, labels associated and errors readable** — checks initial autofocus and Tab order on the login form, the 3 px / 2 px blue focus ring on username, password and submit; submits a wrong password, checks the readable error and its error role, then signs in successfully.
+6. **Renders and navigates the core repository, issue and pull-request views** — Dashboard → Repositories → repository README; Java source render (20 lines, syntax token colours); commit history (four rows, non-wrapping dates); issue list search (`We've found 1 issue`) → issue detail comments/labels; pull requests → conversation → Files Changed → three real diff files and the addition background colour.
+7. **Keeps dropdowns, the fork dialog, the clone control and copy interaction working** — opens/closes the Watching and branch menus, opens/closes the fork facebox dialog, reads the clone URL, clicks the copy control and reads the value back from the clipboard.
+8. **Keeps repository settings and administration pages styled and operable** — checks the admin plugins page and a real GitBucket plugin panel, repository settings tabs, the existing description value, a 40 px input and the Apply button.
+9. **Keeps responsive pages usable with internal scrolling and an opening mobile menu** — asserts no page-level horizontal overflow at 1024 and 390 px for five views; checks internal horizontal scrolling for the file table, diff text and source view; opens the mobile sidebar from the header toggle.
+10. **Renders the displayed theme surface in the real admin page** — verifies the native `userDefinedCss` value, primary button colour, label association, Inter body font, page wash colour and no page-level horizontal overflow.
+
+## Responsive results
+
+- 1440×900: all four required views fit the page width; captured for baseline and theme.
+- 1024×768: the theme's shell, content, tabs, buttons and controls fit; diff/source content scrolls inside its own region. No page-level horizontal overflow.
+- 390×844: header stacks to 112 px, sidebar is off-canvas and can be opened from the header; content uses 16 px padding. No page-level horizontal overflow at 390 px.
+  - Repository file table becomes an internal horizontal scroller at 390 px (minimum content width 660 px) instead of squeezing names/messages.
+  - Diff blocks scroll horizontally inside `.diffText`; diff file headers wrap the Ignore Space / Show notes / View controls instead of clipping them.
+  - Source `.prettyprint` blocks scroll horizontally.
+  - Issue/PR search forms use a full-width input group; the tab strip and search clear their floats.
+- A touch-enabled Chromium context (`hasTouch`/`isMobile`, 390×844) reported
+  `(pointer: coarse)` true and navigation rows at 44 px, confirming the
+  coarse-pointer rule. No physical touch device was used.
+
+## Before/after screenshot inventory
+
+**33 PNG files, about 3.4 MB**, all captured from the real GitBucket UI.
+
+- `docs/screenshots/before/`: 12 files — Dashboard, Repository Code, Issue Detail and PR Diff at 1440×900, 1024×768 and 390×844, with the standard GitBucket theme via native `userDefinedCss` cleared.
+- `docs/screenshots/after/`: 21 files — the same 12 fixtures/viewports with the theme, plus login, source Java file, issue list, PR conversation, repository settings, admin system settings, open Watching dropdown (1440×900), fork dialog (1440×900) and mobile menu (390×844).
+
+The before/after pairs use the same seeded issue/PR/repository, same browser, same viewport and same logged-in demo user. The screenshot test's native admin toggle restores the theme after the run.
+
+## Contrast checks (tokens, computed in the browser)
+
+The test reads these custom-property pairs and computes WCAG relative-luminance contrast. These are token-pair calculations, not a full rendered-page audit. Ratios below are rounded to two decimals.
+
+| Pair | Minimum target | Measured |
+| --- | --- | --- |
+| main text `#25313c` on `#ffffff` | 4.5:1 | 13.26:1 |
+| secondary `#5b6673` on functional `#f3f5f7` | 4.5:1 | 5.35:1 |
+| primary action text `#ffffff` on `#2b5c8a` | 4.5:1 | 7.00:1 |
+| selected navigation `#2b5c8a` on `#eaf1f8` | 4.5:1 | 6.14:1 |
+| focus ring `#0b5fff` on `#ffffff` | 3:1 | 5.13:1 |
+| control border `#7c8793` on `#ffffff` | 3:1 | 3.66:1 |
+| success `#276749` on `#ebf5ef` | 4.5:1 | 6.03:1 |
+| warning `#8a5700` on `#fff4db` | 4.5:1 | 5.58:1 |
+| error `#b42318` on `#fef3f2` | 4.5:1 | 6.05:1 |
+
+The suite's assertions use the same minimum thresholds. The design-system reference's appendix was the source of the semantic roles; the test recomputes the values from the live CSS custom properties. Issue-label colours (for example GitBucket's `enhancement` label) are inline, contrast-aware colours generated by GitBucket and were not replaced.
+
+## Defects found during the visual/functional pass and corrected
+
+- A broad `.head .pull-right` flex rule matched the nested Watching `<ul class="dropdown-menu pull-right">`, forcing the menu open on every repository page. Scoped to `div.head > .pull-right`.
+- At 390 px the repository file table squeezed commit messages to fragments. Added a self-scrolling block table with a 660 px minimum content width.
+- The diff table at 1024/390 px overflowed its container and clipped file-header controls. Set the outer table to fixed layout, kept `.diffText` as the internal scroller, and stacked file-header controls on narrow screens.
+- A fixed 300 px search input pushed the mobile issue/PR search controls off-screen; made the input group flex to its container and cleared the floated tab strip.
+- The mobile sidebar toggle added `sidebar-open` but the sidebar stayed at `translateX(-232px)` because of selector specificity. Corrected the transform rule and matched the content slide to 232 px.
+- GitBucket HTML-escaped quoted characters inside the inline user-defined CSS style. Switched the initializer to the valid unquoted `@import url(/__theme/modern.css);` form (also documented in infra).
+- Clearing the native CSS setting removes the key from `gitbucket.conf`, which would have made an unconditional initializer re-enable the theme on restart. Added a one-time `.theme-css-initialized` marker in the named volume.
+- The Caddy image's file capability made `cap_drop: ALL` fail at container exec. Removed only that capability drop for Caddy and kept `no-new-privileges`; documented the exception.
+- The header's inline black icon colours and the sign-in panel shadow were corrected to token roles/neutral styling in the theme.
+- Issue search results use a separate result layout, not the issues table; the test now asserts the real "We've found 1 issue" text and result link. Highlight marks use the warning token.
+
+## Not executed / remaining limits
+
+- No native **AMD64** run; AMD64 is manifest-verified only. No host architecture emulation tests.
+- No Firefox, WebKit or native Safari playthrough; no physical touch device.
+- No screen-reader pass, no complete keyboard-trap/dialog-semantics audit and no full WCAG conformance claim. The theme is CSS-only and does not replace GitBucket's JavaScript widgets.
+- No full upstream GitBucket functional test suite; only the targeted real-instance checks above and the 23 smoke assertions ran.
+- No plugin-JAR build/install smoke test was attempted; P4 and the business plugins are out of scope. The plugin architecture is a source review documented in the infra repository.
+- The admin page is long at 1440×900 (the complete form is taller than the viewport) and scrolls normally; this is GitBucket's existing form structure under the design-system font/control sizing, not a hidden overlay or page-level overflow.
+- No automatic browser reload/watch plugin was added; the required workflow is save + refresh.
+
+## How to reproduce
+
+```bash
+cd gitbucket-infra
+docker compose up -d --build
+./scripts/seed.sh
+./scripts/smoke-test.sh
+
+cd ../gitbucket-modern-theme-plugin
+npm ci
+npm run test:install
+npm run test:theme
+```
+
+The contrast tokens, screenshot test and live checks all require the real seeded preview. The normal CSS loop still needs only save + browser refresh; none of the Node/Playwright tooling is loaded into GitBucket.
