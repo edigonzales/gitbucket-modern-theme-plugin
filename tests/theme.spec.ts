@@ -1,0 +1,466 @@
+import { expect, test } from '@playwright/test';
+import { BASE_URL, DEMO, THEME_IMPORT, grantClipboard, prepareAdminPage, prepareViewerPage, waitForPage } from './support';
+
+const TOKEN_NAMES = [
+  '--gbm-font-ui',
+  '--gbm-font-code',
+  '--gbm-text',
+  '--gbm-text-secondary',
+  '--gbm-surface',
+  '--gbm-surface-subtle',
+  '--gbm-border-subtle',
+  '--gbm-border-control',
+  '--gbm-action-bg',
+  '--gbm-action-fg',
+  '--gbm-link',
+  '--gbm-selection-bg',
+  '--gbm-selection-fg',
+  '--gbm-focus-ring',
+  '--gbm-success-fg',
+  '--gbm-success-bg',
+  '--gbm-warning-fg',
+  '--gbm-warning-bg',
+  '--gbm-error-fg',
+  '--gbm-error-bg',
+  '--gbm-diff-add-bg',
+  '--gbm-diff-del-bg',
+  '--gbm-radius-control',
+  '--gbm-space-4',
+  '--gbm-focus-width',
+  '--gbm-focus-offset',
+  '--gbm-shadow-floating',
+] as const;
+
+function luminance(hex: string): number {
+  const value = hex.replace('#', '');
+  const channels = [0, 2, 4].map((offset) => {
+    const channel = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(first: string, second: string): number {
+  const high = Math.max(luminance(first), luminance(second));
+  const low = Math.min(luminance(first), luminance(second));
+  return (high + 0.05) / (low + 0.05);
+}
+
+async function getTokens(page: import('@playwright/test').Page, names: readonly string[]) {
+  return page.evaluate((tokenNames) => {
+    const styles = getComputedStyle(document.documentElement);
+    return Object.fromEntries(
+      tokenNames.map((name) => [name, styles.getPropertyValue(name).trim()]),
+    );
+  }, names);
+}
+
+test('loads local fonts and tokens without external requests', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const requests: string[] = [];
+  const themeResponses: { path: string; status: number; contentType: string }[] = [];
+  const requestFailures: string[] = [];
+
+  page.on('request', (request) => {
+    if (/^https?:/i.test(request.url())) requests.push(request.url());
+  });
+  page.on('requestfailed', (request) => {
+    requestFailures.push(`${request.method()} ${request.url()}`);
+  });
+  page.on('response', (response) => {
+    const url = new URL(response.url());
+    if (url.pathname.startsWith('/__theme/')) {
+      themeResponses.push({
+        path: url.pathname,
+        status: response.status(),
+        contentType: response.headers()['content-type'] ?? '',
+      });
+    }
+  });
+
+  try {
+    await prepareViewerPage(page);
+    await waitForPage(page, '/datenwerkstatt/civic-data');
+
+    const fontState = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        inter: document.fonts.check("16px 'Inter Variable'"),
+        mono: document.fonts.check("16px 'JetBrains Mono'"),
+        bodyFont: getComputedStyle(document.body).fontFamily,
+      };
+    });
+    expect(fontState.inter).toBe(true);
+    expect(fontState.bodyFont).toContain('Inter Variable');
+
+    await waitForPage(
+      page,
+      '/datenwerkstatt/civic-data/blob/main/src/main/java/ch/datenwerkstatt/civic/ParcelSummary.java',
+    );
+    expect(
+      await page.locator('pre.prettyprint').evaluate((element) => getComputedStyle(element).fontFamily),
+    ).toContain('JetBrains Mono');
+
+    const origin = new URL(BASE_URL).origin;
+    expect(requests.length).toBeGreaterThan(0);
+    expect(
+      requests.filter((requestUrl) => new URL(requestUrl).origin !== origin),
+      'all runtime requests must stay on the local GitBucket origin',
+    ).toEqual([]);
+    expect(requestFailures, 'no runtime request should fail').toEqual([]);
+    expect(themeResponses.some((entry) => entry.status >= 400)).toBe(false);
+    expect(
+      themeResponses.some(
+        (entry) => entry.path === '/__theme/modern.css' && entry.status === 200 && entry.contentType.startsWith('text/css'),
+      ),
+    ).toBe(true);
+    expect(
+      themeResponses.some(
+        (entry) => entry.path === '/__theme/fonts/InterVariable.woff2' && entry.status === 200,
+      ),
+    ).toBe(true);
+    expect(
+      themeResponses.some(
+        (entry) => entry.path === '/__theme/fonts/JetBrainsMono-Regular.woff2' && entry.status === 200,
+      ),
+    ).toBe(true);
+
+    const cssResponse = await context.request.get(`${BASE_URL}/__theme/modern.css`);
+    expect(cssResponse.status()).toBe(200);
+    expect(cssResponse.headers()['cache-control']).toContain('no-store');
+    const cssBody = await cssResponse.text();
+    expect(cssBody).toContain('--gbm-action-bg: #2b5c8a;');
+    expect(cssBody).not.toMatch(/url\(\s*['"]?https?:/i);
+    expect(cssBody).not.toMatch(/@import\s+(url\()?['"]?https?:/i);
+
+    const tokens = await getTokens(page, TOKEN_NAMES);
+    expect(tokens['--gbm-font-ui']).toContain('Inter Variable');
+    expect(tokens['--gbm-font-code']).toContain('JetBrains Mono');
+    expect(tokens['--gbm-text']).toBe('#25313c');
+    expect(tokens['--gbm-action-bg']).toBe('#2b5c8a');
+    expect(tokens['--gbm-action-fg']).toBe('#ffffff');
+    expect(tokens['--gbm-focus-ring']).toBe('#0b5fff');
+    expect(tokens['--gbm-radius-control']).toBe('4px');
+    expect(tokens['--gbm-focus-width']).toBe('3px');
+    expect(tokens['--gbm-focus-offset']).toBe('2px');
+    expect(tokens['--gbm-space-4']).toBe('16px');
+    expect(tokens['--gbm-shadow-floating']).not.toBe('none');
+
+    // Targeted token contrast calculations, not a full rendered-page audit.
+    const textPairs: [string, string, number, string][] = [
+      ['--gbm-text', '--gbm-surface', 4.5, 'body text'],
+      ['--gbm-text-secondary', '--gbm-surface-subtle', 4.5, 'secondary text on functional surface'],
+      ['--gbm-action-fg', '--gbm-action-bg', 4.5, 'primary action'],
+      ['--gbm-selection-fg', '--gbm-selection-bg', 4.5, 'selected navigation'],
+      ['--gbm-success-fg', '--gbm-success-bg', 4.5, 'success status'],
+      ['--gbm-warning-fg', '--gbm-warning-bg', 4.5, 'warning status'],
+      ['--gbm-error-fg', '--gbm-error-bg', 4.5, 'error status'],
+      ['--gbm-focus-ring', '--gbm-surface', 3, 'focus ring'],
+      ['--gbm-border-control', '--gbm-surface', 3, 'control border'],
+    ];
+    for (const [foreground, background, minimum, label] of textPairs) {
+      const ratio = contrast(tokens[foreground], tokens[background]);
+      expect(ratio, `${label}: ${foreground} on ${background} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(minimum);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+test('login keeps keyboard focus visible, labels associated and errors readable', async ({ page }) => {
+  await prepareViewerPage(page);
+  await page.context().clearCookies();
+  await waitForPage(page, '/signin');
+
+  await expect(page.locator('label[for="userName"]')).toContainText('Username');
+  await expect(page.locator('label[for="password"]')).toContainText('Password');
+  await expect(page.locator('#userName')).toBeFocused();
+
+  const focusStyle = async () =>
+    page.evaluate(() => {
+      const element = document.activeElement as HTMLElement;
+      const style = getComputedStyle(element);
+      return {
+        id: element.id,
+        visible: element.matches(':focus-visible'),
+        width: style.outlineWidth,
+        color: style.outlineColor,
+        offset: style.outlineOffset,
+      };
+    });
+
+  expect(await focusStyle()).toMatchObject({
+    id: 'userName',
+    visible: true,
+    width: '3px',
+    color: 'rgb(11, 95, 255)',
+    offset: '2px',
+  });
+
+  await page.keyboard.press('Tab');
+  expect(await focusStyle()).toMatchObject({ id: 'password', visible: true, width: '3px' });
+  await page.keyboard.press('Tab');
+  expect(await focusStyle()).toMatchObject({ visible: true, width: '3px' });
+
+  await page.locator('#userName').fill(DEMO.username);
+  await page.locator('#password').fill('wrong-password');
+  await Promise.all([
+    page.waitForResponse(
+      (response) => new URL(response.url()).pathname === '/signin' && response.request().method() === 'POST',
+    ),
+    page.locator('input[type="submit"][value="Sign in"]').click(),
+  ]);
+  const error = page.locator('.alert-danger');
+  await expect(error).toBeVisible();
+  await expect(error).toContainText('Sorry, your Username and/or Password is incorrect.');
+  expect(
+    await error.evaluate((element) => getComputedStyle(element).color),
+  ).toBe('rgb(180, 35, 24)');
+
+  await page.locator('#userName').fill(DEMO.username);
+  await page.locator('#password').fill(DEMO.password);
+  await Promise.all([
+    page.waitForURL((url) => url.pathname === '/'),
+    page.locator('input[type="submit"][value="Sign in"]').click(),
+  ]);
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByText('Recently updated repositories', { exact: true })).toBeVisible();
+});
+
+test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await prepareViewerPage(page);
+
+    await waitForPage(page, '/');
+    await page.locator('.nav-tabs a', { hasText: 'Repositories' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/repos$/);
+    const repoLink = page.locator('a[href="/datenwerkstatt/civic-data"]').first();
+    await expect(repoLink).toBeVisible();
+    await repoLink.click();
+    await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data$/);
+    await expect(page.locator('#readme')).toBeVisible();
+    await expect(page.locator('#readme + .box-content-bottom')).toContainText('Civic Data Workspace');
+
+    await waitForPage(
+      page,
+      '/datenwerkstatt/civic-data/blob/main/src/main/java/ch/datenwerkstatt/civic/ParcelSummary.java',
+    );
+    await expect(page.locator('pre.prettyprint ol.linenums > li')).toHaveCount(20);
+    expect(
+      await page.locator('pre.prettyprint .kwd').first().evaluate((element) => getComputedStyle(element).color),
+    ).toBe('rgb(36, 92, 131)');
+    await expect(page.locator('body')).toContainText('ParcelSummary.java');
+
+    await waitForPage(page, '/datenwerkstatt/civic-data/commits/main');
+    await expect(page.locator('table.table-bordered tbody tr')).toHaveCount(4);
+    await expect(page.locator('table.table-bordered tbody tr th').first()).toHaveCSS('white-space', 'nowrap');
+
+    await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+    await expect(page.locator('a.issue-title')).toContainText('Add a municipality totals view for parcel reporting');
+    await page.locator('#search-filter-form input[name="q"]').fill('municipality');
+    await Promise.all([
+      page.waitForURL(/[?&]q=municipality/),
+      page.locator('#search-btn').click(),
+    ]);
+    await page.waitForLoadState('networkidle');
+    await expect(page.getByText("We've found 1 issue")).toBeVisible();
+    await page
+      .getByRole('link', { name: /Add a municipality totals view for parcel reporting/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data\/issues\/1$/);
+    await expect(page.locator('#show-title')).toHaveText('Add a municipality totals view for parcel reporting');
+    await expect(page.locator('.issue-label').filter({ hasText: 'enhancement' })).toHaveCount(1);
+    await expect(page.locator('.issue-label').filter({ hasText: 'good first issue' })).toHaveCount(1);
+    await expect(page.locator('#issueContent')).toContainText('Acceptance criteria');
+    await expect(page.locator('#commentContent-1')).toContainText('I can keep the municipality total aligned');
+
+    await waitForPage(page, '/datenwerkstatt/civic-data/pulls');
+    await expect(page.locator('a.issue-title')).toContainText('Add municipality totals to the parcel fixture');
+    await page.locator('a.issue-title').click();
+    await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data\/pull\/3$/);
+    await expect(page.locator('#pullreq-tab')).toBeVisible();
+    await page.locator('#pullreq-tab a', { hasText: 'Files Changed' }).click();
+    await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data\/pull\/3\/files$/);
+    await expect(page.locator('table.diff-outside')).toHaveCount(3);
+    await expect(page.locator('table.diff td.body.insert').first()).toBeVisible();
+    expect(
+      await page.locator('table.diff td.body.insert').first().evaluate((element) => getComputedStyle(element).backgroundColor),
+    ).toBe('rgb(235, 245, 239)');
+    await expect(page.getByText('Showing 3 changed files')).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
+test('keeps dropdowns, the fork dialog, the clone control and copy interaction working', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await grantClipboard(context);
+  const page = await context.newPage();
+  try {
+    await prepareViewerPage(page);
+    await waitForPage(page, '/datenwerkstatt/civic-data');
+
+    const expectedCloneUrl = `${BASE_URL}/git/datenwerkstatt/civic-data.git`;
+    await expect(page.locator('#repository-url')).toHaveValue(expectedCloneUrl);
+    await page.locator('#repository-url-copy').click();
+    await expect
+      .poll(async () => page.evaluate(() => navigator.clipboard.readText()))
+      .toBe(expectedCloneUrl);
+
+    const watchMenu = page.locator('.headbar .head .dropdown-menu').first();
+    await page.locator('.headbar .head .btn-group > button.dropdown-toggle').first().click();
+    await expect(watchMenu).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('body').click({ position: { x: 600, y: 800 } });
+    await expect(watchMenu).toBeHidden();
+
+    const branchButton = page.getByRole('button', { name: /branch:/ }).first();
+    await branchButton.click();
+    await expect(page.locator('.branch-control-item-branch').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('body').click({ position: { x: 600, y: 800 } });
+    await expect(page.locator('.branch-control-item-branch').first()).toBeHidden();
+
+    await page.locator('a[rel="facebox"]').first().click();
+    const dialog = page.locator('#facebox .content');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Where should we fork this repository?');
+    await page.locator('#facebox .close').click();
+    await expect(dialog).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
+
+test('keeps repository settings and administration pages styled and operable', async ({ browser }) => {
+  const adminContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const viewerContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const adminPage = await adminContext.newPage();
+  const viewerPage = await viewerContext.newPage();
+  try {
+    await prepareAdminPage(adminPage);
+    await expect(adminPage.locator('#userDefinedCss')).toHaveValue(THEME_IMPORT);
+    await waitForPage(adminPage, '/admin/plugins');
+    await expect(adminPage).toHaveURL(/\/admin\/plugins$/);
+    await expect(adminPage.locator('.main-sidebar')).toBeVisible();
+    await expect(adminPage.locator('.panel-heading').first()).toBeVisible();
+    await expect(adminPage.locator('.panel-heading').filter({ hasText: 'Gist Plugin' })).toHaveCount(1);
+
+    await prepareViewerPage(viewerPage);
+    await waitForPage(viewerPage, '/datenwerkstatt/civic-data/settings');
+    await expect(viewerPage.locator('.nav-tabs a', { hasText: 'Options' })).toBeVisible();
+    await expect(viewerPage.locator('input[name="description"]')).toHaveValue(
+      'Synthetic civic data fixture with Java, SQL, Markdown and INTERLIS examples.',
+    );
+    expect(
+      await viewerPage.locator('input[name="description"]').evaluate((element) => element.getBoundingClientRect().height),
+    ).toBeGreaterThanOrEqual(40);
+    await expect(viewerPage.getByRole('button', { name: 'Apply changes' })).toBeVisible();
+  } finally {
+    await adminContext.close();
+    await viewerContext.close();
+  }
+});
+
+test('keeps responsive pages usable with internal scrolling and an opening mobile menu', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+  const page = await context.newPage();
+  try {
+    await prepareViewerPage(page);
+    const views = [
+      ['/', 'dashboard'],
+      ['/datenwerkstatt/civic-data', 'repo-code'],
+      ['/datenwerkstatt/civic-data/issues/1', 'issue-detail'],
+      ['/datenwerkstatt/civic-data/pull/3/files', 'pr-diff'],
+      ['/datenwerkstatt/civic-data/pull/3', 'pr-conversation'],
+    ] as const;
+
+    for (const [width, height] of [
+      [1024, 768],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const [pathName] of views) {
+        await waitForPage(page, pathName);
+        const widths = await page.evaluate(() => ({
+          scroll: document.documentElement.scrollWidth,
+          client: document.documentElement.clientWidth,
+        }));
+        expect.soft(widths.scroll, `${pathName} at ${width}px must not overflow the page`).toBeLessThanOrEqual(
+          widths.client + 1,
+        );
+      }
+
+      await waitForPage(page, '/datenwerkstatt/civic-data');
+      const fileTable = page.locator('table.table-hover:has(td.file-icon)');
+      if (width === 390) {
+        await expect(fileTable).toBeVisible();
+        expect(await fileTable.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
+        expect(await fileTable.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+        await fileTable.evaluate((element) => {
+          element.scrollLeft = 160;
+        });
+        await expect.poll(() => fileTable.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+      }
+
+      await waitForPage(page, '/datenwerkstatt/civic-data/pull/3/files');
+      const diff = page.locator('.diffText').first();
+      await expect(diff).toBeVisible();
+      expect(await diff.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
+      expect(await diff.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+      await diff.evaluate((element) => {
+        element.scrollLeft = 160;
+      });
+      await expect.poll(() => diff.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+
+      await waitForPage(
+        page,
+        '/datenwerkstatt/civic-data/blob/main/src/main/java/ch/datenwerkstatt/civic/ParcelSummary.java',
+      );
+      const source = page.locator('pre.prettyprint');
+      expect(await source.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
+      expect(await source.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await waitForPage(page, '/datenwerkstatt/civic-data');
+    await page.locator('.sidebar-toggle').click();
+    await expect(page.locator('body')).toHaveClass(/sidebar-open/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          Math.round(document.querySelector('.main-sidebar')!.getBoundingClientRect().left),
+        ),
+      )
+      .toBe(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test('renders the displayed theme surface in the real admin page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  try {
+    await prepareAdminPage(page);
+    expect(await page.locator('#userDefinedCss').inputValue()).toBe(THEME_IMPORT);
+    await expect(page.locator('input[type="submit"][value="Apply changes"]')).toHaveCSS(
+      'background-color',
+      'rgb(43, 92, 138)',
+    );
+    await expect(page.locator('label[for="userDefinedCss"]')).toContainText('User-defined CSS');
+    expect(
+      await page.evaluate(() => getComputedStyle(document.body).fontFamily),
+    ).toContain('Inter Variable');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
+      'rgb(243, 245, 247)',
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  } finally {
+    await context.close();
+  }
+});

@@ -1,0 +1,14 @@
+{
+  "name": "gitbucket-modern-theme-plugin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CSS-first modern light theme and validation harness for GitBucket 4.48.0",
+  "license": "MIT",
+  "scripts": {
+    "test:theme": "playwright test",
+    "test:install": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
