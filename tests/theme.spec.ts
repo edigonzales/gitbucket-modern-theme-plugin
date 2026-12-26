@@ -433,6 +433,11 @@ test('centres commit actions and uses OpenMono in both diff modes', async ({ pag
   for (const mode of ['unified', 'split']) {
     if (mode === 'split') await page.locator('#btn-split').click();
     await expect(page.locator('#btn-' + mode)).toHaveClass(/active/);
+    const gap = await page.locator('#btn-unified').evaluate(button => {
+      const patch = button.parentElement!.previousElementSibling!;
+      return button.getBoundingClientRect().left - patch.getBoundingClientRect().right;
+    });
+    expect(gap).toBe(8);
     const file = page.locator('table.diff-outside').first();
     for (const selector of ['th.line-num', 'td.body .pln']) {
       const element = file.locator(selector).first();
@@ -558,6 +563,12 @@ test('keeps dropdowns, the fork dialog, the clone control and copy interaction w
   try {
     await prepareViewerPage(page);
     await waitForPage(page, '/datenwerkstatt/civic-data');
+
+    const actions = page.locator('div.head .btn-group:has(.octicon-cloud-download) > .btn');
+    const edges = await actions.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect()));
+    expect(edges).toHaveLength(3);
+    expect(edges[0].right - edges[1].left).toBe(1);
+    expect(edges[1].right - edges[2].left).toBe(1);
 
     const expectedCloneUrl = `${BASE_URL}/git/datenwerkstatt/civic-data.git`;
     await expect(page.locator('#repository-url')).toHaveValue(expectedCloneUrl);

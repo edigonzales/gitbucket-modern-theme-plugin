@@ -169,3 +169,5 @@ GitBucket 4.48.0 marks its empty issue-table cells with an inline grey backgroun
 The commit summary uses a 15 px semibold title and 13 px metadata. The file controls and toolbar use 14 px labels with 32 px buttons. Centre the controls in each file header independently of the adjacent code. Match the line height of the changed-files link to the toolbar because GitBucket emits the preceding word as bare text.
 
 OpenMono Regular and Bold serve source, hashes, line numbers and diffs locally. Source and diff text share a 13/20 scale. Override the diff library's cell-level Courier rule. Split mode uses two equal columns with wrapping and a 40 rem minimum table width. This avoids unbounded intrinsic sizing of two 50% cells plus gutters. Narrow screens scroll inside the file.
+
+Repository and diff toolbars use the same 8 px gap between separate actions. Adjacent grouped buttons overlap their borders by 1 px to draw a single divider.
