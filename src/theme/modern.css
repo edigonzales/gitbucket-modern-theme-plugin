@@ -2654,6 +2654,10 @@ pre.prettyprint .fun { color: var(--gbm-code-keyword); }
 }
 
 .table th.box-header:has(> .commit-log) {
+  /* Restore collapsed table edges after AdminLTE makes the header a block. */
+  display: table-cell;
+  border: 0;
+  border-radius: 0;
   padding: var(--gbm-space-2) var(--gbm-space-3);
 }
 
@@ -2723,9 +2727,10 @@ table.diff-outside {
   table-layout: fixed;
 }
 
-table.diff-outside > tbody > tr > th,
+/* Keep the separator with the file content so it disappears on collapse. */
 table.diff-outside > tbody > tr > td {
   border: 0;
+  border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
 table.diff-outside th.box-header {
@@ -2735,7 +2740,6 @@ table.diff-outside th.box-header {
   gap: var(--gbm-space-1) var(--gbm-space-2);
   padding: 10px 14px;
   border: 0;
-  border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0;
   background-color: var(--gbm-surface-subtle);
   font-size: 0.875rem;
@@ -2776,7 +2780,8 @@ table.diff-outside th.box-header .text-diff-deleted { color: var(--gbm-error-fg)
   overflow-x: auto;
 }
 
-table.diff {
+/* Override the inner border from the late-loaded jsdifflib stylesheet. */
+.diffText > table.diff {
   width: 100%;
   min-width: max-content;
   margin: 0;
@@ -2788,6 +2793,11 @@ table.diff {
   font-size: var(--gbm-code-size);
   line-height: var(--gbm-code-height);
   white-space: pre;
+}
+
+/* jsdifflib adds a padded, empty row after the last line. */
+table.diff tr:last-child > td:not([class]):empty {
+  padding: 0;
 }
 
 /* Two stock 50% columns plus gutters make max-content grow without bound. */

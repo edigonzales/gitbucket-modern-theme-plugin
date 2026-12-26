@@ -453,6 +453,10 @@ test('centres commit actions and uses OpenMono in both diff modes', async ({ pag
   await page.setViewportSize({ width: 1309, height: 810 });
   await waitForPage(page, '/mira/sql-katas/commit/53c66a2252be4f86ccf24cb3c173e6682624b921');
   await expect(page.locator('.commit-log')).toHaveCSS('font-size', '15px');
+  const header = page.locator('th.box-header:has(> .commit-log)');
+  await expect(header).toHaveCSS('display', 'table-cell');
+  await expect(header).toHaveCSS('border-width', '0px');
+  await expect(page.locator('table:has(.commit-log)')).toHaveCSS('border-width', '1px');
   await expect(page.locator('.commit-id').first()).toHaveCSS('font-size', '13px');
   for (const mode of ['unified', 'split']) {
     if (mode === 'split') await page.locator('#btn-split').click();
@@ -463,6 +467,10 @@ test('centres commit actions and uses OpenMono in both diff modes', async ({ pag
     });
     expect(gap).toBe(8);
     const file = page.locator('table.diff-outside').first();
+    await expect(file).toHaveCSS('border-width', '1px');
+    await expect(file.locator('th.box-header')).toHaveCSS('border-width', '0px');
+    await expect(file.locator(':scope > tbody > tr > td').first()).toHaveCSS('border-width', '1px 0px 0px');
+    await expect(file.locator('table.diff')).toHaveCSS('border-width', '0px');
     for (const selector of ['th.line-num', 'td.body .pln']) {
       const element = file.locator(selector).first();
       await expect(element).toHaveCSS('font-family', /OpenMono/);
