@@ -46,6 +46,11 @@
   /* Typography */
   --gbm-font-ui: "Inter Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --gbm-font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gbm-page-size: 1.5rem;
+  --gbm-section-size: 1.125rem;
+  --gbm-list-title-size: 0.9375rem;
+  --gbm-list-size: 0.875rem;
+  --gbm-meta-size: 0.8125rem;
   --gbm-weight-regular: 400;
   --gbm-weight-medium: 500;
   --gbm-weight-semibold: 600;
@@ -194,8 +199,8 @@ h1, h2, h3, h4, h5, h6,
   letter-spacing: -0.01em;
 }
 
-h1, .h1 { font-size: 1.75rem; line-height: 1.25; }
-h2, .h2 { font-size: 1.375rem; }
+h1, .h1 { font-size: var(--gbm-page-size); line-height: 1.25; }
+h2, .h2 { font-size: var(--gbm-section-size); }
 h3, .h3 { font-size: 1.125rem; }
 h4, .h4 { font-size: 1rem; line-height: 1.4; }
 h5, .h5 { font-size: 0.9375rem; }
@@ -817,6 +822,45 @@ div.block > div {
   min-width: 0;
 }
 
+/* Activity and repository rows share .block with unrelated views. */
+div.block > div:has(> .muted.small:first-child + div),
+div.block > .repository-content {
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+  overflow-wrap: anywhere;
+}
+
+div.block > div > .muted.small:first-child:has(+ div) {
+  display: block;
+  margin-bottom: var(--gbm-space-1);
+}
+
+div.block > div > .muted.small:first-child:has(+ div),
+.repository-content > div:has(> .muted.small),
+.repository-content > div > .muted.small {
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
+}
+
+.repository-content > div + div {
+  margin-top: calc(var(--gbm-space-1) / 2);
+}
+
+/* Keep short repository references together, even across a line break. */
+div.block > div > .muted.small + div > a[href*="/"]:not(:has(img)) {
+  display: inline-block;
+  max-width: 100%;
+}
+
+#owner-dropdown > .dropdown-toggle,
+#search-filter-form > .btn {
+  font-size: var(--gbm-list-size);
+}
+
+#owner-dropdown > .dropdown-toggle .strong {
+  font-weight: var(--gbm-weight-medium);
+}
+
 div.block .avatar-mini {
   margin-right: 4px;
 }
@@ -825,6 +869,12 @@ div.block-header {
   color: var(--gbm-text);
   font-size: 1rem;
   font-weight: var(--gbm-weight-semibold);
+}
+
+.repository-content > div.block-header,
+table.table-issues td:has(> a.issue-title) {
+  font-size: var(--gbm-list-title-size);
+  line-height: 1.4;
 }
 
 div.block a {
@@ -1591,7 +1641,7 @@ div.attachable div.clickable {
 
 .panel-title {
   color: var(--gbm-text);
-  font-size: 1rem;
+  font-size: var(--gbm-section-size);
   font-weight: var(--gbm-weight-semibold);
 }
 
@@ -1879,7 +1929,10 @@ table.table-issues td > .issue-title + .label-color {
 }
 
 table.table-issues td > .small.muted {
-  font-size: 0.875rem;
+  /* GitBucket sets a 2px margin on the metadata inline. */
+  margin-top: var(--gbm-space-1) !important;
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
 }
 
 table.table-issues td .octicon-issue-opened,
@@ -1894,7 +1947,7 @@ table.table-issues td .octicon-git-pull-request .closed {
 
 a.issue-title {
   color: var(--gbm-text);
-  font-size: 1rem;
+  font-size: var(--gbm-list-title-size);
   font-weight: var(--gbm-weight-semibold);
 }
 
@@ -1942,6 +1995,33 @@ div.head:has(#repository-url)::after {
   clear: both;
 }
 
+/* Commit history uses plain text next to the avatar. The element named
+   .commit-message in this table is the short hash. */
+.table:has(.commit-avatar-image) > tbody > tr > th,
+.table > tbody > tr > td:has(.commit-avatar-image) {
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+}
+
+.table:has(.commit-avatar-image) > tbody > tr > th {
+  font-weight: var(--gbm-weight-semibold);
+}
+
+.table .commit-avatar-image {
+  margin-right: var(--gbm-space-2);
+}
+
+.commit-avatar-image + div {
+  display: flow-root;
+  overflow-wrap: anywhere;
+}
+
+.commit-avatar-image + div > div:has(.username, .muted) {
+  margin-top: var(--gbm-space-1);
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
+}
+
 /* The tree also contains a full-width latest-commit heading. */
 table.table-hover th.latest-commit,
 table.table-hover > tbody > tr:has(> td.file-icon) > td {
@@ -1951,6 +2031,11 @@ table.table-hover > tbody > tr:has(> td.file-icon) > td {
 
 table.table-hover > tbody > tr:has(> td.file-icon) > td:last-child {
   color: var(--gbm-text-secondary);
+}
+
+td.file-icon ~ td:last-child > [data-toggle="tooltip"],
+th.latest-commit .author-info {
+  font-size: var(--gbm-meta-size);
 }
 
 /* Upstream absolutely positions the clipped text. Centre the entire line,
@@ -2139,14 +2224,14 @@ div.markdown-body h1 {
   margin: 0 0 var(--gbm-space-4);
   padding-bottom: var(--gbm-space-3);
   border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
-  font-size: 1.75rem;
+  font-size: var(--gbm-page-size);
 }
 
 div.markdown-body h2 {
   margin: 1.5em 0 0.55em;
   padding-bottom: 0.35em;
   border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
-  font-size: 1.375rem;
+  font-size: var(--gbm-section-size);
 }
 
 div.markdown-body h3 {
@@ -2583,7 +2668,7 @@ h1.body-title {
   margin-top: var(--gbm-space-2);
   margin-bottom: var(--gbm-space-2);
   color: var(--gbm-text);
-  font-size: 1.75rem;
+  font-size: var(--gbm-page-size);
   font-weight: var(--gbm-weight-semibold);
   line-height: 1.25;
   letter-spacing: -0.015em;
@@ -2723,7 +2808,7 @@ div.signin-form .btn-block {
 h1.system-settings-title {
   margin-top: 0;
   margin-bottom: var(--gbm-space-4);
-  font-size: 1.75rem;
+  font-size: var(--gbm-page-size);
 }
 
 .form-horizontal .control-label {
@@ -3029,6 +3114,11 @@ h1.system-settings-title {
     text-align: center;
   }
 
+  .nav-tabs:has(> li > a[href="/dashboard/repos"]) > li > a {
+    margin-right: 0;
+    padding-inline: var(--gbm-space-2);
+  }
+
   /* The repository name and its actions each get a complete row. */
   .headbar .head:has(> .octicon-repo) {
     display: flex;
@@ -3046,6 +3136,20 @@ h1.system-settings-title {
 
   .headbar .head > .octicon-repo {
     margin-right: var(--gbm-space-1);
+  }
+
+  /* Give the message its own line below the hash and browse link. */
+  .table td:has(.commit-avatar-image) > .pull-right {
+    float: none !important; /* Bootstrap's pull-right utility is important. */
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--gbm-space-1);
+    margin-bottom: var(--gbm-space-2);
+  }
+
+  .table td:has(.commit-avatar-image) > .pull-right > br {
+    display: none;
   }
 
   #readme + .box-content-bottom {
@@ -3067,7 +3171,6 @@ h1.system-settings-title {
   }
 
   .form-inline#search-filter-form > .btn {
-    font-size: 0.875rem;
     padding-inline: var(--gbm-space-2);
   }
 
@@ -3150,14 +3253,6 @@ h1.system-settings-title {
 
   div.head > .pull-left {
     float: none;
-  }
-
-  h1.body-title {
-    font-size: 1.5rem;
-  }
-
-  div.markdown-body h1 {
-    font-size: 1.5rem;
   }
 
   .content-wrapper .col-md-9,

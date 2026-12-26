@@ -366,6 +366,40 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
   await expect(sidebar).toHaveCSS('box-shadow', / 2px 0px 0px 0px inset$/);
 });
 
+test('keeps list typography distinct from reading text', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await prepareViewerPage(page);
+  await waitForPage(page, '/');
+  const entry = page.locator('.block').first();
+  const time = entry.locator('.muted.small').first();
+  const activity = entry.locator('.muted.small + div');
+  await expect(time).toHaveCSS('font-size', '13px');
+  await expect(time).toHaveCSS('margin-bottom', '4px');
+  await expect(activity).toHaveCSS('font-size', '14px');
+  await expect(activity).toHaveCSS('line-height', '20px');
+  await expect(entry).toHaveCSS('padding-top', '12px');
+  await expect(entry).toHaveCSS('padding-bottom', '12px');
+
+  await waitForPage(page, '/dashboard/repos');
+  const repository = page.locator('.repository-content').first();
+  await expect(repository.locator('.block-header a')).toHaveCSS('font-size', '15px');
+  await expect(repository.locator('.block-header a')).toHaveCSS('font-weight', '600');
+  await expect(repository.locator('.block-header + div')).toHaveCSS('font-size', '14px');
+  await expect(repository.locator('.block-header + div')).toHaveCSS('margin-top', '2px');
+
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+  await expect(page.locator('a.issue-title').first()).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.table-issues td > .small.muted').first()).toHaveCSS('margin-top', '4px');
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues/1');
+  await expect(page.locator('h1.body-title')).toHaveCSS('font-size', '24px');
+  await expect(page.locator('.markdown-body p').first()).toHaveCSS('font-size', '16px');
+
+  await waitForPage(page, '/datenwerkstatt/civic-data/commits/main');
+  const message = page.locator('.commit-avatar-image + div').first();
+  await expect(message).toHaveCSS('font-size', '14px');
+  await expect(message.locator('.username')).toHaveCSS('font-size', '13px');
+});
+
 test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();

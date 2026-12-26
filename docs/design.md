@@ -106,7 +106,7 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 | `.alert-*` | Full notice surface using the corresponding light status pair; text/alias links remain readable; no decorative side stripe |
 | `.dropdown-menu` | Floating white menu, 1 px border, 4 px radius, one soft shadow, 44 px-coarse-pointer targets where applicable |
 | `#facebox` / Bootstrap modal | 4 px corners, 24 px internal spacing, floating shadow, clear close control |
-| `.markdown-body` | Readable 16 px prose, 1.75 rem page-like h1 inside README, section borders, code blocks, table borders and underlined prose links |
+| `.markdown-body` | Readable 16 px prose, 1.5 rem page-like h1 inside README, section borders, code blocks, table borders and underlined prose links |
 | `.box-header` / source file viewer | Box header plus code pane; JetBrains Mono, 14 px, line-number gutter, horizontal internal scroll at small widths |
 | `.issue-comment-box` | Bordered panel with subtle header, 16–18 px body padding, readable metadata |
 | `.diff-outside` / `table.diff` | File header, diff stat, light add/delete rows, syntax tokens, no hover yellow flash; internal horizontal scroll; 1024/390 layouts keep controls visible |
@@ -116,7 +116,7 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 
 - **`.btn-success` is the primary action in GitBucket templates.** It is mapped to the design system's action role rather than to a green fill. `.label-success` stays a status success role.
 - **AdminLTE uses `!important` for status colours and sidebar count badges.** The theme re-asserts its light status pairs and neutral count badges with scoped `!important` declarations. Other `!important` uses are limited to overriding GitBucket's inline 24 px toolbar height, inline header icon colours and a few layout values that would otherwise clip the theme; they are commented in the stylesheet where they occur.
-- **The Markdown page heading** is 28 px with a restrained bottom divider, while section headings use a 22 px/18 px hierarchy. This keeps README pages readable without turning every block into a card.
+- **The Markdown page heading** is 24 px with a restrained bottom divider. Section headings use 18 px. This keeps README pages readable without turning every block into a card.
 - **Selected tabs** keep the selection fill and bottom accent when the keyboard ring appears around the focused link.
 - **Responsive tables:** at 390 px the repository file table and diff table scroll inside their own boxes; the page itself does not widen. Diff file headers become a wrapping flex row so "Ignore Space", "Show notes" and "View" remain reachable. Mobile issue/PR search clears the floated tabs and uses a full-width input group.
 
@@ -135,7 +135,7 @@ No Dark Mode, no new navigation hierarchy, no JavaScript-driven layout, no custo
 
 ## Repository typography and alignment
 
-The file tree uses 14 px Inter with 1.5 line height and 8 px vertical padding. With collapsed borders this gives a 38 px row at default zoom. GitBucket absolutely positions clipped text, so the theme centres each line within its cell while preserving the upstream ellipsis. Timestamps use secondary text. Compact buttons and issue metadata use 14 px. Issue titles and reading text remain 16 px.
+The file tree uses 14 px Inter with 1.5 line height and 8 px vertical padding. With collapsed borders this gives a 38 px row at default zoom. GitBucket absolutely positions clipped text, so the theme centres each line within its cell while preserving the upstream ellipsis. Timestamps use secondary text. Compact buttons use 14 px. List titles use 15 px semibold, metadata 13 px and reading text 16 px.
 
 The signed-in toolbar gives the clone field less space on narrow desktop layouts to keep file actions on one line. The copy action still uses the full URL.
 
@@ -148,3 +148,10 @@ At 991 px and below, the issue filters form a three-column grid, dropping to two
 Below 768 px, issue search and the create action share a row when space allows. The mobile toolbar uses 4 px row gaps and 8 px section spacing. Coarse-pointer buttons retain their 44 px minimum height.
 
 On phones, the clone field shares a row with the branch selector and file actions when they fit. Narrow fields scroll internally and retain the full copy value. Below 360 px or with a long branch name the toolbar can wrap. The branch menu spans the toolbar so it can open from either edge without clipping.
+
+
+## Activity and list typography
+
+The page, section, list title, list body and metadata size tokens resolve to 24, 18, 15, 14 and 13 px at the default root size. README and comment prose remain at 16 px. Feed activities use 14/20 and timestamps 13/18 with a 4 px gap and 12 px vertical padding. Repository descriptions have 2 px separation from adjacent lines. Issue and commit metadata have a 4 px top margin.
+
+On narrow screens, short activity links move as a unit. Long references can still wrap. The dashboard tabs have less horizontal padding, and commit actions sit above the message on phones.
