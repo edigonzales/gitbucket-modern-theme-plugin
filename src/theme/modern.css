@@ -710,7 +710,7 @@ body[class*="skin-"] .sidebar a:hover {
   body.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li.menu-item-hover > a > span.pull-right-container {
     position: absolute !important;
     left: auto !important;
-    right: 0;
+    right: calc(var(--gbm-space-1) / 2);
     top: calc(var(--gbm-space-1) / 2) !important;
     margin: 0;
     padding: 0;

@@ -589,7 +589,7 @@ test('centres the collapsed logo and repository icons even when hovering a count
     await label.evaluate((node, text) => { node.textContent = text; }, value);
     const count = (await label.boundingBox())!;
     expect(count.x).toBeLessThan(previousLeft);
-    expect(count.x + count.width).toBeCloseTo(link.x + link.width, 1);
+    expect(link.x + link.width - (count.x + count.width)).toBeCloseTo(2, 1);
     expect(count.y - link.y).toBe(2);
     expect(count.y + count.height).toBeLessThanOrEqual(glyphTop);
     previousLeft = count.x;

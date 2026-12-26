@@ -196,3 +196,7 @@ Based on 6ae833f. Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme 
 ## 2026-12-26 — Counter top inset
 
 Based on 547d9cd. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). Checked the 2 px top inset, 16 px glyph clearance, right alignment and hover stability in the collapsed sidebar. Only the targeted test ran.
+
+## 2026-12-26 — Matching counter insets
+
+Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). Measured 2 px from the top and right link edges for simulated values 1, 42, 123 and 888. Only the targeted test ran.
