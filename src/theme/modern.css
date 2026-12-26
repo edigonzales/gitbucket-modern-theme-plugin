@@ -141,6 +141,7 @@
   --gbm-control-min-height: 40px;
   --gbm-control-compact-min-height: 32px;
   --gbm-touch-target-min-size: 44px;
+  --gbm-field-focus-width: 2px;
   --gbm-focus-width: 3px;
   --gbm-focus-offset: 2px;
 
@@ -619,7 +620,7 @@ body[class*="skin-"] .sidebar-menu > li.active > a:hover,
 body[class*="skin-"] .sidebar-menu > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
   color: var(--gbm-selection-fg);
-  box-shadow: inset 0 0 0 var(--gbm-selection-width) var(--gbm-selection-border);
+  box-shadow: inset var(--gbm-selection-width) 0 0 var(--gbm-selection-border);
 }
 
 body[class*="skin-"] .sidebar-menu > li.active > a .octicon,
@@ -1129,7 +1130,7 @@ fieldset[disabled] .btn {
 .nav-tabs > li.active > a:hover,
 .nav-tabs > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
-  box-shadow: inset 0 0 0 var(--gbm-selection-width) var(--gbm-selection-border);
+  box-shadow: inset 0 calc(-1 * var(--gbm-selection-width)) 0 var(--gbm-selection-border);
   color: var(--gbm-selection-fg);
   border: 0;
 }
@@ -1165,7 +1166,7 @@ fieldset[disabled] .btn {
 .nav-pills > li.active > a:hover,
 .nav-pills > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
-  box-shadow: inset 0 0 0 var(--gbm-selection-width) var(--gbm-selection-border);
+  box-shadow: inset 0 calc(-1 * var(--gbm-selection-width)) 0 var(--gbm-selection-border);
   color: var(--gbm-selection-fg);
   font-weight: var(--gbm-weight-semibold);
 }
@@ -1416,6 +1417,13 @@ textarea.form-control {
 .form-control:focus {
   border-color: var(--gbm-action-bg);
   box-shadow: none;
+}
+
+/* Overlap the existing border without resizing the control. Keep the
+   contrasting white keyboard ring on the blue header. */
+.form-control:not(#navbar-search-input):focus {
+  outline: var(--gbm-field-focus-width) solid var(--gbm-action-bg);
+  outline-offset: calc(-1 * var(--gbm-border-width));
 }
 
 .form-control::placeholder {

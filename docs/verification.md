@@ -150,3 +150,9 @@ Working tree based on 05b70a5, Playwright 1.66.1, Chromium 161.0.8219.4. Both co
 - After adjusting the signed-in toolbar, `npm run test:theme -- tests/theme.spec.ts -g 'renders and navigates|keeps dropdowns|keeps responsive'` passed 3/3.
 
 Captured the signed-in repository and issue list on ports 8081 and 8080 at 1440×900, 1024×768 and 390×844 without page overflow. File rows measured 37 px stock and 38 px themed at all three widths. Refreshed the corresponding themed repository screenshots and desktop issue list directly from the preview. Skipped the admin-toggle screenshot suite and other browsers.
+
+## 2026-12-26 — Navigation selection and form focus
+
+Working tree based on 3b9622f, Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts` passed 9/9 (exit 0) after replacing a shorthand property string comparison with individual outline property checks.
+
+Checked the active sidebar, tabs and issue filters, simultaneous selection and keyboard focus, mouse focus on issue search, stable password field bounds on Tab, and the white header ring. Compared the login, dashboard, repository and issues at 1440×900, 1024×768 and 390×844 on ports 8081 and 8080. No page overflow in the themed captures. Updated those themed desktop screenshots and the responsive dashboard and repository captures. The separate screenshot suite, other browsers and screen readers were not run.

@@ -60,10 +60,11 @@ Info, success, warning and error are separate roles. `--gbm-danger-*` is reserve
 | --- | --- |
 | `--gbm-radius-control` | 4 px for controls, menus, dialogs, panes |
 | `--gbm-border-width` | 1 px |
-| `--gbm-selection-width` | 2 px inset selection contour |
+| `--gbm-selection-width` | 2 px inset selection accent |
 | `--gbm-control-min-height` | 40 px |
 | `--gbm-control-compact-min-height` | 32 px |
 | `--gbm-touch-target-min-size` | 44 px for coarse pointers |
+| `--gbm-field-focus-width` | 2 px, overlapping the field border |
 | `--gbm-focus-width` | 3 px |
 | `--gbm-focus-offset` | 2 px |
 | `--gbm-header-height` | 56 px |
@@ -84,9 +85,9 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 - The header is a full-width 56 px bar in Datenwerkstatt action blue (`#2b5c8a`, the same value as `--gbm-action-bg`) with a 1 px darker separator. GitBucket's logo mark is rendered white via a CSS filter; its wording and the top-level navigation links are white. Hover and open states use the darker header blue and pressed states the darkest; no layout or wording is replaced. The inline black colours GitBucket writes on its top-right icons/carets are overridden with a scoped `!important` so they stay white.
 - The header search field is a white control with dark text and secondary placeholder; its focus border is the darker blue. Floating dropdowns remain white surfaces with dark text, including those opened from the blue header.
 - The sidebar is a light neutral column (232 px, a small adaptation from GitBucket's 230 px baseline to keep the existing AdminLTE geometry) with a 1 px separator. Links are 14 px medium-weight, have 40 px rows and 4 px corners.
-- The **current navigation item** uses both a light selection fill and a 2 px inset selection contour. It is not marked only by a coloured bar. Hover is neutral.
+- The **current navigation item** uses a light fill and a 2 px left accent in the sidebar or a 2 px bottom accent on horizontal tabs and filters. Hover is neutral.
 - The standard page uses a white working surface with 24 px vertical / 28 px horizontal content padding. At widths below 768 px the header stacks into two 56 px rows, the sidebar becomes an off-canvas panel and the content padding becomes 16 px. The mobile menu slides in over the page; the desktop sidebar-collapse behaviour is retained.
-- The default focus ring is `3px solid var(--gbm-focus-ring)` (`#0b5fff`) with a 2 px offset. A more specific rule for header and sidebar links keeps the ring outside these navigation containers. Focussable controls directly on the blue header use the white `--gbm-header-focus-ring` instead: the default blue would not remain distinguishable from the header. Dropdown entries inside the white menus keep the default blue ring. Form inputs combine the ring with a distinct border colour.
+- The default focus ring is `3px solid var(--gbm-focus-ring)` (`#0b5fff`) with a 2 px offset. A more specific rule for header and sidebar links keeps the ring outside these navigation containers. Focussable controls directly on the blue header use the white `--gbm-header-focus-ring` instead: the default blue would not remain distinguishable from the header. Dropdown entries inside the white menus keep the default blue ring. Outside the header, focused form controls use a continuous 2 px action-blue outline. The negative offset overlaps the existing border so the field keeps its dimensions on click and keyboard focus.
 - Links inside running prose (Markdown, discussion text, readme paragraphs) are always underlined; navigation and button-shaped links are not. No visited colour is introduced.
 
 ## Component mapping
@@ -97,8 +98,8 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 | `.btn-success`, `.btn-primary` | Primary action: slate-blue fill (not green), white text, darker hover/pressed states |
 | `.btn-danger` | Filled destructive confirmation; destructive meaning is also in the text |
 | `.btn-sm` | 32 px compact buttons for dense toolbars |
-| `.nav-tabs` | Underlined tab strip; active tab has light selection fill and the selection contour, no colour-only cue |
-| `.nav-pills` / issue filters | Rounded 4 px filter links; active filter uses the same selection fill + contour |
+| `.nav-tabs` | Underlined tab strip; active tab has light selection fill and a bottom accent |
+| `.nav-pills` / issue filters | Rounded 4 px filter links; active filter uses the same selection fill and bottom accent |
 | `.label-*`, `.badge` | Small 4 px status labels; AdminLTE status colours are replaced by light semantic pairs with dark-enough foreground contrast. Issue label colours keep GitBucket's inline contrast-aware colours. |
 | `.form-control` | 40 px control, 1 px control outline, 4 px radius, white surface, explicit focus/readonly/disabled/error states |
 | `.panel`, `.box-header`, `.box-content-bottom` | White surfaces with 1 px borders; subtle headers; no card shadows |
@@ -116,13 +117,13 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 - **`.btn-success` is the primary action in GitBucket templates.** It is mapped to the design system's action role rather than to a green fill. `.label-success` stays a status success role.
 - **AdminLTE uses `!important` for status colours and sidebar count badges.** The theme re-asserts its light status pairs and neutral count badges with scoped `!important` declarations. Other `!important` uses are limited to overriding GitBucket's inline 24 px toolbar height, inline header icon colours and a few layout values that would otherwise clip the theme; they are commented in the stylesheet where they occur.
 - **The Markdown page heading** is 28 px with a restrained bottom divider, while section headings use a 22 px/18 px hierarchy. This keeps README pages readable without turning every block into a card.
-- **Selected tabs** use the design system's selection fill and contour. They deliberately do not use a saturated underline only, so the state remains clear without relying on hue alone.
+- **Selected tabs** keep the selection fill and bottom accent when the keyboard ring appears around the focused link.
 - **Responsive tables:** at 390 px the repository file table and diff table scroll inside their own boxes; the page itself does not widen. Diff file headers become a wrapping flex row so "Ignore Space", "Show notes" and "View" remain reachable. Mobile issue/PR search clears the floated tabs and uses a full-width input group.
 
 ## Accessibility notes
 
 - Text, control and state contrast targets follow WCAG 2.2 AA. The tokens match the reference palette; the reference appendix's computed pairs are the baseline. The Playwright suite additionally recomputes contrast for the core token pairs it uses (see [verification.md](verification.md)).
-- Focus is visible with a 3 px ring, also for links in the header and sidebar. The header uses its high-contrast white ring variant; white-on-blue is 7.00:1. No global `outline: none` is used to hide focus. Header text on its normal, hover and pressed blues measures 7.00:1, 8.68:1 and 10.58:1; header search text/placeholder on white measure 13.26:1 and 5.84:1.
+- Links and buttons use a 3 px keyboard ring. Standard form fields use a 2 px action-blue outline. The header uses its high-contrast white ring variant; white-on-blue is 7.00:1. No global `outline: none` is used to hide focus. Header text on its normal, hover and pressed blues measures 7.00:1, 8.68:1 and 10.58:1; header search text/placeholder on white measure 13.26:1 and 5.84:1.
 - Inputs keep labels and native semantics. Required fields are not marked with asterisks; no required field is hidden. Error text is also a text message, not only a red border.
 - Contrast and status are backed by labels or shape: "Open"/"Closed", plus/minus diff region cues, input borders and focus contours.
 - Touch/coarse-pointer rules raise button, input, navigation and menu rows to at least 44 px.

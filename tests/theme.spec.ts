@@ -302,13 +302,17 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
   expect(await focusStyle()).toMatchObject({
     id: 'userName',
     visible: true,
-    width: '3px',
-    color: 'rgb(11, 95, 255)',
-    offset: '2px',
+    width: '2px',
+    color: 'rgb(43, 92, 138)',
+    offset: '-1px',
   });
 
+  const password = page.locator('#password');
+  const beforeFocus = await password.boundingBox();
   await page.keyboard.press('Tab');
-  expect(await focusStyle()).toMatchObject({ id: 'password', visible: true, width: '3px' });
+  expect(await focusStyle()).toMatchObject({ id: 'password', visible: true, width: '2px' });
+  expect(await password.boundingBox()).toEqual(beforeFocus);
+  await expect(password).toHaveCSS('box-shadow', 'none');
   await page.keyboard.press('Tab');
   expect(await focusStyle()).toMatchObject({ visible: true, width: '3px' });
 
@@ -335,6 +339,31 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
   ]);
   await page.waitForLoadState('networkidle');
   await expect(page.getByText('Recently updated repositories', { exact: true })).toBeVisible();
+});
+
+test('distinguishes active navigation from keyboard and field focus', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/');
+  const underline = / 0px -2px 0px 0px inset$/;
+  await expect(page.locator('.nav-tabs > li.active > a').first()).toHaveCSS('box-shadow', underline);
+
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+  const sidebar = page.locator('.sidebar-menu > li.active > a');
+  const open = page.locator('.nav-pills > li.active > a');
+  const search = page.locator('#search-filter-form input[name="q"]');
+  await search.click();
+  await expect(search).toHaveCSS('outline-color', 'rgb(43, 92, 138)');
+  await expect(search).toHaveCSS('outline-width', '2px');
+  await expect(search).toHaveCSS('outline-style', 'solid');
+  await expect(open).toHaveCSS('outline-style', 'none');
+
+  await open.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(open).toBeFocused();
+  await expect(open).toHaveCSS('outline-width', '3px');
+  await expect(open).toHaveCSS('box-shadow', underline);
+  await expect(sidebar).toHaveCSS('box-shadow', / 2px 0px 0px 0px inset$/);
 });
 
 test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
