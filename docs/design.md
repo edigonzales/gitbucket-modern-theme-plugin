@@ -156,4 +156,4 @@ The page, section, list title, list body and metadata size tokens resolve to 24,
 
 On narrow screens, short activity links move as a unit. Long references can still wrap. The dashboard tabs have less horizontal padding, and commit actions sit above the message on phones.
 
-At 768 px and above, the collapsed sidebar centres the mini logo, selection and repository icons on the 25 px axis. Narrow Octicons 4 glyphs have optical offsets within their boxes. Counts occupy the top right corner and stay out of the row layout during hover.
+At 768 px and above, the collapsed sidebar centres the mini logo, selection and repository icons on the 25 px axis. Narrow Octicons 4 glyphs have optical offsets within their boxes. Counts sit to the right of each icon on the same vertical centre and stay out of the row layout during hover.

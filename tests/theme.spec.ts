@@ -575,10 +575,18 @@ test('centres the collapsed logo and repository icons even when hovering a count
     return img.x + img.width / 2;
   }).toBe(axis);
   expect(await centres()).toEqual(Array(await icons.count()).fill(axis));
-  const branch = rail.locator('a:has(.octicon-git-branch)');
+  const issue = rail.locator('a:has(.octicon-issue-opened)');
   const before = await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y));
-  await branch.hover();
-  await expect(branch.locator('.label')).toBeVisible();
+  const checkCounter = async () => {
+    await expect(issue.locator('.label')).toBeVisible();
+    const count = (await issue.locator('.label').boundingBox())!;
+    const icon = (await issue.locator('.menu-icon').boundingBox())!;
+    expect(count.x).toBeGreaterThanOrEqual(icon.x + icon.width);
+    expect(count.y + count.height / 2).toBeCloseTo(icon.y + icon.height / 2, 1);
+  };
+  await checkCounter();
+  await issue.hover();
+  await checkCounter();
   expect(await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y))).toEqual(before);
   expect(await centres()).toEqual(Array(before.length).fill(axis));
   await toggle.click();

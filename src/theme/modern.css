@@ -709,9 +709,10 @@ body[class*="skin-"] .sidebar a:hover {
      into the flow on hover, which changes the height of the whole row. */
   body.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li.menu-item-hover > a > span.pull-right-container {
     position: absolute !important;
-    left: auto !important;
-    right: -2px;
-    top: 0 !important;
+    left: calc(50% + 10px) !important;
+    right: auto;
+    top: 50% !important;
+    transform: translateY(-50%);
     margin: 0;
     padding: 0;
     background: transparent;
@@ -719,7 +720,7 @@ body[class*="skin-"] .sidebar a:hover {
 
   .sidebar-mini.sidebar-collapse .sidebar-menu .pull-right-container > .label {
     margin: 0;
-    padding: 0 2px;
+    padding: 0;
     min-width: var(--gbm-space-3);
     line-height: 1.2;
   }

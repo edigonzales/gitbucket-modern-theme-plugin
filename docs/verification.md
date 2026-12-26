@@ -184,3 +184,7 @@ Compared authenticated stock and themed views at 1024×768, 1440×900 and 390×8
 ## 2026-12-26 — Collapsed sidebar
 
 Based on 6215a10. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed|uses the brand-blue|keeps responsive'` passed 3/3 (exit 0). On mira/sql-katas/issues/priorities at widths 768, 1024 and 1440 px the mini logo and all ten tool icon boxes centred at x=25 px. Hovering the branch count left all centres unchanged. Captured sidebar-collapsed-1024x860.png at 2x. Other browsers and the full suite were not run.
+
+## 2026-12-26 — Collapsed sidebar counters
+
+Based on f5cb647. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). At 1024 px the issue count and icon share the same vertical centre before and during hover. Refreshed the collapsed sidebar capture. Only this targeted test ran.
