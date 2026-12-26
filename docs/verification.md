@@ -180,3 +180,7 @@ Compared 8081 and 8080 at 320, 390 and 430 px with touch emulation. On civic-dat
 Based on 84159ce. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts` passed 11/11 (exit 0). New computed style checks cover activity sizing, repository titles and spacing, issue titles and metadata, reading text and commit history.
 
 Compared authenticated stock and themed views at 1024×768, 1440×900 and 390×844 (touch emulation on phones). No page-level overflow observed on feed, repositories, issues, commits, files, issue detail, PR conversation or PR diff. At 1024 px the first stock/themed rows measured 61/67 px (feed), 87/88 px (repositories), 69/68 px (issues) and 58/63 px (commits). Captured views directly on ports 8081 and 8080. The separate screenshot suite, other browsers and physical devices were not run.
+
+## 2026-12-26 — Collapsed sidebar
+
+Based on 6215a10. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed|uses the brand-blue|keeps responsive'` passed 3/3 (exit 0). On mira/sql-katas/issues/priorities at widths 768, 1024 and 1440 px the mini logo and all ten tool icon boxes centred at x=25 px. Hovering the branch count left all centres unchanged. Captured sidebar-collapsed-1024x860.png at 2x. Other browsers and the full suite were not run.

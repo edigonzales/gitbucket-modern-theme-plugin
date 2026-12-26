@@ -155,3 +155,5 @@ On phones, the clone field shares a row with the branch selector and file action
 The page, section, list title, list body and metadata size tokens resolve to 24, 18, 15, 14 and 13 px at the default root size. README and comment prose remain at 16 px. Feed activities use 14/20 and timestamps 13/18 with a 4 px gap and 12 px vertical padding. Repository descriptions have 2 px separation from adjacent lines. Issue and commit metadata have a 4 px top margin.
 
 On narrow screens, short activity links move as a unit. Long references can still wrap. The dashboard tabs have less horizontal padding, and commit actions sit above the message on phones.
+
+At 768 px and above, the collapsed sidebar centres the mini logo, selection and repository icons on the 25 px axis. Narrow Octicons 4 glyphs have optical offsets within their boxes. Counts occupy the top right corner and stay out of the row layout during hover.

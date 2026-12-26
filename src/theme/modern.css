@@ -666,6 +666,65 @@ body[class*="skin-"] .sidebar a:hover {
   border-radius: var(--gbm-radius-control);
 }
 
+/* AdminLTE switches to a 50px rail only on desktop. */
+@media (min-width: 768px) {
+  .sidebar-mini.sidebar-collapse .main-header .logo {
+    padding: 0;
+  }
+
+  .sidebar-mini.sidebar-collapse .main-header .logo > .logo-mini {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    margin: 0;
+  }
+
+  .sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li > a {
+    /* Compensate for the rail's right border to share the logo axis. */
+    margin-inline: var(--gbm-space-1) calc(var(--gbm-space-1) - var(--gbm-border-width));
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a > .menu-icon {
+    display: grid;
+    place-items: center;
+  }
+
+  /* Octicons 4 uses a 16px advance even for narrower, left-aligned
+     glyphs. Centre the painted bounds without moving the hit targets. */
+  .sidebar-mini.sidebar-collapse .menu-icon:is(.octicon-code, .octicon-issue-opened, .octicon-gear)::before {
+    transform: translateX(1px);
+  }
+
+  .sidebar-mini.sidebar-collapse .menu-icon.octicon-git-branch::before {
+    transform: translateX(3px);
+  }
+
+  .sidebar-mini.sidebar-collapse .menu-icon:is(.octicon-git-pull-request, .octicon-flame)::before {
+    transform: translateX(2px);
+  }
+
+  /* GitBucket positions counts over the icon. AdminLTE forces them back
+     into the flow on hover, which changes the height of the whole row. */
+  body.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li.menu-item-hover > a > span.pull-right-container {
+    position: absolute !important;
+    left: auto !important;
+    right: -2px;
+    top: 0 !important;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .sidebar-mini.sidebar-collapse .sidebar-menu .pull-right-container > .label {
+    margin: 0;
+    padding: 0 2px;
+    min-width: var(--gbm-space-3);
+    line-height: 1.2;
+  }
+}
+
 .sidebar-form {
   margin: 4px 12px 8px;
   border: 0;

@@ -553,6 +553,38 @@ test('keeps repository settings and administration pages styled and operable', a
   }
 });
 
+test('centres the collapsed logo and repository icons even when hovering a count', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await prepareViewerPage(page);
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues/priorities');
+  const toggle = page.locator('.sidebar-toggle');
+  const rail = page.locator('.main-sidebar');
+  await toggle.click();
+  await expect(rail).toHaveCSS('width', '50px');
+  const logo = page.locator('.logo-mini img');
+  await expect(logo).toBeVisible();
+  const icons = rail.locator('.sidebar-menu > li > a > .menu-icon');
+  const centres = () => icons.evaluateAll(items => items.map(item => {
+    const rect = item.getBoundingClientRect();
+    return rect.x + rect.width / 2;
+  }));
+  const bounds = (await rail.boundingBox())!;
+  const axis = bounds.x + bounds.width / 2;
+  await expect.poll(async () => {
+    const img = (await logo.boundingBox())!;
+    return img.x + img.width / 2;
+  }).toBe(axis);
+  expect(await centres()).toEqual(Array(await icons.count()).fill(axis));
+  const branch = rail.locator('a:has(.octicon-git-branch)');
+  const before = await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y));
+  await branch.hover();
+  await expect(branch.locator('.label')).toBeVisible();
+  expect(await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y))).toEqual(before);
+  expect(await centres()).toEqual(Array(before.length).fill(axis));
+  await toggle.click();
+  await expect(page.locator('.logo-lg')).toBeVisible();
+});
+
 test('keeps touch toolbars, filter menus and account controls in view', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true });
   await grantClipboard(context);
