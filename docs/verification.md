@@ -224,3 +224,9 @@ Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 - Final `npm run test:theme -- tests/theme.spec.ts` passed all 15 tests (exit 0).
 
 2026-12-26 on 9c76833 plus the border fix. Chromium checked mira/sql-katas commit 720390a expanded and collapsed at 1309 px and expanded at 1440, 1024, 390 and 320 px. See screenshots/after/commit-borders.png. The targeted run of `npm run test:theme -- tests/theme.spec.ts -g "centres commit actions|renders and navigates|keeps responsive pages"` passed 3/3 (exit 0), including border checks in Unified and Split.
+
+### Shared header and body edges, 2026-12-26
+
+Based on c46bc86, Chromium. Reviewed computed edges across 54 signed-in paths and six admin paths at 1440 and 390 px. Checked editor and Markdown examples against stock at 1309 px and mobile at 390 px (screenshots/compare/edge-ed.png, edge-md.png, mobile-edge-ed.png). Issue and PR comment panels already had one separator. The file removal preview on mira/sql-katas/README.md stayed empty on both servers with a JavaScript split error. The ID-based diff border override there is unverified. No deletion submitted.
+
+`npm run test:theme -- tests/theme.spec.ts -g "single edge|centres commit actions|renders and navigates|separates independent"` passed 4/4 (exit 0).

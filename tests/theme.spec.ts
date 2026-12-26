@@ -449,6 +449,27 @@ test('separates independent actions and shares Markdown button borders', async (
   expect(await gapAfter('.box-header .btn:has(> .octicon-pencil)')).toBe(8);
 });
 
+test('keeps a single edge around Markdown tables and below editor toolbars', async ({ page }) => {
+  await prepareViewerPage(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await waitForPage(page, '/datenwerkstatt/civic-data');
+    const grid = page.locator('#readme + .markdown-body table').first();
+    await expect(grid).toHaveCSS('border-width', '0px');
+    await expect(grid).toHaveCSS('border-collapse', 'collapse');
+    await expect(grid.locator('th').first()).toHaveCSS('border-bottom-width', '1px');
+    await expect(grid.locator('td').first()).toHaveCSS('border-bottom-width', '1px');
+    if (width === 390) {
+      expect(await grid.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    }
+    await waitForPage(page, '/mira/sql-katas/edit/main/README.md');
+    const toolbar = page.locator('nav:has(#btn-code)');
+    await expect(toolbar).toHaveCSS('border-bottom-width', '0px');
+    await expect(page.locator('table:has(#editor)')).toHaveCSS('border-top-width', '1px');
+    if (width === 390) await expect(toolbar).toHaveCSS('height', '0px');
+  }
+});
+
 test('centres commit actions and uses OpenMono in both diff modes', async ({ page }) => {
   await page.setViewportSize({ width: 1309, height: 810 });
   await waitForPage(page, '/mira/sql-katas/commit/53c66a2252be4f86ccf24cb3c173e6682624b921');

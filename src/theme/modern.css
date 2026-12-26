@@ -2539,8 +2539,11 @@ div.markdown-body pre.plain {
   font-size: var(--gbm-code-size);
 }
 
+/* The scrolling block wraps a collapsed grid. Only its cells and rows draw edges. */
 div.markdown-body table {
   display: block;
+  border: 0;
+  border-radius: 0;
   width: 100%;
   max-width: 100%;
   margin: 0 0 var(--gbm-space-4);
@@ -2591,6 +2594,19 @@ a.markdown-anchor-link .octicon {
 /* --------------------------------------------------------------------------
  * Source file viewer and diffs
  * -------------------------------------------------------------------------- */
+
+/* The file editor table owns the edge below the Ace toolbar. */
+nav.navbar:has(#btn-code):has(+ table.table-bordered) {
+  border-color: var(--gbm-border-subtle);
+  border-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  /* Bootstrap hides the toolbar contents, leaving an empty double rule. */
+  nav.navbar:has(> .navbar-collapse.collapse:not(.in) #btn-code) {
+    border: 0;
+  }
+}
 
 pre.prettyprint,
 pre.blob {
@@ -2781,7 +2797,8 @@ table.diff-outside th.box-header .text-diff-deleted { color: var(--gbm-error-fg)
 }
 
 /* Override the inner border from the late-loaded jsdifflib stylesheet. */
-.diffText > table.diff {
+.diffText > table.diff,
+[id="diffText"] > table.diff {
   width: 100%;
   min-width: max-content;
   margin: 0;

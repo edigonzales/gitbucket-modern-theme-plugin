@@ -177,3 +177,7 @@ Repository and diff toolbars use the same 8 px gap between separate actions. Adj
 Use the same 8 px horizontal gap for independent actions in issues, pull requests, the Wiki, form footers, file actions and administration. Keep related controls such as Raw, Blame and History joined with a single 1 px divider. Markdown tools form two joined groups separated by 8 px. The repository's create and upload icons are independent actions even though the template puts them in a Bootstrap button group. On phones the clone field gives up a little width to preserve the two-row layout at 390 px. The vertical gap between these rows stays 4 px.
 
 Commit summaries use collapsed table borders with a borderless title cell. Diff panels own their outer border. The visible body supplies the separator, and the nested code table has no frame.
+
+### Editor and Markdown edges
+
+The file editor's table supplies the separator below its toolbar. When Bootstrap collapses the file or Wiki toolbar on a narrow screen, the empty bar has no border. Markdown table rows and cells own the collapsed grid, while the outer block only provides horizontal scrolling.
