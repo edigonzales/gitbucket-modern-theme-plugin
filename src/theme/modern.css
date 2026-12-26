@@ -705,14 +705,13 @@ body[class*="skin-"] .sidebar a:hover {
     transform: translateX(2px);
   }
 
-  /* GitBucket positions counts over the icon. AdminLTE forces them back
-     into the flow on hover, which changes the height of the whole row. */
+  /* Pin the right edge so longer counts grow left above the icon.
+     Override AdminLTE's important hover offsets to keep the row stable. */
   body.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li.menu-item-hover > a > span.pull-right-container {
     position: absolute !important;
-    left: calc(50% + 10px) !important;
-    right: auto;
-    top: 50% !important;
-    transform: translateY(-50%);
+    left: auto !important;
+    right: 0;
+    top: 0 !important;
     margin: 0;
     padding: 0;
     background: transparent;
@@ -720,9 +719,11 @@ body[class*="skin-"] .sidebar a:hover {
 
   .sidebar-mini.sidebar-collapse .sidebar-menu .pull-right-container > .label {
     margin: 0;
-    padding: 0;
+    padding: 0 2px;
     min-width: var(--gbm-space-3);
-    line-height: 1.2;
+    font-size: 0.5625rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.11111111;
   }
 }
 

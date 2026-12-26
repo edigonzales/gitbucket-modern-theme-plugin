@@ -577,16 +577,25 @@ test('centres the collapsed logo and repository icons even when hovering a count
   expect(await centres()).toEqual(Array(await icons.count()).fill(axis));
   const issue = rail.locator('a:has(.octicon-issue-opened)');
   const before = await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y));
-  const checkCounter = async () => {
-    await expect(issue.locator('.label')).toBeVisible();
-    const count = (await issue.locator('.label').boundingBox())!;
-    const icon = (await issue.locator('.menu-icon').boundingBox())!;
-    expect(count.x).toBeGreaterThanOrEqual(icon.x + icon.width);
-    expect(count.y + count.height / 2).toBeCloseTo(icon.y + icon.height / 2, 1);
-  };
-  await checkCounter();
+  const label = issue.locator('.label');
+  const icon = (await issue.locator('.menu-icon').boundingBox())!;
+  const link = (await issue.boundingBox())!;
+  const original = await label.innerText();
+  let previousLeft = link.x + link.width;
+  for (const value of ['1', '42', '888']) {
+    await label.evaluate((node, text) => { node.textContent = text; }, value);
+    const count = (await label.boundingBox())!;
+    expect(count.x).toBeLessThan(previousLeft);
+    expect(count.x + count.width).toBeCloseTo(link.x + link.width, 1);
+    expect(count.y + count.height).toBeLessThanOrEqual(icon.y);
+    previousLeft = count.x;
+    await issue.hover();
+    await expect(label).toBeVisible();
+    expect(await label.boundingBox()).toEqual(count);
+    await toggle.hover();
+  }
+  await label.evaluate((node, text) => { node.textContent = text; }, original);
   await issue.hover();
-  await checkCounter();
   expect(await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y))).toEqual(before);
   expect(await centres()).toEqual(Array(before.length).fill(axis));
   await toggle.click();
