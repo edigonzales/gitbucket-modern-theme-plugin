@@ -481,6 +481,33 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
   }
 });
 
+test('keeps control type consistent while enlarging mobile text entry', async ({ page }) => {
+  await prepareViewerPage(page);
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    const size = width === 390 ? '16px' : '14px';
+    await waitForPage(page, '/new');
+    await expect(page.locator('#name')).toHaveCSS('font-size', size);
+    const submit = page.locator('input.btn-success');
+    await expect(submit).toHaveCSS('font-size', '14px');
+    await expect(submit).toHaveCSS('font-weight', '500');
+    await expect(submit).toHaveCSS('height', '36px');
+    await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+    const author = page.locator('#table-issues-control button.dropdown-toggle').first();
+    await expect(author).toHaveCSS('font-size', '14px');
+    await expect(author).toHaveCSS('font-weight', '400');
+    await author.click();
+    const filter = page.locator('.dropdown-menu:visible input.dropdown-filter-input').first();
+    await expect(filter).toHaveCSS('font-size', size);
+    await expect(filter).toHaveCSS('height', '32px');
+    expect(await filter.evaluate(el => getComputedStyle(el, '::placeholder').fontSize)).toBe(size);
+    await waitForPage(page, '/mira/sql-katas');
+    await expect(page.locator('#repository-url')).toHaveCSS('font-size', '13px');
+    await waitForPage(page, '/mira/sql-katas/find/main');
+    await expect(page.locator('#tree-finder-field')).toHaveCSS('font-size', size);
+  }
+});
+
 test('uses a single frame for filters, joined controls and drop targets', async ({ page }) => {
   await prepareViewerPage(page);
   await waitForPage(page, '/');

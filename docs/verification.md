@@ -254,3 +254,9 @@ Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (18 passed).
 Measured visible inputs, buttons, dropdowns and input addons on 63 local routes in Chromium, stock and themed at 1440 and 390 CSS px. Outside the top navigation, the themed sample had 633 compact controls at 32 px and 340 regular controls at 36 px across the two widths. The two remaining observations were the file finder's 21 px close symbol. Repeated controls count once per occurrence. Checked field and addon alignment on milestone creation and issue search, and checked focus on those fields and the merge selector at both widths. See screenshots/compare/control-heights.png and control-heights-390.png for stock and themed excerpts at 1309 and 390 px respectively.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (18 passed).
+
+### Control typography, 2026-12-26
+
+Compared computed font sizes and weights for visible controls on 63 local GitBucket routes at 1440 and 390 CSS px in Chromium, stock and themed. Checked placeholder sizes and opened the branch and issue author filters at both widths. Ordinary one-line controls retained 32 and 36 px heights. The file finder close symbol remains 21 px. Excluded Ace's internal text capture element from the textarea comparison. Native platform menu rendering was outside this check. The paired desktop and mobile excerpts in screenshots/compare/control-type.png and control-type-390.png use 1309 and 390 px viewports.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (19 passed).

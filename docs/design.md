@@ -198,3 +198,7 @@ Use one 1 px subtle border (#D9DFE5) for framed content and separators. Controls
 ### Control heights
 
 Use 36 px for single-line forms and their actions, including the global repository search and merge selector. Compact filters, sidebar search and toolbar controls remain 32 px. The reduced vertical padding leaves space for 16 px text. Textareas retain their original vertical padding and can grow.
+
+### Control typography
+
+Single-line fields, selects, buttons and menu entries use 14 px. Inputs and dropdown triggers use regular weight. Actions and menu entries use medium weight. Below 768 px, editable text inputs including dropdown filters use 16 px. Textareas keep 16 px at both widths. The read-only clone URL uses OpenMono at 13 px to match source text. Control heights remain 32 and 36 px.

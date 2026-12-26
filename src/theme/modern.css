@@ -60,6 +60,8 @@
   --gbm-section-size: 1.125rem;
   --gbm-list-title-size: 0.9375rem;
   --gbm-list-size: 0.875rem;
+  --gbm-control-size: 0.875rem;
+  --gbm-input-size: var(--gbm-control-size);
   --gbm-meta-size: 0.8125rem;
   --gbm-weight-regular: 400;
   --gbm-weight-medium: 500;
@@ -532,7 +534,7 @@ body[class*="skin-"] .main-header .navbar .sidebar-toggle:focus {
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-header-input-bg);
   color: var(--gbm-header-input-fg);
-  font-size: 0.875rem;
+  font-size: var(--gbm-input-size);
   box-shadow: none;
 }
 
@@ -751,7 +753,7 @@ body[class*="skin-"] .sidebar-form input[type="text"] {
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-surface);
   color: var(--gbm-text);
-  font-size: 0.875rem;
+  font-size: var(--gbm-input-size);
   box-shadow: none;
 }
 
@@ -925,13 +927,8 @@ div.block > div > .muted.small + div > a[href*="/"]:not(:has(img)) {
   max-width: 100%;
 }
 
-#owner-dropdown > .dropdown-toggle,
-#search-filter-form > .btn {
-  font-size: var(--gbm-list-size);
-}
-
 #owner-dropdown > .dropdown-toggle .strong {
-  font-weight: var(--gbm-weight-medium);
+  font-weight: inherit;
 }
 
 div.block .avatar-mini {
@@ -1009,7 +1006,7 @@ fieldset.border-top {
   box-shadow: none;
   color: var(--gbm-text);
   font-family: var(--gbm-font-ui);
-  font-size: 1rem;
+  font-size: var(--gbm-control-size);
   font-weight: var(--gbm-weight-medium);
   line-height: 1.25;
   text-decoration: none;
@@ -1161,7 +1158,7 @@ fieldset.border-top {
 .btn-sm {
   min-height: var(--gbm-control-compact-min-height);
   padding: 5px 10px;
-  font-size: 0.875rem;
+  font-size: var(--gbm-control-size);
   line-height: 1.25;
 }
 
@@ -1172,7 +1169,7 @@ fieldset.border-top {
 .btn-lg {
   min-height: var(--gbm-space-12);
   padding: 11px 18px;
-  font-size: 1rem;
+  font-size: var(--gbm-control-size);
 }
 
 .btn-block {
@@ -1469,6 +1466,10 @@ span.label-color {
 
 /* Menus and dropdowns ---------------------------------------------------- */
 
+.btn.dropdown-toggle {
+  font-weight: var(--gbm-weight-regular);
+}
+
 .dropdown-menu {
   min-width: 200px;
   margin-top: 2px;
@@ -1485,7 +1486,7 @@ span.label-color {
   padding: 8px 12px;
   border-radius: var(--gbm-radius-control);
   color: var(--gbm-text);
-  font-size: 0.875rem;
+  font-size: var(--gbm-control-size);
   font-weight: var(--gbm-weight-medium);
   line-height: 1.4;
   white-space: normal;
@@ -1589,12 +1590,25 @@ textarea.form-control {
   box-shadow: none;
   color: var(--gbm-text);
   font-family: var(--gbm-font-ui);
-  font-size: 1rem;
+  font-size: var(--gbm-control-size);
   line-height: 1.4;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+input.form-control,
+input.form-control.input-sm,
+input#tree-finder-field {
+  font-size: var(--gbm-input-size);
+  font-weight: var(--gbm-weight-regular);
+}
+
+/* Wiki embeds a bold weight directly on its editable page name. */
+input.form-control[name="pageName"] {
+  font-weight: var(--gbm-weight-regular) !important;
+}
+
 select#defaultMergeOption {
+  font-size: var(--gbm-control-size);
   min-height: var(--gbm-control-min-height);
   padding: 5px 12px;
   border: var(--gbm-border-width) solid var(--gbm-border-control);
@@ -1605,6 +1619,7 @@ select#defaultMergeOption {
 }
 
 textarea.form-control {
+  font-size: 1rem;
   padding-block: 8px;
   min-height: 100px;
   resize: vertical;
@@ -1652,7 +1667,7 @@ fieldset[disabled] .form-control {
   min-height: var(--gbm-control-compact-min-height);
   height: var(--gbm-control-compact-min-height);
   padding: 5px 10px;
-  font-size: 0.875rem;
+  font-size: var(--gbm-control-size);
   line-height: 1.4;
 }
 
@@ -1666,7 +1681,7 @@ fieldset[disabled] .form-control {
 .input-lg {
   min-height: var(--gbm-space-12);
   padding: 11px 16px;
-  font-size: 1rem;
+  font-size: var(--gbm-control-size);
 }
 
 .form-control.input-mini {
@@ -2396,7 +2411,7 @@ a.issue-comment-count {
   background-color: var(--gbm-surface-subtle);
   color: var(--gbm-text-secondary);
   font-family: var(--gbm-font-code);
-  font-size: 0.75rem;
+  font-size: var(--gbm-code-size);
 }
 
 #repository-url-copy {
@@ -3506,6 +3521,14 @@ div.wiki-sidebar-dotted {
 }
 
 @media (max-width: 767px) {
+  :root {
+    --gbm-input-size: 1rem;
+  }
+
+  input.form-control.input-sm {
+    line-height: 1.25;
+  }
+
   /* Share the header row without shrinking the menu and account targets. */
   .main-header {
     display: flex;
