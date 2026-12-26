@@ -455,10 +455,14 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
     await page.setViewportSize({ width, height: 844 });
     await waitForPage(page, '/datenwerkstatt/civic-data');
     const grid = page.locator('#readme + .markdown-body table').first();
-    await expect(grid).toHaveCSS('border-width', '0px');
-    await expect(grid).toHaveCSS('border-collapse', 'collapse');
-    await expect(grid.locator('th').first()).toHaveCSS('border-bottom-width', '1px');
-    await expect(grid.locator('td').first()).toHaveCSS('border-bottom-width', '1px');
+    await expect(page.locator('#readme')).toHaveCSS('border-radius', '4px 4px 0px 0px');
+    await expect(page.locator('#readme + .markdown-body')).toHaveCSS('border-radius', '0px 0px 4px 4px');
+    await expect(grid).toHaveCSS('border-radius', '4px');
+    await expect(grid).toHaveCSS('border-width', '1px');
+    await expect(grid).toHaveCSS('border-spacing', '0px');
+    await expect(grid.locator('th').first()).toHaveCSS('border-width', '0px');
+    await expect(grid.locator('td').first()).toHaveCSS('border-width', '1px 0px 0px');
+    await expect(grid.locator('td').nth(1)).toHaveCSS('border-width', '1px 0px 0px 1px');
     if (width === 390) {
       expect(await grid.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
     }
@@ -470,12 +474,34 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
   }
 });
 
+test('rounds free edges of framed lists and controls without rounding joins', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/mira/sql-katas/issues/labels');
+  const list = page.locator('table:has(#label-row-header)');
+  await expect(list).toHaveCSS('border-collapse', 'separate');
+  await expect(list).toHaveCSS('border-radius', '4px');
+  await expect(list.locator('th')).toHaveCSS('border-width', '0px');
+  await expect(list.locator('td').first()).toHaveCSS('border-radius', '0px');
+  await expect(list.locator('td').first()).toHaveCSS('border-width', '1px 0px 0px');
+  await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
+  await expect(page.locator('#dueDate')).toHaveCSS('border-radius', '4px 0px 0px 4px');
+  await expect(page.locator('#dueDate + .input-group-addon')).toHaveCSS('border-radius', '0px 4px 4px 0px');
+  await waitForPage(page, '/mira/sql-katas/settings/options');
+  await expect(page.locator('#defaultMergeOption')).toHaveCSS('border-radius', '4px');
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues/new');
+  await expect(page.locator('#label-priority a.issue-priority')).toHaveCSS('border-radius', '4px');
+  await waitForPage(page, '/mira/sql-katas/wiki/Home');
+  await expect(page.locator('.wiki-sidebar-dotted').first()).toHaveCSS('border-radius', '4px');
+});
+
 test('centres commit actions and uses OpenMono in both diff modes', async ({ page }) => {
   await page.setViewportSize({ width: 1309, height: 810 });
   await waitForPage(page, '/mira/sql-katas/commit/53c66a2252be4f86ccf24cb3c173e6682624b921');
   await expect(page.locator('.commit-log')).toHaveCSS('font-size', '15px');
   const header = page.locator('th.box-header:has(> .commit-log)');
   await expect(header).toHaveCSS('display', 'table-cell');
+  await expect(header).toHaveCSS('border-radius', '4px 4px 0px 0px');
+  await expect(page.locator('table:has(.commit-log)')).toHaveCSS('border-radius', '4px');
   await expect(header).toHaveCSS('border-width', '0px');
   await expect(page.locator('table:has(.commit-log)')).toHaveCSS('border-width', '1px');
   await expect(page.locator('.commit-id').first()).toHaveCSS('font-size', '13px');

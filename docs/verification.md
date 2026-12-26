@@ -230,3 +230,7 @@ Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 Based on c46bc86, Chromium. Reviewed computed edges across 54 signed-in paths and six admin paths at 1440 and 390 px. Checked editor and Markdown examples against stock at 1309 px and mobile at 390 px (screenshots/compare/edge-ed.png, edge-md.png, mobile-edge-ed.png). Issue and PR comment panels already had one separator. The file removal preview on mira/sql-katas/README.md stayed empty on both servers with a JavaScript split error. The ID-based diff border override there is unverified. No deletion submitted.
 
 `npm run test:theme -- tests/theme.spec.ts -g "single edge|centres commit actions|renders and navigates|separates independent"` passed 4/4 (exit 0).
+
+### Radius consistency, 2026-12-26
+
+Chromium, based on 7f14486. Ran `npm run test:theme -- tests/theme.spec.ts` (exit 0, 17 passed). Checked selected computed radii across 63 distinct signed-in, admin and guest paths at 1440 and 390 CSS px. Opened the issue filter by keyboard at both widths, hit-tested the bottom of its menu and checked the focused date field and calendar addon. Compared stock and themed desktop excerpts at 1309 px and mobile labels at 390 px (screenshots/compare/radii.png and radii-labels-390.png). The audit covers the local fixtures, not every plugin or dynamic state.

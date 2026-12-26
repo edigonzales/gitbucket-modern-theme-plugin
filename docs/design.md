@@ -180,4 +180,9 @@ Commit summaries use collapsed table borders with a borderless title cell. Diff 
 
 ### Editor and Markdown edges
 
-The file editor's table supplies the separator below its toolbar. When Bootstrap collapses the file or Wiki toolbar on a narrow screen, the empty bar has no border. Markdown table rows and cells own the collapsed grid, while the outer block only provides horizontal scrolling.
+The file editor's table supplies the separator below its toolbar. When Bootstrap collapses the file or Wiki toolbar on a narrow screen, the empty bar has no border. The scrollable Markdown block supplies the rounded frame. Cells draw only internal separators.
+
+
+### Corner radii
+
+Use the 4 px control token on free outer corners of framed lists, tables, file headers and bodies, controls, priority links and Wiki placeholders. For attached sections, round only the exposed ends. Mini avatars keep their stock 2 px radius, radio buttons and circular indicators remain round. Tables use separate borders with zero spacing and a single separator per join. Avoid clipping overflow on action tables so dropdowns and keyboard focus can extend past the frame.

@@ -1457,6 +1457,13 @@ ul.label-list a {
   color: var(--gbm-text);
 }
 
+:is(a, span).issue-priority,
+div.wiki-sidebar-dotted,
+.main-sidebar .sidebar-form,
+select:not(.form-control) {
+  border-radius: var(--gbm-radius-control);
+}
+
 span.label-color {
   border-radius: var(--gbm-radius-control) !important;
 }
@@ -1668,6 +1675,10 @@ select.form-control {
   font-size: 0.875rem;
 }
 
+.input-group.date > .input-group-addon:last-child {
+  border-radius: 0 var(--gbm-radius-control) var(--gbm-radius-control) 0;
+}
+
 .input-group .form-control {
   border-radius: var(--gbm-radius-control);
 }
@@ -1796,7 +1807,8 @@ div.attachable div.clickable {
   border-top-right-radius: var(--gbm-radius-control);
 }
 
-.list-group-item:last-child {
+.list-group-item:last-child,
+.panel > .list-group:last-child > .list-group-item:last-child {
   border-bottom-right-radius: var(--gbm-radius-control);
   border-bottom-left-radius: var(--gbm-radius-control);
 }
@@ -1981,22 +1993,42 @@ table.table th {
   background-color: var(--gbm-surface-subtle);
 }
 
+/* The table owns its frame. Draw each internal line once, without
+   clipping dropdowns, focus outlines or popovers at the table edges. */
 .table-bordered {
   border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+  border-radius: var(--gbm-radius-control);
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
-.table-bordered > thead > tr > th,
-.table-bordered > tbody > tr > th,
-.table-bordered > tfoot > tr > th,
-.table-bordered > thead > tr > td,
-.table-bordered > tbody > tr > td,
-.table-bordered > tfoot > tr > td {
-  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+.table-bordered:not(.diff-outside) > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+  border: 0;
+  border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
-.table-bordered > thead > tr > th,
-.table-bordered > thead > tr > td {
-  border-bottom-width: var(--gbm-border-width);
+.table-bordered:not(.diff-outside) > :is(thead, tbody, tfoot):first-child > tr:first-child > :is(th, td) {
+  border-top: 0;
+}
+
+.table-bordered:not(.diff-outside) > :is(thead, tbody, tfoot) > tr > :is(th, td) + :is(th, td) {
+  border-left: var(--gbm-border-width) solid var(--gbm-border-subtle);
+}
+
+.table-bordered > :is(thead, tbody):first-child > tr:first-child > :first-child {
+  border-top-left-radius: var(--gbm-radius-control);
+}
+
+.table-bordered > :is(thead, tbody):first-child > tr:first-child > :last-child {
+  border-top-right-radius: var(--gbm-radius-control);
+}
+
+.table-bordered > :is(tbody, tfoot):last-child > tr:last-child > :first-child {
+  border-bottom-left-radius: var(--gbm-radius-control);
+}
+
+.table-bordered > :is(tbody, tfoot):last-child > tr:last-child > :last-child {
+  border-bottom-right-radius: var(--gbm-radius-control);
 }
 
 .table-striped > tbody > tr:nth-of-type(odd) {
@@ -2410,8 +2442,8 @@ div.box-content-bottom {
   margin-top: var(--gbm-space-4);
 }
 
-#readme .box-header {
-  border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
+div.box-header:has(+ .box-content-bottom) {
+  border-color: var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0;
 }
 
@@ -2539,23 +2571,24 @@ div.markdown-body pre.plain {
   font-size: var(--gbm-code-size);
 }
 
-/* The scrolling block wraps a collapsed grid. Only its cells and rows draw edges. */
+/* The scrollable Markdown frame contains only internal grid lines. */
 div.markdown-body table {
   display: block;
-  border: 0;
-  border-radius: 0;
-  width: 100%;
+  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+  border-radius: var(--gbm-radius-control);
+  width: fit-content;
   max-width: 100%;
   margin: 0 0 var(--gbm-space-4);
   overflow-x: auto;
-  border-collapse: collapse;
+  border-collapse: separate;
   border-spacing: 0;
 }
 
 div.markdown-body table th,
 div.markdown-body table td {
   padding: 8px 12px;
-  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+  border: 0;
+  border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
   font-size: 0.9375rem;
   line-height: 1.5;
   text-align: left;
@@ -2569,8 +2602,11 @@ div.markdown-body table th {
   font-weight: var(--gbm-weight-semibold);
 }
 
+div.markdown-body table tr > :is(th, td) + :is(th, td) {
+  border-left: var(--gbm-border-width) solid var(--gbm-border-subtle);
+}
+
 div.markdown-body table tr {
-  border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
   background-color: var(--gbm-surface);
 }
 
@@ -2599,6 +2635,15 @@ a.markdown-anchor-link .octicon {
 nav.navbar:has(#btn-code):has(+ table.table-bordered) {
   border-color: var(--gbm-border-subtle);
   border-bottom: 0;
+  /* GitBucket sets a square toolbar inline. */
+  border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0 !important;
+}
+
+@media (min-width: 768px) {
+  nav.navbar:has(#btn-code) + table.table-bordered,
+  nav.navbar:has(#btn-code) + table.table-bordered td:has(> #editor) {
+    border-radius: 0 0 var(--gbm-radius-control) var(--gbm-radius-control);
+  }
 }
 
 @media (max-width: 767px) {
@@ -2670,10 +2715,9 @@ pre.prettyprint .fun { color: var(--gbm-code-keyword); }
 }
 
 .table th.box-header:has(> .commit-log) {
-  /* Restore collapsed table edges after AdminLTE makes the header a block. */
+  /* AdminLTE makes the header a block instead of a table cell. */
   display: table-cell;
   border: 0;
-  border-radius: 0;
   padding: var(--gbm-space-2) var(--gbm-space-3);
 }
 
