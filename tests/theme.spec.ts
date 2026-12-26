@@ -521,6 +521,7 @@ test('keeps repository settings and administration pages styled and operable', a
 
 test('keeps touch toolbars, filter menus and account controls in view', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true });
+  await grantClipboard(context);
   const page = await context.newPage();
   try {
     await prepareViewerPage(page);
@@ -539,6 +540,28 @@ test('keeps touch toolbars, filter menus and account controls in view', async ({
       const field = await page.locator('#repository-url').boundingBox();
       const copy = await page.locator('#repository-url-copy').boundingBox();
       expect(field!.height).toEqual(copy!.height);
+      if (width < 768) {
+        const toolbar = page.locator('div.head:has(#repository-url)');
+        const branch = toolbar.getByRole('button', { name: /branch:/ });
+        const upload = toolbar.locator('.octicon-cloud-upload');
+        await expect(upload).toBeVisible();
+        await expect(toolbar.locator('.octicon-cloud-download')).toBeVisible();
+        await expect(toolbar.locator('.octicon-plus')).toBeVisible();
+        if (width === 390) {
+          expect((await branch.boundingBox())!.y).toBe(field!.y);
+          expect((await toolbar.boundingBox())!.height).toBeLessThanOrEqual(92);
+        }
+        await page.locator('#repository-url-copy').tap();
+        await expect.poll(() => page.evaluate(() => navigator.clipboard.readText()))
+          .toBe(`${BASE_URL}/git/datenwerkstatt/civic-data.git`);
+        await branch.tap();
+        const menu = toolbar.locator('.dropdown-menu:has(#branch-control-input)');
+        await expect(menu).toBeVisible();
+        const rect = (await menu.boundingBox())!;
+        expect(rect.x).toBeGreaterThanOrEqual(0);
+        expect(rect.x + rect.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+      }
 
       await waitForPage(page, '/datenwerkstatt/civic-data/issues');
       if (width < 768) {

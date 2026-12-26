@@ -146,3 +146,5 @@ Use 8 px gaps between independent actions, 12 px between form choices and 16 px 
 At 991 px and below, the issue filters form a three-column grid, dropping to two columns below 390 px. Menus align towards the inside of the viewport. Tablet headers let the search field shrink before the account menu wraps. On phones, repository actions follow the name on a separate line. The file toolbar keeps the clone field available, trading some vertical space for access to the same actions. On coarse pointers the clone field matches its 44 px copy button.
 
 Below 768 px, issue search and the create action share a row when space allows. The mobile toolbar uses 4 px row gaps and 8 px section spacing. Coarse-pointer buttons retain their 44 px minimum height.
+
+On phones, the clone field shares a row with the branch selector and file actions when they fit. Narrow fields scroll internally and retain the full copy value. Below 360 px or with a long branch name the toolbar can wrap. The branch menu spans the toolbar so it can open from either edge without clipping.

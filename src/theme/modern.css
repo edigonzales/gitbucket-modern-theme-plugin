@@ -3076,8 +3076,33 @@ h1.system-settings-title {
     margin-bottom: var(--gbm-space-2);
   }
 
+  /* Let the clone field share a line with the branch and file actions.
+     The input keeps its full value and scrolls inside the shorter field. */
   div.head:has(#repository-url) {
-    row-gap: var(--gbm-space-1);
+    position: relative;
+    gap: var(--gbm-space-1);
+  }
+
+  div.head > .pull-right:has(#repository-url) {
+    flex-basis: clamp(7.5rem, 100% - 13rem, 15rem);
+  }
+
+  /* Anchor the menu to the toolbar, since the trigger can wrap to either edge. */
+  div.head:has(#repository-url) .btn-group:has(#branch-control-input) {
+    position: static;
+  }
+
+  div.head:has(#repository-url) .dropdown-menu:has(#branch-control-input) {
+    width: 100%;
+  }
+
+  div.head:has(#repository-url) > .pull-left {
+    gap: var(--gbm-space-1);
+  }
+
+  div.head:has(#repository-url) .dropdown-toggle {
+    gap: var(--gbm-space-1);
+    padding-inline: var(--gbm-space-1);
   }
 
   table.table-issues {
@@ -3205,6 +3230,13 @@ h1.system-settings-title {
   .table > tbody > tr > td,
   .table > tfoot > tr > td {
     padding: 8px 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  /* Keep the create and upload buttons beside the branch on narrow phones. */
+  div.head > .pull-right:has(#repository-url) {
+    flex-basis: 13rem;
   }
 }
 
