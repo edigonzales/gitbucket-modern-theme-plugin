@@ -485,11 +485,16 @@ test('uses a single frame for filters, joined controls and drop targets', async 
   await prepareViewerPage(page);
   await waitForPage(page, '/');
   const control = 'rgb(124, 135, 147)';
+  await expect(page.locator('#navbar-search-input')).toHaveCSS('height', '36px');
+  await expect(page.locator('#filter-box')).toHaveCSS('height', '32px');
   await expect(page.locator('form.sidebar-form')).toHaveCSS('border-width', '0px');
   await expect(page.locator('#filter-box')).toHaveCSS('border', '1px solid ' + control);
   await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
   await expect(page.locator('#dueDate')).toHaveCSS('border-color', control);
   const addon = page.locator('#dueDate + .input-group-addon');
+  for (const field of [page.locator('#dueDate'), addon, page.locator('input.btn-success')]) {
+    await expect(field).toHaveCSS('height', '36px');
+  }
   await expect(addon).toHaveCSS('border-right-color', control);
   await expect(addon).toHaveCSS('border-left-width', '0px');
   await waitForPage(page, '/mira/sql-katas/upload/main');
@@ -510,6 +515,7 @@ test('rounds free edges of framed lists and controls without rounding joins', as
   await expect(page.locator('#dueDate')).toHaveCSS('border-radius', '4px 0px 0px 4px');
   await expect(page.locator('#dueDate + .input-group-addon')).toHaveCSS('border-radius', '0px 4px 4px 0px');
   await waitForPage(page, '/mira/sql-katas/settings/options');
+  await expect(page.locator('#defaultMergeOption')).toHaveCSS('height', '36px');
   await expect(page.locator('#defaultMergeOption')).toHaveCSS('border-radius', '4px');
   await waitForPage(page, '/datenwerkstatt/civic-data/issues/new');
   await expect(page.locator('#label-priority a.issue-priority')).toHaveCSS('border-radius', '4px');
@@ -724,7 +730,7 @@ test('keeps repository settings and administration pages styled and operable', a
     );
     expect(
       await viewerPage.locator('input[name="description"]').evaluate((element) => element.getBoundingClientRect().height),
-    ).toBeGreaterThanOrEqual(40);
+    ).toBe(36);
     await expect(viewerPage.getByRole('button', { name: 'Apply changes' })).toBeVisible();
   } finally {
     await adminContext.close();

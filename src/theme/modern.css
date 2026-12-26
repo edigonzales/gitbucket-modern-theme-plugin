@@ -153,7 +153,7 @@
   --gbm-radius-control: 4px;
   --gbm-border-width: 1px;
   --gbm-selection-width: 2px;
-  --gbm-control-min-height: 40px;
+  --gbm-control-min-height: 36px;
   --gbm-control-compact-min-height: 32px;
   --gbm-touch-target-min-size: 44px;
   --gbm-field-focus-width: 2px;
@@ -525,8 +525,8 @@ body[class*="skin-"] .main-header .navbar .sidebar-toggle:focus {
 
 .main-header #navbar-search-input.form-control {
   width: 240px;
-  height: 38px;
-  min-height: 38px;
+  height: var(--gbm-control-min-height);
+  min-height: var(--gbm-control-min-height);
   padding: 7px 12px;
   border: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control);
@@ -800,7 +800,7 @@ div.headbar {
 }
 
 div.head {
-  /* The repository toolbar uses an inline 24px height; let its 32–40px
+  /* The repository toolbar uses an inline 24px height; let its 32–36px
      controls grow instead of overlapping the content below. */
   height: auto !important;
   margin-bottom: var(--gbm-space-3);
@@ -1002,7 +1002,7 @@ fieldset.border-top {
   gap: var(--gbm-space-2);
   min-height: var(--gbm-control-min-height);
   margin-bottom: 0;
-  padding: 8px 14px;
+  padding: 6px 14px;
   border: var(--gbm-border-width) solid transparent;
   border-radius: var(--gbm-radius-control);
   background-image: none;
@@ -1581,7 +1581,7 @@ textarea.form-control {
   display: block;
   width: 100%;
   min-height: var(--gbm-control-min-height);
-  padding: 8px 12px;
+  padding: 5px 12px;
   border: var(--gbm-border-width) solid var(--gbm-border-control);
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-surface);
@@ -1594,12 +1594,18 @@ textarea.form-control {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-select#defaultMergeOption,
+select#defaultMergeOption {
+  min-height: var(--gbm-control-min-height);
+  padding: 5px 12px;
+  border: var(--gbm-border-width) solid var(--gbm-border-control);
+}
+
 .navbar-default select.navbar-form:where(:not(:hover, :focus, :disabled)) {
   border: var(--gbm-border-width) solid var(--gbm-border-control);
 }
 
 textarea.form-control {
+  padding-block: 8px;
   min-height: 100px;
   resize: vertical;
 }

@@ -248,3 +248,9 @@ Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (17 passed).
 Compared computed borders in Chromium across the same 63 local routes on stock and themed GitBucket at 390 and 1440 CSS px. Reviewed neutral exceptions including the branch counter divider, merge separator, disabled pagination, Wiki toolbar and editor selects. State colours, the Ace caret and blame markers remain separate. Confirmed a borderless dashboard search wrapper during blue input focus. Measured 4 px between editor selects at 768, 1024 and 1440 px and no page overflow at these widths or 390 px. See screenshots/compare/borders-unified.png for the paired desktop excerpts. The new Playwright check covers the dashboard, attached calendar and single file upload frame.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (18 passed).
+
+### Control heights, 2026-12-26
+
+Measured visible inputs, buttons, dropdowns and input addons on 63 local routes in Chromium, stock and themed at 1440 and 390 CSS px. Outside the top navigation, the themed sample had 633 compact controls at 32 px and 340 regular controls at 36 px across the two widths. The two remaining observations were the file finder's 21 px close symbol. Repeated controls count once per occurrence. Checked field and addon alignment on milestone creation and issue search, and checked focus on those fields and the merge selector at both widths. See screenshots/compare/control-heights.png and control-heights-390.png for stock and themed excerpts at 1309 and 390 px respectively.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (18 passed).

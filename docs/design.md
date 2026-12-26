@@ -61,7 +61,7 @@ Info, success, warning and error are separate roles. `--gbm-danger-*` is reserve
 | `--gbm-radius-control` | 4 px for controls, menus, dialogs, panes |
 | `--gbm-border-width` | 1 px |
 | `--gbm-selection-width` | 2 px inset selection accent |
-| `--gbm-control-min-height` | 40 px |
+| `--gbm-control-min-height` | 36 px |
 | `--gbm-control-compact-min-height` | 32 px |
 | `--gbm-touch-target-min-size` | 44 px for coarse pointers |
 | `--gbm-field-focus-width` | 2 px, overlapping the field border |
@@ -94,14 +94,14 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 
 | GitBucket / Bootstrap element | Theme treatment |
 | --- | --- |
-| `.btn`, `.btn-default` | 40 px secondary buttons with a visible control border; white surface, neutral hover, explicit disabled roles |
+| `.btn`, `.btn-default` | 36 px secondary buttons with a visible control border; white surface, neutral hover, explicit disabled roles |
 | `.btn-success`, `.btn-primary` | Primary action: slate-blue fill (not green), white text, darker hover/pressed states |
 | `.btn-danger` | Filled destructive confirmation; destructive meaning is also in the text |
 | `.btn-sm` | 32 px compact buttons for dense toolbars |
 | `.nav-tabs` | Underlined tab strip; active tab has light selection fill and a bottom accent |
 | `.nav-pills` / issue filters | Rounded 4 px filter links; active filter uses the same selection fill and bottom accent |
 | `.label-*`, `.badge` | Small 4 px status labels; AdminLTE status colours are replaced by light semantic pairs with dark-enough foreground contrast. Issue label colours keep GitBucket's inline contrast-aware colours. |
-| `.form-control` | 40 px control, 1 px control outline, 4 px radius, white surface, explicit focus/readonly/disabled/error states |
+| `.form-control` | 36 px control, 1 px control outline, 4 px radius, white surface, explicit focus/readonly/disabled/error states |
 | `.panel`, `.box-header`, `.box-content-bottom` | White surfaces with 1 px borders; subtle headers; no card shadows |
 | `.alert-*` | Full notice surface using the corresponding light status pair; text/alias links remain readable; no decorative side stripe |
 | `.dropdown-menu` | Floating white menu, 1 px border, 4 px radius, one soft shadow, 44 px-coarse-pointer targets where applicable |
@@ -194,3 +194,7 @@ Inline code uses OpenMono on a subtle fill without a border. The surrounding pre
 ### Neutral borders
 
 Use one 1 px subtle border (#D9DFE5) for framed content and separators. Controls and attached calendar addons use a 1 px solid control border (#7C8793). Wiki placeholders, avatar targets and file drop areas use the dashed version. The dashboard search input owns its frame, and the file drop table owns its outer edge. Preserve focus, active, status and diff indicators.
+
+### Control heights
+
+Use 36 px for single-line forms and their actions, including the global repository search and merge selector. Compact filters, sidebar search and toolbar controls remain 32 px. The reduced vertical padding leaves space for 16 px text. Textareas retain their original vertical padding and can grow.
