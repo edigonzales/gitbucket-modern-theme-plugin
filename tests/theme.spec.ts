@@ -455,6 +455,13 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
     await page.setViewportSize({ width, height: 844 });
     await waitForPage(page, '/datenwerkstatt/civic-data');
     const grid = page.locator('#readme + .markdown-body table').first();
+    const rows = grid.locator('tbody tr');
+    await expect(rows.nth(0)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(rows.nth(1)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    const inlineCode = grid.locator('td code').first();
+    await expect(inlineCode).toHaveCSS('border-width', '0px');
+    await expect(inlineCode).toHaveCSS('font-family', /OpenMono/);
+    await expect(inlineCode).toHaveCSS('background-color', 'rgb(243, 245, 247)');
     await expect(page.locator('#readme')).toHaveCSS('border-radius', '4px 4px 0px 0px');
     await expect(page.locator('#readme + .markdown-body')).toHaveCSS('border-radius', '0px 0px 4px 4px');
     await expect(grid).toHaveCSS('border-radius', '4px');

@@ -271,7 +271,7 @@ samp {
 code {
   font-size: 0.875em;
   background-color: var(--gbm-surface-subtle);
-  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+  border: 0;
   border-radius: var(--gbm-radius-control);
   padding: 0.1em 0.35em;
   color: var(--gbm-text);
@@ -2032,7 +2032,7 @@ table.table th {
 }
 
 .table-striped > tbody > tr:nth-of-type(odd) {
-  background-color: var(--gbm-surface-subtle);
+  background-color: transparent;
 }
 
 .table-hover > tbody > tr:hover {
@@ -2549,8 +2549,9 @@ div.markdown-body pre {
 }
 
 div.markdown-body code {
+  font-family: var(--gbm-font-code);
   padding: 0.12em 0.36em;
-  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
+  border: 0;
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-surface-subtle);
   color: var(--gbm-text);
@@ -2606,12 +2607,9 @@ div.markdown-body table tr > :is(th, td) + :is(th, td) {
   border-left: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
-div.markdown-body table tr {
-  background-color: var(--gbm-surface);
-}
-
+div.markdown-body table tr,
 div.markdown-body table tr:nth-child(2n) {
-  background-color: var(--gbm-surface-subtle);
+  background-color: var(--gbm-surface);
 }
 
 a.markdown-anchor-link {

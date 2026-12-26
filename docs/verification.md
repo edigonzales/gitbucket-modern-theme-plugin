@@ -234,3 +234,11 @@ Based on c46bc86, Chromium. Reviewed computed edges across 54 signed-in paths an
 ### Radius consistency, 2026-12-26
 
 Chromium, based on 7f14486. Ran `npm run test:theme -- tests/theme.spec.ts` (exit 0, 17 passed). Checked selected computed radii across 63 distinct signed-in, admin and guest paths at 1440 and 390 CSS px. Opened the issue filter by keyboard at both widths, hit-tested the bottom of its menu and checked the focused date field and calendar addon. Compared stock and themed desktop excerpts at 1309 px and mobile labels at 390 px (screenshots/compare/radii.png and radii-labels-390.png). The audit covers the local fixtures, not every plugin or dynamic state.
+
+### Border audit and uniform table rows, 2026-12-26
+
+Compared visible computed CSS borders in Chromium on 63 local routes (56 viewer, 6 admin, 1 guest), stock and themed at 390 and 1440 CSS px. Regular themed frames use 1 px. Branch table header separators changed from stock 2 px #F4F4F4 to 1 px #D9DFE5. Remaining colour exceptions include the calendar addon (#D2D6DE), merge selector (#767676), sidebar search wrapper (#374850) and Wiki placeholder (dashed #DDDDDD). The survey excludes shadows, focus outlines and unopened states.
+
+See screenshots/compare/borders.png for stock and theme excerpts. The README test checks borderless OpenMono inline code and white odd and even rows at both widths. No Bootstrap .table-striped instance appeared in the sampled views, so that override was reviewed in CSS only.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (17 passed).

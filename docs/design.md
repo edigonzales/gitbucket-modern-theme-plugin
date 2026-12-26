@@ -186,3 +186,7 @@ The file editor's table supplies the separator below its toolbar. When Bootstrap
 ### Corner radii
 
 Use the 4 px control token on free outer corners of framed lists, tables, file headers and bodies, controls, priority links and Wiki placeholders. For attached sections, round only the exposed ends. Mini avatars keep their stock 2 px radius, radio buttons and circular indicators remain round. Tables use separate borders with zero spacing and a single separator per join. Avoid clipping overflow on action tables so dropdowns and keyboard focus can extend past the frame.
+
+### Inline code and table rows
+
+Inline code uses OpenMono on a subtle fill without a border. The surrounding preformatted block keeps its own frame. Markdown and Bootstrap tables use a uniform body background without alternating stripes. Headers, hover feedback and semantic diff colours remain distinct.
