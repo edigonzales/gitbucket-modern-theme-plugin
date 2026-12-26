@@ -138,3 +138,9 @@ No Dark Mode, no new navigation hierarchy, no JavaScript-driven layout, no custo
 The file tree uses 14 px Inter with 1.5 line height and 8 px vertical padding. With collapsed borders this gives a 38 px row at default zoom. GitBucket absolutely positions clipped text, so the theme centres each line within its cell while preserving the upstream ellipsis. Timestamps use secondary text. Compact buttons and issue metadata use 14 px. Issue titles and reading text remain 16 px.
 
 The signed-in toolbar gives the clone field less space on narrow desktop layouts to keep file actions on one line. The copy action still uses the full URL.
+
+## Toolbar spacing and responsive layout
+
+Use 8 px gaps between independent actions, 12 px between form choices and 16 px between repository sections. The filter header uses the subtle surface. Empty issue and pull request results use the regular surface. GitBucket still controls the bulk-edit toggle.
+
+At 991 px and below, the issue filters form a three-column grid, dropping to two columns below 390 px. Menus align towards the inside of the viewport. Tablet headers let the search field shrink before the account menu wraps. On phones, repository actions follow the name on a separate line. The file toolbar keeps the clone field available, trading some vertical space for access to the same actions. On coarse pointers the clone field matches its 44 px copy button.

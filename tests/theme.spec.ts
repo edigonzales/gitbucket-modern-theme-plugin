@@ -519,6 +519,45 @@ test('keeps repository settings and administration pages styled and operable', a
   }
 });
 
+test('keeps touch toolbars, filter menus and account controls in view', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true });
+  const page = await context.newPage();
+  try {
+    await prepareViewerPage(page);
+    for (const width of [320, 390, 820]) {
+      await page.setViewportSize({ width, height: 844 });
+      await waitForPage(page, '/datenwerkstatt/civic-data');
+      const title = page.locator('.headbar .head > a.strong');
+      const actions = page.locator('.headbar .head > .pull-right');
+      if (width < 768) {
+        expect((await actions.boundingBox())!.y).toBeGreaterThan((await title.boundingBox())!.y);
+      } else {
+        const account = await page.locator('.navbar-custom-menu').boundingBox();
+        const header = await page.locator('.main-header').boundingBox();
+        expect(account!.y + account!.height).toBeLessThanOrEqual(header!.y + header!.height);
+      }
+      const field = await page.locator('#repository-url').boundingBox();
+      const copy = await page.locator('#repository-url-copy').boundingBox();
+      expect(field!.height).toEqual(copy!.height);
+
+      await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+      const filters = page.locator('#table-issues-control .btn-group');
+      await expect(filters).toHaveCount(6);
+      for (const filter of await filters.all()) {
+        await filter.locator('button.dropdown-toggle').tap();
+        const menu = filter.locator('.dropdown-menu').first();
+        await expect(menu).toBeVisible();
+        const bounds = (await menu.boundingBox())!;
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+      }
+    }
+  } finally {
+    await context.close();
+  }
+});
+
 test('keeps responsive pages usable with internal scrolling and an opening mobile menu', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1024, height: 768 } });
   const page = await context.newPage();

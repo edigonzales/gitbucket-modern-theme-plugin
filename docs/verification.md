@@ -156,3 +156,9 @@ Captured the signed-in repository and issue list on ports 8081 and 8080 at 1440�
 Working tree based on 3b9622f, Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts` passed 9/9 (exit 0) after replacing a shorthand property string comparison with individual outline property checks.
 
 Checked the active sidebar, tabs and issue filters, simultaneous selection and keyboard focus, mouse focus on issue search, stable password field bounds on Tab, and the white header ring. Compared the login, dashboard, repository and issues at 1440×900, 1024×768 and 390×844 on ports 8081 and 8080. No page overflow in the themed captures. Updated those themed desktop screenshots and the responsive dashboard and repository captures. The separate screenshot suite, other browsers and screen readers were not run.
+
+## 2026-12-26 — Spacing, forms and responsive toolbars
+
+Working tree based on 0b16eb2, Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts` passed 10/10 (exit 0). The new touch regression test opens all six issue filters at 320, 390 and 820 px and checks horizontal menu bounds, the repository heading, tablet account menu and clone control height.
+
+Compared the original on 8081 and theme on 8080 at 1024×768, 390×844 (touch emulation) and 1440×900 for repository files, issues, settings, login and mira/sql-katas pull requests. The themed views stayed within the viewport. Additional touch checks on files, settings, issues and pull requests at 320, 360, 390, 430, 768, 820, 991, 1024 and 1440 px found no page-level horizontal overflow. Checked that selecting and clearing all issues restores the mobile filter grid. Updated themed repository, settings, issues and login captures directly. The separate screenshot suite, other browsers and physical devices were not tested.

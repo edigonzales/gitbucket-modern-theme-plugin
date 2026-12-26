@@ -716,7 +716,11 @@ body[class*="skin-"] .sidebar-form input[type="text"]::placeholder {
 
 div.headbar {
   padding-top: 0;
-  margin-bottom: var(--gbm-space-2);
+  margin-bottom: var(--gbm-space-4);
+}
+
+.headbar div.head {
+  margin-bottom: 0;
 }
 
 div.head {
@@ -1829,14 +1833,45 @@ table.table th {
   padding: 6px 8px;
 }
 
+/* GitBucket floats the state tabs and search form above the table.
+   Give both rows clearance when they wrap independently. */
+.nav-pills:has(+ #search-filter-form) {
+  /* Override the inline 10px bottom margin on the state tabs. */
+  margin-bottom: var(--gbm-space-3) !important;
+}
+
 table.table-issues {
-  margin-top: var(--gbm-space-3);
+  clear: both;
+  margin-top: var(--gbm-space-4);
+}
+
+/* The stock table sets a grey background inline on both header and empty row. */
+table.table-issues > thead > tr > th {
+  background-color: var(--gbm-surface-subtle) !important;
+  padding: var(--gbm-space-3);
+}
+
+table.table-issues > tbody > tr:only-child > td:not(:has(.issue-title)) {
+  background-color: var(--gbm-surface) !important;
+  padding-block: var(--gbm-space-6) !important;
+}
+
+#table-issues-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  vertical-align: middle;
+  gap: var(--gbm-space-2);
+  max-width: calc(100% - var(--gbm-space-8));
 }
 
 table.table-issues th > input[type="checkbox"],
 table.table-issues td > input[type="checkbox"] {
   margin: 0;
   vertical-align: middle;
+}
+
+table.table-issues th > input[type="checkbox"] {
+  margin-right: var(--gbm-space-1);
 }
 
 table.table-issues td > .issue-title + .label-color {
@@ -2065,7 +2100,7 @@ div.box-content-bottom {
 }
 
 #readme {
-  margin-top: var(--gbm-space-5);
+  margin-top: var(--gbm-space-4);
 }
 
 #readme .box-header {
@@ -2652,14 +2687,14 @@ div.signin-form .panel {
 }
 
 div.signin-form .panel-heading {
-  padding: 18px 24px;
+  padding: var(--gbm-space-4) var(--gbm-space-6);
   font-size: 1.125rem;
   font-weight: var(--gbm-weight-semibold);
   line-height: 1.4;
 }
 
 div.signin-form .list-group-item {
-  padding: 20px 24px;
+  padding: var(--gbm-space-5) var(--gbm-space-6);
 }
 
 div.signin-form .form-group {
@@ -2675,6 +2710,15 @@ div.signin-form .btn-block {
 }
 
 /* Administration and settings -------------------------------------------- */
+
+/* Replace Bootstrap's negative margin between adjacent choices. */
+.panel-body fieldset > :is(.radio, .checkbox) {
+  margin-block: 0 var(--gbm-space-3);
+}
+
+.panel-body fieldset > :is(.radio, .checkbox):last-child {
+  margin-bottom: 0;
+}
 
 h1.system-settings-title {
   margin-top: 0;
@@ -2838,8 +2882,120 @@ h1.system-settings-title {
 /* Reserve room for the signed-in file actions beside the clone field.
    Cap GitBucket's inline 240px wrapper only while the toolbar is tight. */
 @media (min-width: 992px) {
+  /* Replace the inline 4px and 5px margins between floated action groups. */
+  div.head:has(#repository-url) > .btn-group.pull-left {
+    margin-left: var(--gbm-space-2) !important;
+  }
+
+  div.head:has(#repository-url) > .pull-right.pc:has(.octicon-desktop-download),
+  div.head > .pull-right > div:has(> .input-group #repository-url) {
+    margin-right: var(--gbm-space-2) !important;
+  }
+
   div.head:has(.btn-group.pull-left) > .pull-right > div:has(> .input-group #repository-url) {
     max-width: max(9rem, 100vw - 54rem);
+  }
+}
+
+@media (max-width: 991px) {
+  /* Keep separate file actions together, including on touch devices. */
+  div.head:has(#repository-url) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gbm-space-2);
+  }
+
+  div.head:has(#repository-url)::after {
+    display: none;
+  }
+
+  /* Reset GitBucket's inline float spacing and fixed clone-field width. */
+  div.head:has(#repository-url) > div {
+    margin: 0 !important;
+  }
+
+  div.head:has(#repository-url) > .pull-right:first-child {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+  }
+
+  div.head > .pull-right:has(#repository-url) {
+    flex: 1 1 15rem;
+    min-width: 0;
+  }
+
+  div.head > .pull-right > div:has(> .input-group #repository-url) {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  div.head > .pull-right > .btn-group:has(.octicon-cloud-download) {
+    flex-wrap: wrap;
+    row-gap: var(--gbm-space-2);
+  }
+
+  #table-issues-control {
+    display: inline-grid;
+    width: calc(100% - var(--gbm-space-8));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #table-issues-control .btn-group > .dropdown-toggle {
+    width: 100%;
+    padding-inline: var(--gbm-space-1);
+    gap: var(--gbm-space-1);
+  }
+
+  .form-inline#search-filter-form {
+    clear: both;
+    float: none !important;
+    width: 100%;
+  }
+
+  .form-inline#search-filter-form .input-group {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .form-inline#search-filter-form .input-group-btn {
+    display: flex;
+    flex: 0 0 auto;
+    width: auto;
+  }
+
+  /* GitBucket sets the search input to 300px inline. */
+  .form-inline#search-filter-form .input-group .form-control {
+    width: 100% !important;
+  }
+}
+
+/* Align the overlay with the inside edge of its filter column. */
+@media (min-width: 390px) and (max-width: 991px) {
+  #table-issues-control .btn-group:nth-of-type(3n + 2) > .dropdown-menu {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  #table-issues-control .btn-group:nth-of-type(3n) > .dropdown-menu {
+    left: auto;
+    right: 0;
+  }
+}
+
+@media (max-width: 389px) {
+  div.head .btn-group:has(.octicon-cloud-download) > .btn {
+    padding-inline: var(--gbm-space-2);
+  }
+
+  #table-issues-control {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #table-issues-control .btn-group:nth-of-type(even) > .dropdown-menu {
+    left: auto;
+    right: 0;
   }
 }
 
@@ -2849,17 +3005,37 @@ h1.system-settings-title {
     max-height: none;
   }
 
+  /* The repository name and its actions each get a complete row. */
+  .headbar .head:has(> .octicon-repo) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--gbm-space-2) var(--gbm-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .headbar .head > .pull-right {
+    order: 1;
+    flex-basis: 100%;
+    margin-bottom: 0;
+  }
+
+  .headbar .head > .octicon-repo {
+    margin-right: var(--gbm-space-1);
+  }
+
+  #readme + .box-content-bottom {
+    padding: var(--gbm-space-4);
+  }
+
   .nav-pills.pull-left {
     float: none !important;
     margin-bottom: var(--gbm-space-2);
   }
 
   .form-inline#search-filter-form {
-    clear: both;
-    float: none !important;
     flex-wrap: wrap;
     justify-content: flex-start;
-    width: 100%;
   }
 
   .main-header .logo,
@@ -2945,21 +3121,7 @@ h1.system-settings-title {
   }
 
   .form-inline#search-filter-form .input-group {
-    display: flex;
-    flex: 1 1 100%;
-    width: 100%;
-  }
-
-  .form-inline#search-filter-form .input-group .form-control {
-    flex: 1 1 0%;
-    width: 0 !important;
-    min-width: 0;
-  }
-
-  .form-inline#search-filter-form .input-group-btn {
-    display: flex;
-    flex: 0 0 auto;
-    width: auto;
+    flex-basis: 100%;
   }
 
   table.diff-outside th.box-header {
@@ -3015,6 +3177,30 @@ h1.system-settings-title {
 }
 
 @media (max-width: 991px) and (min-width: 768px) {
+  /* Let the search field yield space before the account menu wraps. */
+  .main-header .navbar {
+    display: flex;
+    align-items: center;
+  }
+
+  .main-header .navbar .navbar-form {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .main-header .navbar .navbar-form .form-group,
+  .main-header #navbar-search-input.form-control {
+    width: 100%;
+  }
+
+  .main-header .navbar .nav > li > a {
+    padding-inline: var(--gbm-space-2);
+  }
+
+  .main-header .navbar-custom-menu {
+    margin-left: auto;
+  }
+
   .content-wrapper > .content {
     padding-left: var(--gbm-space-5);
     padding-right: var(--gbm-space-5);
@@ -3022,6 +3208,18 @@ h1.system-settings-title {
 }
 
 @media (pointer: coarse) {
+  #repository-url {
+    height: var(--gbm-touch-target-min-size);
+  }
+
+  .panel-body fieldset > label:is(.radio, .checkbox) {
+    padding-left: calc(var(--gbm-space-5) + var(--gbm-space-2));
+  }
+
+  .panel-body fieldset > label:is(.radio, .checkbox) > input {
+    margin: 0 0 0 calc(-1 * (var(--gbm-space-5) + var(--gbm-space-2)));
+  }
+
   .btn,
   .btn-sm,
   .btn-xs,
