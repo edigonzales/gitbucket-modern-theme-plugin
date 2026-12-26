@@ -206,3 +206,7 @@ Single-line fields, selects, buttons and menu entries use 14 px. Inputs and drop
 ### Optical alignment
 
 Keep the 32 and 36 px hit areas and centre narrow Octicon glyphs independently. Balance the README pencil button's inline padding before applying the same glyph correction as the file viewer. Use a one-pixel vertical adjustment for the header search and selected action captions. Standard selects reserve 28 px on the arrow side. Compact editor selects keep their existing horizontal padding and share the Code button's centre when on the same row.
+
+### Checkboxes and radio buttons
+
+Native controls use 16 px for a fine pointer and 20 px for a coarse pointer, independent of viewport width. Reserve the control width plus 8 px before the text or its leading icon. Use the first line height for vertical alignment so the label and description can wrap. The existing label remains clickable. Diff options use an 8 px flex gap. Issue and pull request titles share a cell with the selector and align with the first filter row. Standalone Wiki revision selectors centre within their column.

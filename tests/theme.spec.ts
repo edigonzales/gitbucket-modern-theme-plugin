@@ -835,6 +835,45 @@ test('centres the collapsed logo and repository icons even when hovering a count
   await expect(page.locator('.logo-lg')).toBeVisible();
 });
 
+test('aligns native choices with the first label line and preserves label clicks', async ({ browser }) => {
+  for (const hasTouch of [false, true]) {
+    const context = await browser.newContext({ hasTouch, viewport: { width: hasTouch ? 390 : 1440, height: 900 } });
+    try {
+      const page = await context.newPage();
+      await prepareViewerPage(page);
+      await waitForPage(page, '/mira/sql-katas/settings/options');
+      const size = hasTouch ? 20 : 16;
+      for (const selector of ['input[name="issuesOption"]', '#mergeOptions_MergeCommit', '#allowFork']) {
+        const input = page.locator(selector).first();
+        await expect(input).toHaveCSS('width', size + 'px');
+        await expect(input).toHaveCSS('height', size + 'px');
+        const offset = await input.evaluate(el => {
+          const range = document.createRange();
+          const walker = document.createTreeWalker(el.parentElement!, NodeFilter.SHOW_TEXT);
+          let text = walker.nextNode();
+          while (text && !text.textContent?.trim()) text = walker.nextNode();
+          if (!text) throw new Error('Expected a visible choice label');
+          range.setStart(text, text.textContent!.search(/\S/));
+          range.setEnd(text, text.textContent!.trimEnd().length);
+          const line = range.getClientRects()[0];
+          const box = el.getBoundingClientRect();
+          return { gap: line.left - box.right, dy: box.y + box.height / 2 - line.y - line.height / 2 };
+        });
+        expect(offset.gap).toBe(8);
+        expect(Math.abs(offset.dy)).toBeLessThanOrEqual(1);
+      }
+      const fork = page.locator('#allowFork');
+      const checked = await fork.isChecked();
+      await fork.locator('..').click({ position: { x: size + 12, y: 10 } });
+      await expect(fork).toBeChecked({ checked: !checked });
+      await fork.press('Space');
+      await expect(fork).toBeChecked({ checked });
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test('keeps touch toolbars, filter menus and account controls in view', async ({ browser }) => {
   const context = await browser.newContext({ hasTouch: true });
   await grantClipboard(context);

@@ -268,3 +268,9 @@ Compared 63 local paths in Chromium at 1440 and 390 CSS px on both servers. For 
 The desktop excerpts in screenshots/compare/control-icons.png (3×) and control-centres.png (2×) include centre guides for inspection only. The date example uses an unsaved sample value.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (19 passed).
+
+### Native choice alignment, 2026-12-26
+
+Compared stock and themed GitBucket on 63 local routes at 1440 and 390 px with a fine pointer and at 390 px with touch emulation in Chromium. Twenty routes exposed 49 checkboxes and 64 radio buttons per profile. Measured 16 px and 20 px respectively for fine and coarse pointers. The 91 directly labelled choices had an 8 px text gap, with the control centre within 1 px of the first text line. For the 14 labels with a leading icon, checked the gap to the icon on repository creation, settings and file editing. Checked alignment of issue header and row controls and the Wiki history column. Tapped a wrapped second line and a checkbox description in repository settings without submitting. See screenshots/compare/choices.png, choices-touch.png and choices-wrapped.png. Physical touch devices were not tested.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (20 passed).

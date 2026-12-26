@@ -157,6 +157,8 @@
   --gbm-selection-width: 2px;
   --gbm-control-min-height: 36px;
   --gbm-control-compact-min-height: 32px;
+  --gbm-choice-size: var(--gbm-space-4);
+  --gbm-choice-indent: calc(var(--gbm-choice-size) + var(--gbm-space-2));
   --gbm-touch-target-min-size: 44px;
   --gbm-field-focus-width: 2px;
   --gbm-focus-width: 3px;
@@ -1587,13 +1589,31 @@ label {
 label.radio,
 label.checkbox {
   left: 0;
-  padding-left: 20px;
   font-weight: var(--gbm-weight-regular);
 }
 
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--gbm-action-bg);
+  width: var(--gbm-choice-size);
+  height: var(--gbm-choice-size);
+  flex-shrink: 0;
+}
+
+/* Both Bootstrap label structures reserve the same first-line slot.
+   Keep the whole label clickable, including the gap and wrapped text. */
+label:not(.no-margin):has(> input:is([type="radio"], [type="checkbox"])) {
+  padding-left: var(--gbm-choice-indent);
+  text-align: left;
+}
+
+label:not(.no-margin) > input:is([type="radio"], [type="checkbox"]),
+table.table-issues :is(th, td) > input[type="checkbox"],
+li.task-list-item > input.task-list-item-checkbox {
+  position: static;
+  float: left;
+  line-height: inherit;
+  margin: calc((1lh - var(--gbm-choice-size)) / 2) 0 0 calc(-1 * var(--gbm-choice-indent));
 }
 
 .form-group {
@@ -2214,17 +2234,21 @@ table.table-issues > tbody > tr > td[style*="background-color: #eee"] {
   flex-wrap: wrap;
   vertical-align: middle;
   gap: var(--gbm-space-2);
-  max-width: calc(100% - var(--gbm-space-8));
+  max-width: 100%;
 }
 
-table.table-issues th > input[type="checkbox"],
-table.table-issues td > input[type="checkbox"] {
-  margin: 0;
-  vertical-align: middle;
+/* Issue titles share a cell with the selector. Keep wrapped lines aligned. */
+table.table-issues :is(th, td):has(> input[type="checkbox"]) {
+  padding-left: calc(var(--gbm-space-3) + var(--gbm-choice-indent));
 }
 
 table.table-issues th > input[type="checkbox"] {
-  margin-right: var(--gbm-space-1);
+  margin-top: calc((var(--gbm-control-compact-min-height) - var(--gbm-choice-size)) / 2);
+}
+
+td > input[type="checkbox"]:only-child {
+  display: block;
+  margin: 0 auto;
 }
 
 table.table-issues td > .issue-title + .label-color {
@@ -2587,12 +2611,7 @@ div.markdown-body li.task-list-item {
 }
 
 ul.task-list {
-  padding-left: 1.25em;
-}
-
-li.task-list-item input.task-list-item-checkbox {
-  margin: 0 8px 0.2em -1.35em;
-  vertical-align: middle;
+  padding-left: var(--gbm-choice-indent);
 }
 
 div.markdown-body img {
@@ -2894,7 +2913,7 @@ table.diff-outside th.box-header .btn-group {
 table.diff-outside th.box-header label {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--gbm-space-2);
   margin: 0 4px;
   color: var(--gbm-text-secondary);
   font-size: var(--gbm-list-size);
@@ -3485,7 +3504,7 @@ div.wiki-sidebar-dotted {
 
   #table-issues-control {
     display: inline-grid;
-    width: calc(100% - var(--gbm-space-8));
+    width: 100%;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -3834,12 +3853,12 @@ div.wiki-sidebar-dotted {
     height: var(--gbm-touch-target-min-size);
   }
 
-  .panel-body fieldset > label:is(.radio, .checkbox) {
-    padding-left: calc(var(--gbm-space-5) + var(--gbm-space-2));
+  :root {
+    --gbm-choice-size: var(--gbm-space-5);
   }
 
-  .panel-body fieldset > label:is(.radio, .checkbox) > input {
-    margin: 0 0 0 calc(-1 * (var(--gbm-space-5) + var(--gbm-space-2)));
+  table.table-issues th > input[type="checkbox"] {
+    margin-top: calc((var(--gbm-touch-target-min-size) - var(--gbm-choice-size)) / 2);
   }
 
   .btn,
@@ -3852,12 +3871,6 @@ div.wiki-sidebar-dotted {
   .nav-pills > li > a,
   .dropdown-menu > li > a {
     min-height: var(--gbm-touch-target-min-size);
-  }
-
-  input[type="checkbox"],
-  input[type="radio"] {
-    width: 20px;
-    height: 20px;
   }
 }
 
