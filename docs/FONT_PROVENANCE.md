@@ -1,6 +1,6 @@
 # Font provenance
 
-The theme ships its fonts as local WOFF2 files under `src/theme/fonts/`. It makes no external font requests at runtime and falls back to system sans-serif/monospace fonts if a local font fails to load.
+The theme ships its fonts as local WOFF2 and TrueType files under `src/theme/fonts/`. It makes no external font requests at runtime and falls back to system sans-serif/monospace fonts if a local font fails to load.
 
 ## Inter Variable 4.1 (UI)
 
@@ -20,7 +20,17 @@ The theme ships its fonts as local WOFF2 files under `src/theme/fonts/`. It make
   `262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a`).
 - Copyright: The Inter Project Authors. The files are redistributed unmodified.
 
-## JetBrains Mono 2.304 Regular (code)
+## OpenMono (code)
+
+Regular and Bold are unmodified TrueType files from the local interlis-explorer
+project, tools/opfs-probe/shell/fonts. The bundled SIL OFL 1.1 notice includes
+the original copyright statements. SHA-256 checksums follow.
+
+- `OpenMono-Bold.ttf` — `a7ac8e6efbd3b408a406336d73afa5a260c741aa21fa08662f2b0831a59e591c`
+- `OpenMono-OFL.txt` — `1cd7104eb5b154ededc31554380a42d73aff422da1be1e726e3317581b6b4962`
+- `OpenMono-Regular.ttf` — `bbda8a0991d8b6383c5c47dd4b77dbe7520bc8ccb4cf053958222bca2421be5b`
+
+## Previous code face (retained, no longer loaded)
 
 - Source: the asset provided with the Datenwerkstatt design system
   (`src/assets/fonts/JetBrainsMono-Regular.woff2`). That design system records

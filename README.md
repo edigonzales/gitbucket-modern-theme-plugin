@@ -64,7 +64,7 @@ gitbucket-modern-theme-plugin/
 │   └── gitbucket-theme-validation/SKILL.md
 ├── src/theme/
 │   ├── modern.css               # single entry point; tokens, components, views
-│   └── fonts/                   # Inter Variable + JetBrains Mono and OFL texts
+│   └── fonts/                   # Inter Variable + OpenMono and OFL texts
 ├── tests/
 │   ├── screenshots.spec.ts      # baseline/themed/responsive screenshots
 │   ├── theme.spec.ts            # functional, focus, token and layout checks
@@ -106,7 +106,7 @@ The tokens are intentionally available for a future INTERLIS or GRETL plugin, wi
 ### Typography
 
 - UI: locally bundled **Inter Variable 4.1** (`src/theme/fonts/InterVariable.woff2`, with italic), OFL-1.1.
-- Code: locally bundled **JetBrains Mono 2.304 Regular**, OFL-1.1.
+- Code: locally bundled **OpenMono Regular and Bold**, OFL-1.1.
 - Fonts are declared with relative `@font-face` URLs so they resolve under `/__theme/fonts/` through Caddy.
 - There are no remote font, CDN, icon or JavaScript requests. GitBucket's existing local icons remain in use.
 
@@ -135,7 +135,7 @@ The suite:
 - captures the standard-theme baseline and themed screenshots at 1440×900, 1024×768 and 390×844 for Dashboard, Repository Code, Issue Detail and Pull Request Diff using the same fixtures;
 - checks for page-level horizontal overflow and the themed screenshots at the narrower screen sizes;
 - verifies that diff, source and file-list areas scroll inside their own regions on narrow screens;
-- checks local Inter Variable / JetBrains Mono loading, local-only network requests, CSS MIME/no-store headers, the token palette and the brand-blue header's text, icon, search, hover and focus colours;
+- checks local Inter Variable / OpenMono loading, local-only network requests, CSS MIME/no-store headers, the token palette and the brand-blue header's text, icon, search, hover and focus colours;
 - verifies that header dropdowns stay light with dark text and that the blue header remains intact at 390 px;
 - checks keyboard focus rings on the login form, login error state, labels, search form, navigation, tabs, dropdown, fork dialog, clone copy control, settings and administration;
 - calculates targeted WCAG contrast ratios for core token pairs;

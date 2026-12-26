@@ -4,7 +4,7 @@
 
 This theme applies the **Datenwerkstatt neutral design system, version 1.4** (standard theme `neutral-blue`) to GitBucket 4.48.0. The reference specifies a quiet working surface for data work: white working areas, neutral functional surfaces, a restrained slate-blue action colour, accessible status roles, a 4 px grid, visible keyboard focus and minimal decoration.
 
-The one deliberate typography change requested for this project is **Inter Variable instead of Source Sans 3** for the UI. The code face stays JetBrains Mono 2.304. Both fonts are bundled locally and documented in [FONT_PROVENANCE.md](FONT_PROVENANCE.md).
+The UI uses **Inter Variable** and code uses **OpenMono**. Both fonts are bundled locally and documented in [FONT_PROVENANCE.md](FONT_PROVENANCE.md).
 
 GitBucket's existing AdminLTE 2.4.2 / Bootstrap 3.4.1 structure stays in place. This is a skin, not a replacement for GitBucket's server-rendered pages, JavaScript or permissions. There are no external fonts, CSS, JavaScript, icons or image requests.
 
@@ -17,11 +17,11 @@ The single source of truth is the `:root` block in [`src/theme/modern.css`](../s
 | Token | Value / role |
 | --- | --- |
 | `--gbm-font-ui` | `"Inter Variable"`, system UI fallback, sans-serif |
-| `--gbm-font-code` | `"JetBrains Mono"`, system monospace fallback |
+| `--gbm-font-code` | `"OpenMono"`, system monospace fallback |
 | `--gbm-weight-regular` / `medium` / `semibold` / `strong` | 400 / 500 / 600 / 700 |
 | `--gbm-space-1` … `--gbm-space-16` | 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 px |
 
-Inter Variable is served as WOFF2 with `font-display: swap` and a normal/italic range of 100–900. Body copy is 16 px on a 16 px root with 1.5 line height. Form labels, navigation and table headers are 14 px; labels use medium weight and a unitless 1.42857143 line height. Headings use 600 with restrained letter-spacing. Code and diffs use JetBrains Mono at 14 px in their main editing/reading surfaces; metadata uses 12–13 px.
+Inter Variable is served as WOFF2 with `font-display: swap` and a normal/italic range of 100–900. Body copy is 16 px on a 16 px root with 1.5 line height. Form labels, navigation and table headers are 14 px; labels use medium weight and a unitless 1.42857143 line height. Headings use 600 with restrained letter-spacing. Code and diffs use OpenMono at 13 px in their main editing/reading surfaces; metadata uses 12–13 px.
 
 ### Colour roles
 
@@ -107,7 +107,7 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 | `.dropdown-menu` | Floating white menu, 1 px border, 4 px radius, one soft shadow, 44 px-coarse-pointer targets where applicable |
 | `#facebox` / Bootstrap modal | 4 px corners, 24 px internal spacing, floating shadow, clear close control |
 | `.markdown-body` | Readable 16 px prose, 1.5 rem page-like h1 inside README, section borders, code blocks, table borders and underlined prose links |
-| `.box-header` / source file viewer | Box header plus code pane; JetBrains Mono, 14 px, line-number gutter, horizontal internal scroll at small widths |
+| `.box-header` / source file viewer | Box header plus code pane; OpenMono, 13 px, line-number gutter, horizontal internal scroll at small widths |
 | `.issue-comment-box` | Bordered panel with subtle header, 16–18 px body padding, readable metadata |
 | `.diff-outside` / `table.diff` | File header, diff stat, light add/delete rows, syntax tokens, no hover yellow flash; internal horizontal scroll; 1024/390 layouts keep controls visible |
 | Admin forms (`/admin/system`, repo settings) | Existing Bootstrap form-horizontal grids remain; labels, controls, hints, tabs, dividers and primary save button use the shared theme |
@@ -163,3 +163,9 @@ At 768 px and above, the collapsed sidebar centres the mini logo, selection and 
 Labels and priorities use the feed scale (14/20 for primary information, 13/18 for counts). Only their display rows use wrapping flex layout. The label or description takes spare space so counts and actions can stay together. Mobile priority descriptions take a full line. Milestone titles use 15 px semibold, with 14 px descriptions and 13 px progress and date text. Branch names and Wiki page links use 14 px, their metadata 13 px. Reading text and compact editor fields keep their existing sizes.
 
 GitBucket 4.48.0 marks its empty issue-table cells with an inline grey background. Match that marker for empty-state padding, since a table with a single item can also lack an issue title.
+
+### Commit and diff typography
+
+The commit summary uses a 15 px semibold title and 13 px metadata. The file controls and toolbar use 14 px labels with 32 px buttons. Centre the controls in each file header independently of the adjacent code. Match the line height of the changed-files link to the toolbar because GitBucket emits the preceding word as bare text.
+
+OpenMono Regular and Bold serve source, hashes, line numbers and diffs locally. Source and diff text share a 13/20 scale. Override the diff library's cell-level Courier rule. Split mode uses two equal columns with wrapping and a 40 rem minimum table width. This avoids unbounded intrinsic sizing of two 50% cells plus gutters. Narrow screens scroll inside the file.

@@ -29,10 +29,18 @@
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("./fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-family: "OpenMono";
+  src: url("./fonts/OpenMono-Regular.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "OpenMono";
+  src: url("./fonts/OpenMono-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
   font-display: swap;
 }
 
@@ -45,7 +53,9 @@
 
   /* Typography */
   --gbm-font-ui: "Inter Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --gbm-font-code: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --gbm-code-size: 0.8125rem;
+  --gbm-code-height: 1.53846154;
+  --gbm-font-code: "OpenMono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --gbm-page-size: 1.5rem;
   --gbm-section-size: 1.125rem;
   --gbm-list-title-size: 0.9375rem;
@@ -272,8 +282,8 @@ pre {
   border-radius: var(--gbm-radius-control);
   color: var(--gbm-text);
   padding: var(--gbm-space-3) var(--gbm-space-4);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: var(--gbm-code-size);
+  line-height: var(--gbm-code-height);
   overflow-x: auto;
 }
 pre code {
@@ -2242,10 +2252,11 @@ a.issue-comment-count {
   font-size: 0.875rem;
 }
 
-.commit-id {
+.commit-id,
+.monospace.commit-message {
   color: var(--gbm-text-secondary);
   font-family: var(--gbm-font-code);
-  font-size: 0.75rem;
+  font-size: var(--gbm-code-size);
 }
 
 .commit-id .commit-message {
@@ -2442,8 +2453,8 @@ div.markdown-body pre {
   border: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-surface-subtle);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: var(--gbm-code-size);
+  line-height: var(--gbm-code-height);
   overflow-x: auto;
 }
 
@@ -2457,6 +2468,7 @@ div.markdown-body code {
 }
 
 div.markdown-body pre code {
+  font-size: inherit;
   padding: 0;
   border: 0;
   background-color: transparent;
@@ -2466,7 +2478,7 @@ div.markdown-body pre.plain {
   padding: 0;
   border: 0;
   background-color: transparent;
-  font-size: 0.875rem;
+  font-size: var(--gbm-code-size);
 }
 
 div.markdown-body table {
@@ -2531,8 +2543,8 @@ pre.blob {
   background-color: var(--gbm-surface);
   color: var(--gbm-text);
   font-family: var(--gbm-font-code);
-  font-size: 0.875rem;
-  line-height: 1.6;
+  font-size: var(--gbm-code-size);
+  line-height: var(--gbm-code-height);
   tab-size: 4;
   overflow-x: auto;
 }
@@ -2574,6 +2586,74 @@ pre.prettyprint .fun { color: var(--gbm-code-keyword); }
   padding-left: 50px;
 }
 
+/* Commit summary and the shared diff toolbar. Showing is a bare text node. */
+.content.body:has(> #toggle-file-list) {
+  font-size: var(--gbm-list-size);
+}
+
+#toggle-file-list {
+  line-height: var(--gbm-control-compact-min-height);
+}
+
+.table th.box-header:has(> .commit-log) {
+  padding: var(--gbm-space-2) var(--gbm-space-3);
+}
+
+.table th.box-header > .commit-log {
+  white-space: normal;
+  font-size: var(--gbm-list-title-size);
+  font-weight: var(--gbm-weight-semibold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.table:has(th > .commit-log) > tbody > tr > td {
+  font-size: var(--gbm-meta-size);
+  overflow-wrap: anywhere;
+}
+
+.table:has(th > .commit-log) .author .username {
+  font-size: var(--gbm-list-size);
+}
+
+.table th:has(> .commit-log) > .btn-group {
+  margin-left: var(--gbm-space-2);
+  margin-block: var(--gbm-space-1);
+}
+
+.table th:has(> .commit-log) .btn,
+.pull-right:has(#btn-unified) .btn,
+table.diff-outside th.box-header .btn {
+  min-height: var(--gbm-control-compact-min-height);
+  padding: 5px 10px;
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+}
+
+table.diff-outside th.box-header > .pull-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-3);
+  order: 3;
+  margin-left: auto;
+}
+
+table.diff-outside th.box-header input[type="checkbox"] {
+  margin: 0;
+}
+
+table.diff-outside th.box-header .monospace {
+  font-size: var(--gbm-code-size);
+}
+
+@media (max-width: 767px) {
+  .table:has(th > .commit-log) td > .pull-right,
+  .pull-right:has(> .btn-group > #btn-unified) {
+    width: 100%;
+  }
+}
+
 table.diff-outside {
   width: 100%;
   margin: 0 0 var(--gbm-space-5);
@@ -2591,6 +2671,10 @@ table.diff-outside > tbody > tr > td {
 }
 
 table.diff-outside th.box-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gbm-space-1) var(--gbm-space-2);
   padding: 10px 14px;
   border: 0;
   border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
@@ -2618,7 +2702,7 @@ table.diff-outside th.box-header label {
   gap: 4px;
   margin: 0 4px;
   color: var(--gbm-text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--gbm-list-size);
   font-weight: var(--gbm-weight-regular);
 }
 
@@ -2643,12 +2727,25 @@ table.diff {
   background-color: var(--gbm-diff-context-bg);
   color: var(--gbm-text);
   font-family: var(--gbm-font-code);
-  font-size: 0.875rem;
-  line-height: 1.55;
+  font-size: var(--gbm-code-size);
+  line-height: var(--gbm-code-height);
   white-space: pre;
 }
 
-table.diff tbody {
+/* Two stock 50% columns plus gutters make max-content grow without bound. */
+table.diff:not(.inlinediff) {
+  table-layout: fixed;
+  min-width: 40rem;
+}
+
+table.diff:not(.inlinediff) td.body {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+table.diff tbody,
+table.diff td.body {
   font-family: var(--gbm-font-code);
 }
 
@@ -2666,9 +2763,9 @@ table.diff th.line-num {
   background-color: var(--gbm-surface-subtle);
   color: var(--gbm-text-secondary);
   font-family: var(--gbm-font-code);
-  font-size: 0.75rem;
+  font-size: var(--gbm-code-size);
   font-weight: var(--gbm-weight-regular);
-  line-height: 1.55;
+  line-height: var(--gbm-code-height);
   text-align: right;
   vertical-align: top;
   user-select: none;
@@ -3448,12 +3545,8 @@ h1.system-settings-title {
     margin: 0;
   }
 
-  table.diff-outside th.box-header > .diffstat {
-    order: 1;
-  }
-
   table.diff-outside th.box-header > .file-hash {
-    order: 2;
+    overflow-wrap: anywhere;
   }
 
   /* Keep all file-list columns readable: the table scrolls inside its own

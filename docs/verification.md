@@ -207,3 +207,9 @@ Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 - Checked Wiki metadata (13 px), page links (14 px) and body paragraphs (16 px). The demo milestone list was empty. A separate temporary GitBucket 4.48.0 instance served one and two synthetic milestones with the local stylesheet injected by Playwright. Checked title, date, description and progress sizes, and document width at 390 and 1440 px.
 - The paired captures in screenshots/compare show stock on the left and themed on the right. Desktop crops use a 1024 px viewport. The populated milestone comparison uses the temporary instance. No other browser engines or manual accessibility checks were run for this change.
 - `npm run test:theme -- tests/theme.spec.ts` passed all 13 tests, including the new management list regression test.
+
+### Commit view and OpenMono, 2026-12-26
+
+- Chromium via Playwright, based on b5bfc5a. `npm run test:theme -- tests/theme.spec.ts` passed 14/14 (exit 0). After correcting the split column widths, `npm run test:theme -- tests/theme.spec.ts -g "centres commit|core repository|responsive pages"` passed 3/3 (exit 0).
+- Compared the signed-out mira/sql-katas initial commit at 1440, 1309, 1024 and 390 CSS px in both modes. The paired screenshots in screenshots/compare show stock left and theme right. At 1309 px the first file's name, checkbox labels, boxes and View centres matched. Chromium platform fonts confirmed OpenMono Regular for code and gutters and Bold for the full hash. Used Space and mouse clicks on all three checkbox types and Enter on Split.
+- Verified PR 3 and main...feature/parcel-metrics in civic-data, plus a temporary GitBucket wiki with two Home revisions at 1440, 1024 and 390 px. Rechecked PR and branch Split widths at 1309 px. Wiki used a local stylesheet injected by Playwright. No other browser engines tested.

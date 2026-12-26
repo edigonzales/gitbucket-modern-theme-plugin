@@ -97,7 +97,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
       await document.fonts.ready;
       return {
         inter: document.fonts.check("16px 'Inter Variable'"),
-        mono: document.fonts.check("16px 'JetBrains Mono'"),
+        mono: document.fonts.check("16px 'OpenMono'"),
         bodyFont: getComputedStyle(document.body).fontFamily,
       };
     });
@@ -110,7 +110,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
     );
     expect(
       await page.locator('pre.prettyprint').evaluate((element) => getComputedStyle(element).fontFamily),
-    ).toContain('JetBrains Mono');
+    ).toContain('OpenMono');
 
     const origin = new URL(BASE_URL).origin;
     expect(requests.length).toBeGreaterThan(0);
@@ -132,7 +132,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
     ).toBe(true);
     expect(
       themeResponses.some(
-        (entry) => entry.path === '/__theme/fonts/JetBrainsMono-Regular.woff2' && entry.status === 200,
+        (entry) => entry.path === '/__theme/fonts/OpenMono-Regular.ttf' && entry.status === 200,
       ),
     ).toBe(true);
 
@@ -146,7 +146,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
 
     const tokens = await getTokens(page, TOKEN_NAMES);
     expect(tokens['--gbm-font-ui']).toContain('Inter Variable');
-    expect(tokens['--gbm-font-code']).toContain('JetBrains Mono');
+    expect(tokens['--gbm-font-code']).toContain('OpenMono');
     expect(tokens['--gbm-text']).toBe('#25313c');
     expect(tokens['--gbm-action-bg']).toBe('#2b5c8a');
     expect(tokens['--gbm-action-fg']).toBe('#ffffff');
@@ -423,6 +423,49 @@ test('keeps management names, counts and actions legible at narrow widths', asyn
   await waitForPage(page, '/mira/sql-katas/branches');
   await expect(page.locator('.branch-details > a').first()).toHaveCSS('font-size', '14px');
   await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
+});
+
+test('centres commit actions and uses OpenMono in both diff modes', async ({ page }) => {
+  await page.setViewportSize({ width: 1309, height: 810 });
+  await waitForPage(page, '/mira/sql-katas/commit/53c66a2252be4f86ccf24cb3c173e6682624b921');
+  await expect(page.locator('.commit-log')).toHaveCSS('font-size', '15px');
+  await expect(page.locator('.commit-id').first()).toHaveCSS('font-size', '13px');
+  for (const mode of ['unified', 'split']) {
+    if (mode === 'split') await page.locator('#btn-split').click();
+    await expect(page.locator('#btn-' + mode)).toHaveClass(/active/);
+    const file = page.locator('table.diff-outside').first();
+    for (const selector of ['th.line-num', 'td.body .pln']) {
+      const element = file.locator(selector).first();
+      await expect(element).toHaveCSS('font-family', /OpenMono/);
+      await expect(element).toHaveCSS('font-size', '13px');
+      await expect(element).toHaveCSS('line-height', '20px');
+    }
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of ['.box-header .btn', '[href*="/patch/"]', '#btn-unified', '#btn-split']) {
+      const button = page.locator(selector).first();
+      await expect(button).toHaveCSS('height', '32px');
+      await expect(button).toHaveCSS('font-size', '14px');
+    }
+    if (mode === 'split') {
+      const columns = file.locator('table.diff tr').first().locator('td.body');
+      await expect(columns).toHaveCount(2);
+      await expect(columns.first()).toBeInViewport();
+      await expect(columns.last()).toBeInViewport();
+      expect(await file.locator('.diffText').evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    }
+    const centres = await file.locator('th.box-header .btn, .file-hash, label, input[type=checkbox]').evaluateAll(
+      elements => elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.y + rect.height / 2;
+      }),
+    );
+    expect(Math.max(...centres) - Math.min(...centres)).toBeLessThanOrEqual(1);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator('.commit-log')).toHaveCSS('white-space', 'normal');
+  await expect(page.locator('table.diff').first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
 test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
