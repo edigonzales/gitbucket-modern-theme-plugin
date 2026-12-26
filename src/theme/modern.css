@@ -3000,9 +3000,33 @@ h1.system-settings-title {
 }
 
 @media (max-width: 767px) {
+  /* Share the header row without shrinking the menu and account targets. */
   .main-header {
-    height: auto;
-    max-height: none;
+    display: flex;
+    align-items: center;
+  }
+
+  .main-header .logo {
+    width: auto;
+    padding-inline: var(--gbm-space-2);
+  }
+
+  .main-header .navbar {
+    position: static;
+    flex: 1;
+    width: auto;
+    margin: 0;
+  }
+
+  .main-header:has(.sidebar-toggle) .logo {
+    margin-left: var(--gbm-header-height);
+  }
+
+  .main-header .navbar .sidebar-toggle {
+    position: absolute;
+    left: 0;
+    width: var(--gbm-header-height);
+    text-align: center;
   }
 
   /* The repository name and its actions each get a complete row. */
@@ -3010,7 +3034,7 @@ h1.system-settings-title {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--gbm-space-2) var(--gbm-space-1);
+    gap: var(--gbm-space-1);
     overflow-wrap: anywhere;
   }
 
@@ -3038,27 +3062,39 @@ h1.system-settings-title {
     justify-content: flex-start;
   }
 
-  .main-header .logo,
-  .main-header .navbar {
-    float: none;
-    width: 100%;
-    height: var(--gbm-header-height);
-    min-height: var(--gbm-header-height);
-    margin-left: 0;
+  .form-inline#search-filter-form .input-group {
+    flex: 1 1 9rem;
   }
 
-  .main-header .navbar {
-    margin: 0;
+  .form-inline#search-filter-form > .btn {
+    font-size: 0.875rem;
+    padding-inline: var(--gbm-space-2);
   }
 
-  .main-header .navbar .nav > li > a {
-    padding-top: 18px;
-    padding-bottom: 18px;
+  .headbar:has(.octicon-repo),
+  div.head:has(#repository-url) {
+    margin-bottom: var(--gbm-space-2);
+  }
+
+  div.head:has(#repository-url) {
+    row-gap: var(--gbm-space-1);
+  }
+
+  table.table-issues {
+    margin-top: var(--gbm-space-2);
+  }
+
+  table.table-issues > thead > tr > th {
+    padding: var(--gbm-space-2);
+  }
+
+  #table-issues-control {
+    row-gap: var(--gbm-space-1);
   }
 
   .main-sidebar {
     width: var(--gbm-sidebar-width);
-    padding-top: calc(var(--gbm-header-height) * 2);
+    padding-top: var(--gbm-header-height);
     transform: translateX(calc(-1 * var(--gbm-sidebar-width)));
   }
 
@@ -3118,10 +3154,6 @@ h1.system-settings-title {
   div.signin-form .list-group-item {
     padding-left: var(--gbm-space-4);
     padding-right: var(--gbm-space-4);
-  }
-
-  .form-inline#search-filter-form .input-group {
-    flex-basis: 100%;
   }
 
   table.diff-outside th.box-header {

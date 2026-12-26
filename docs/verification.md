@@ -162,3 +162,9 @@ Checked the active sidebar, tabs and issue filters, simultaneous selection and k
 Working tree based on 0b16eb2, Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts` passed 10/10 (exit 0). The new touch regression test opens all six issue filters at 320, 390 and 820 px and checks horizontal menu bounds, the repository heading, tablet account menu and clone control height.
 
 Compared the original on 8081 and theme on 8080 at 1024×768, 390×844 (touch emulation) and 1440×900 for repository files, issues, settings, login and mira/sql-katas pull requests. The themed views stayed within the viewport. Additional touch checks on files, settings, issues and pull requests at 320, 360, 390, 430, 768, 820, 991, 1024 and 1440 px found no page-level horizontal overflow. Checked that selecting and clearing all issues restores the mobile filter grid. Updated themed repository, settings, issues and login captures directly. The separate screenshot suite, other browsers and physical devices were not tested.
+
+## 2026-12-26 — Compact phone toolbars
+
+Based on ca156d1. Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts` passed 10/10 (exit 0), including phone header height, account dropdown, issue search and create alignment, 44 px touch button and filter menu bounds.
+
+At 390×844 with touch emulation, the first result area moved from y=517.5 to 377.5 on mira/sql-katas issues and pulls. The civic-data latest commit moved from y=388.5 to 312.5. Measured against the previous stylesheet using a browser request override. Checked for horizontal overflow on files, issues, pull requests and settings at 320, 360, 375, 390, 430, 540, 667 and 767 px. Captured stock and themed mobile views directly on 8081 and 8080. Skipped the separate screenshot suite, physical devices and other engines.

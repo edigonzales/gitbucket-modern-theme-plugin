@@ -541,6 +541,19 @@ test('keeps touch toolbars, filter menus and account controls in view', async ({
       expect(field!.height).toEqual(copy!.height);
 
       await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+      if (width < 768) {
+        const header = page.locator('.main-header');
+        await expect(header).toHaveCSS('height', '56px');
+        const account = header.locator('.navbar-custom-menu .dropdown-toggle').last();
+        await account.tap();
+        await expect(header.locator('.navbar-custom-menu .open .dropdown-menu')).toBeVisible();
+        await account.tap();
+
+        const search = page.locator('#search-filter-form input[name="q"]');
+        const create = page.locator('#search-filter-form > .btn');
+        await expect(create).toHaveCSS('height', '44px');
+        expect((await create.boundingBox())!.y).toBe((await search.boundingBox())!.y);
+      }
       const filters = page.locator('#table-issues-control .btn-group');
       await expect(filters).toHaveCount(6);
       for (const filter of await filters.all()) {
