@@ -529,7 +529,7 @@ body[class*="skin-"] .main-header .navbar .sidebar-toggle:focus {
   width: 240px;
   height: var(--gbm-control-min-height);
   min-height: var(--gbm-control-min-height);
-  padding: 7px 12px;
+  padding: 6px 12px 8px;
   border: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-header-input-bg);
@@ -1236,6 +1236,30 @@ fieldset.border-top:has(> .btn + .btn) > .pull-right {
   display: none;
 }
 
+/* Centre the visible ink of narrow Octicons within their 16 px advance.
+   Keep the button and its hit area in place. */
+div.head .btn > .octicon-plus:only-child,
+#repository-url-copy > .octicon-clippy {
+  translate: 2px 0;
+}
+
+#readme .btn > .octicon-pencil,
+.box-header > .btn-group > .btn > :is(.octicon-pencil, .octicon-trashcan) {
+  translate: 1px 0;
+}
+
+/* Balance the inline right padding without widening the README edit button. */
+#readme .btn:has(> .octicon-pencil:only-child) {
+  padding-inline: 7px !important;
+}
+
+/* Lift low text by one pixel without changing height or adjacent carets. */
+form#form .align-right > input.btn[type="submit"]:not(.btn-sm),
+.form-inline:has(> #defaultBranch) > input.btn[type="submit"],
+a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
+  padding-block: 5px 7px;
+}
+
 /* The file viewer places separate edit and delete actions after History. */
 .box-header > .btn-group > a.btn:has(> :is(.octicon-pencil, .octicon-trashcan)) {
   margin-left: var(--gbm-space-2);
@@ -1688,7 +1712,8 @@ fieldset[disabled] .form-control {
   width: 90px;
 }
 
-select.form-control {
+select.form-control,
+select#defaultMergeOption {
   padding-right: 28px;
 }
 
@@ -2671,6 +2696,8 @@ a.markdown-anchor-link .octicon {
 @media (min-width: 768px) {
   .navbar-default select.navbar-form {
     width: auto;
+    /* Match the navbar buttons without making wrapped toolbars taller. */
+    margin-block: 10px 6px;
   }
 }
 

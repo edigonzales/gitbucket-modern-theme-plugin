@@ -454,6 +454,12 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await waitForPage(page, '/datenwerkstatt/civic-data');
+    const edit = page.locator('#readme .btn:has(.octicon-pencil)');
+    await expect(edit).toHaveCSS('width', '32px');
+    await expect(edit).toHaveCSS('padding-inline', '7px');
+    await expect(edit.locator('.octicon-pencil')).toHaveCSS('translate', '1px');
+    await expect(page.locator('div.head .btn > .octicon-plus')).toHaveCSS('translate', '2px');
+    await expect(page.locator('#repository-url-copy > .octicon-clippy')).toHaveCSS('translate', '2px');
     const grid = page.locator('#readme + .markdown-body table').first();
     const rows = grid.locator('tbody tr');
     await expect(rows.nth(0)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -477,7 +483,18 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
     const toolbar = page.locator('nav:has(#btn-code)');
     await expect(toolbar).toHaveCSS('border-bottom-width', '0px');
     await expect(page.locator('table:has(#editor)')).toHaveCSS('border-top-width', '1px');
-    if (width === 390) await expect(toolbar).toHaveCSS('height', '0px');
+    if (width === 390) {
+      await expect(toolbar).toHaveCSS('height', '0px');
+    } else {
+      const centres = await toolbar.locator('#btn-code, select.navbar-form').evaluateAll(items =>
+        items.map(item => {
+          const rect = item.getBoundingClientRect();
+          return rect.y + rect.height / 2;
+        }),
+      );
+      expect(centres).toHaveLength(4);
+      expect(new Set(centres).size).toBe(1);
+    }
   }
 });
 

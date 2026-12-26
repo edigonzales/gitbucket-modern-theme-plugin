@@ -202,3 +202,7 @@ Use 36 px for single-line forms and their actions, including the global reposito
 ### Control typography
 
 Single-line fields, selects, buttons and menu entries use 14 px. Inputs and dropdown triggers use regular weight. Actions and menu entries use medium weight. Below 768 px, editable text inputs including dropdown filters use 16 px. Textareas keep 16 px at both widths. The read-only clone URL uses OpenMono at 13 px to match source text. Control heights remain 32 and 36 px.
+
+### Optical alignment
+
+Keep the 32 and 36 px hit areas and centre narrow Octicon glyphs independently. Balance the README pencil button's inline padding before applying the same glyph correction as the file viewer. Use a one-pixel vertical adjustment for the header search and selected action captions. Standard selects reserve 28 px on the arrow side. Compact editor selects keep their existing horizontal padding and share the Code button's centre when on the same row.

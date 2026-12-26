@@ -260,3 +260,11 @@ Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (18 passed).
 Compared computed font sizes and weights for visible controls on 63 local GitBucket routes at 1440 and 390 CSS px in Chromium, stock and themed. Checked placeholder sizes and opened the branch and issue author filters at both widths. Ordinary one-line controls retained 32 and 36 px heights. The file finder close symbol remains 21 px. Excluded Ace's internal text capture element from the textarea comparison. Native platform menu rendering was outside this check. The paired desktop and mobile excerpts in screenshots/compare/control-type.png and control-type-390.png use 1309 and 390 px viewports.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (19 passed).
+
+### Control alignment, 2026-12-26
+
+Compared 63 local paths in Chromium at 1440 and 390 CSS px on both servers. For visible button contents, estimated the bounding box of contrasting pixels inside each border. At 1x resolution the horizontal and vertical offsets were within 1 px for all 207 sampled icon-only controls in themed page content. Repeated controls count per occurrence. Text bounds vary with ascenders, descenders and browser rasterisation. All 18 themed input group attachments shared their input's vertical centre. At 1440 px the editor selects share the Code button's centre and at 1024 and 768 px the three selects remain together on the next row.
+
+The desktop excerpts in screenshots/compare/control-icons.png (3×) and control-centres.png (2×) include centre guides for inspection only. The date example uses an unsaved sample value.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (19 passed).
