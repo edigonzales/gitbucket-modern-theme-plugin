@@ -578,7 +578,10 @@ test('centres the collapsed logo and repository icons even when hovering a count
   const issue = rail.locator('a:has(.octicon-issue-opened)');
   const before = await icons.evaluateAll(items => items.map(item => item.getBoundingClientRect().y));
   const label = issue.locator('.label');
-  const icon = (await issue.locator('.menu-icon').boundingBox())!;
+  const icon = issue.locator('.menu-icon');
+  const box = (await icon.boundingBox())!;
+  const glyphSize = await icon.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+  const glyphTop = box.y + (box.height - glyphSize) / 2;
   const link = (await issue.boundingBox())!;
   const original = await label.innerText();
   let previousLeft = link.x + link.width;
@@ -587,7 +590,8 @@ test('centres the collapsed logo and repository icons even when hovering a count
     const count = (await label.boundingBox())!;
     expect(count.x).toBeLessThan(previousLeft);
     expect(count.x + count.width).toBeCloseTo(link.x + link.width, 1);
-    expect(count.y + count.height).toBeLessThanOrEqual(icon.y);
+    expect(count.y - link.y).toBe(2);
+    expect(count.y + count.height).toBeLessThanOrEqual(glyphTop);
     previousLeft = count.x;
     await issue.hover();
     await expect(label).toBeVisible();

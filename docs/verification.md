@@ -192,3 +192,7 @@ Based on f5cb647. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 ## 2026-12-26 — Right-aligned compact counters
 
 Based on 6ae833f. Playwright 1.66.1, Chromium 161.0.8219.4. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). Simulated counts 1, 42, 123 and 888 end at x=46 px inside the 50 px rail. The targeted test covers leftward growth, clearance above the icon and hover stability. Other browsers and the full suite were not run.
+
+## 2026-12-26 — Counter top inset
+
+Based on 547d9cd. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). Checked the 2 px top inset, 16 px glyph clearance, right alignment and hover stability in the collapsed sidebar. Only the targeted test ran.

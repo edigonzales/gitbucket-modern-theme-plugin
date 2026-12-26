@@ -711,7 +711,7 @@ body[class*="skin-"] .sidebar a:hover {
     position: absolute !important;
     left: auto !important;
     right: 0;
-    top: 0 !important;
+    top: calc(var(--gbm-space-1) / 2) !important;
     margin: 0;
     padding: 0;
     background: transparent;
