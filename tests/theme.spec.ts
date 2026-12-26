@@ -400,6 +400,31 @@ test('keeps list typography distinct from reading text', async ({ page }) => {
   await expect(message.locator('.username')).toHaveCSS('font-size', '13px');
 });
 
+test('keeps management names, counts and actions legible at narrow widths', async ({ page }) => {
+  await prepareViewerPage(page);
+  for (const width of [1024, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const kind of ['label', 'priority']) {
+      await waitForPage(page, '/mira/sql-katas/issues/' + (kind === 'label' ? 'labels' : 'priorities'));
+      const row = page.locator(`.milestone.row[id^="${kind}-"]`).first();
+      const name = row.locator(`[id^="${kind}-row-content-"] > span`);
+      await expect(name).toHaveCSS('font-size', '14px');
+      await expect(name).toHaveCSS('line-height', '20px');
+      await expect(row.locator('.muted')).toHaveCSS('font-size', '13px');
+      await expect(row.getByText('Edit', { exact: true })).toHaveCSS('font-size', '14px');
+      await expect(page.locator(`#new-${kind}-button`)).toHaveCSS('font-size', '14px');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      if (width === 1024) {
+        expect(await name.evaluate(el => el.offsetHeight)).toBeLessThanOrEqual(32);
+        expect(await row.evaluate(el => el.querySelector('.muted')!.getClientRects().length)).toBe(1);
+      }
+    }
+  }
+  await waitForPage(page, '/mira/sql-katas/branches');
+  await expect(page.locator('.branch-details > a').first()).toHaveCSS('font-size', '14px');
+  await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
+});
+
 test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();

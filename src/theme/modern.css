@@ -1962,7 +1962,99 @@ table.table-issues > thead > tr > th {
   padding: var(--gbm-space-3);
 }
 
-table.table-issues > tbody > tr:only-child > td:not(:has(.issue-title)) {
+/* Management lists share table-issues with the issue and pull request views. */
+#new-label-button,
+#new-priority-button,
+.btn[href$="/issues/milestones/new"],
+table.table-issues > tbody > tr > td:has(> .milestone, > .milestone-description),
+table.table-issues > tbody > tr > td[style*="background-color: #eee"],
+table.table-issues .milestone-description,
+table.table-issues .milestone-description p,
+#pages-index .page-link,
+#show-pages-index,
+table.branches > tbody > tr > td,
+table.branches .badge,
+.wiki-sidebar-dotted {
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+}
+
+table.table-issues .milestone-description {
+  margin-top: var(--gbm-space-2);
+  padding-top: var(--gbm-space-2);
+}
+
+table.table-issues .milestone-description > p:last-child {
+  margin-bottom: 0;
+}
+
+.milestone > div > a.milestone-title {
+  font-size: var(--gbm-list-title-size);
+  font-weight: var(--gbm-weight-semibold);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.milestone.row .muted,
+.milestone.row div:has(> .muted),
+.milestone.row div:has(+ .milestone-menu),
+table.branches .branch-meta,
+.body-title + div:has(> .muted > strong) {
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
+}
+
+/* Reserve space for counters and actions before wrapping the description. */
+.milestone.row:is([id^="label-"], [id^="priority-"]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-2) var(--gbm-space-4);
+  margin: 0;
+}
+
+.milestone.row:is([id^="label-"], [id^="priority-"])::before,
+.milestone.row:is([id^="label-"], [id^="priority-"])::after {
+  content: none;
+}
+
+.milestone.row:is([id^="label-"], [id^="priority-"]) > div {
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.milestone.row[id^="label-"] > div:first-child {
+  flex: 1 1 8rem;
+}
+
+.milestone.row[id^="priority-"] > div:nth-child(2) {
+  flex: 1 1 12rem;
+}
+
+.milestone.row[id^="priority-"] > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: var(--gbm-space-2);
+  flex-basis: 9rem;
+}
+
+.milestone.row :is([id^="label-row-content-"], [id^="priority-row-content-"]) > span {
+  display: inline-block;
+  max-width: 100%;
+  /* The stock inline badge uses 8px padding on all sides. */
+  padding-block: var(--gbm-space-1) !important;
+}
+
+@media (max-width: 767px) {
+  .milestone.row[id^="priority-"] > div:nth-child(2) {
+    flex-basis: 100%;
+  }
+}
+
+/* Only GitBucket's empty cells have this inline background. */
+table.table-issues > tbody > tr > td[style*="background-color: #eee"] {
   background-color: var(--gbm-surface) !important;
   padding-block: var(--gbm-space-6) !important;
 }

@@ -200,3 +200,10 @@ Based on 547d9cd. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 ## 2026-12-26 — Matching counter insets
 
 Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme -- tests/theme.spec.ts -g 'centres the collapsed'` passed 1/1 (exit 0). Measured 2 px from the top and right link edges for simulated values 1, 42, 123 and 888. Only the targeted test ran.
+
+### Management list typography
+
+- Compared the stock and themed previews for mira/sql-katas at 1440, 1024 and 390 CSS px in Chromium. The first label row at 1024 px went from 79 to 59 px. Counts and actions stay on one line. At 390 px the priority description wraps separately from actions. Opened Edit and New for both lists without saving.
+- Checked Wiki metadata (13 px), page links (14 px) and body paragraphs (16 px). The demo milestone list was empty. A separate temporary GitBucket 4.48.0 instance served one and two synthetic milestones with the local stylesheet injected by Playwright. Checked title, date, description and progress sizes, and document width at 390 and 1440 px.
+- The paired captures in screenshots/compare show stock on the left and themed on the right. Desktop crops use a 1024 px viewport. The populated milestone comparison uses the temporary instance. No other browser engines or manual accessibility checks were run for this change.
+- `npm run test:theme -- tests/theme.spec.ts` passed all 13 tests, including the new management list regression test.

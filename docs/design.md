@@ -157,3 +157,9 @@ The page, section, list title, list body and metadata size tokens resolve to 24,
 On narrow screens, short activity links move as a unit. Long references can still wrap. The dashboard tabs have less horizontal padding, and commit actions sit above the message on phones.
 
 At 768 px and above, the collapsed sidebar centres the mini logo, selection and repository icons on the 25 px axis. Narrow Octicons 4 glyphs have optical offsets within their boxes. Counts use 9 px tabular figures with 2 px insets from the top and right edges of the link. They grow left and keep the same position on hover.
+
+### Management lists
+
+Labels and priorities use the feed scale (14/20 for primary information, 13/18 for counts). Only their display rows use wrapping flex layout. The label or description takes spare space so counts and actions can stay together. Mobile priority descriptions take a full line. Milestone titles use 15 px semibold, with 14 px descriptions and 13 px progress and date text. Branch names and Wiki page links use 14 px, their metadata 13 px. Reading text and compact editor fields keep their existing sizes.
+
+GitBucket 4.48.0 marks its empty issue-table cells with an inline grey background. Match that marker for empty-state padding, since a table with a single item can also lack an issue title.
