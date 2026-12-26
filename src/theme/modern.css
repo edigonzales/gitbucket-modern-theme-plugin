@@ -868,8 +868,10 @@ div.head .btn-group {
   align-items: center;
 }
 
-div.head .btn-group > .btn:first-child {
+/* Create and upload are independent actions inside a Bootstrap group. */
+div.head > .btn-group.pull-left:has(.octicon-cloud-upload) > .btn {
   margin-left: 0;
+  border-radius: var(--gbm-radius-control);
 }
 
 div.head .pull-left > .btn-group {
@@ -1207,6 +1209,62 @@ fieldset[disabled] .btn {
 
 .btn-group > .btn + .btn {
   margin-left: -1px;
+}
+
+/* Space independent actions without separating split buttons or input groups. */
+:is(.pull-right, .text-right):not(.btn-group, .input-group-btn):has(> .btn + .btn),
+.pull-right:has(> .btn-group > #btn-unified),
+div:has(> .btn + :is(#commitButton, #commit).btn),
+div:has(> #cancel-merge-pull-request),
+fieldset.border-top:has(> .btn + .btn),
+#compare-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-2);
+}
+
+.text-right:has(> .btn + .btn),
+div:has(> .btn + :is(#commitButton, #commit).btn) {
+  clear: both;
+  justify-content: flex-end;
+}
+
+fieldset.border-top:has(> .btn + .btn) > .pull-right {
+  order: 1;
+  margin-left: auto;
+}
+
+#compare-edit > .error:empty {
+  display: none;
+}
+
+/* The file viewer places separate edit and delete actions after History. */
+.box-header > .btn-group > a.btn:has(> :is(.octicon-pencil, .octicon-trashcan)) {
+  margin-left: var(--gbm-space-2);
+  /* Override the inline right padding to centre the icons. */
+  padding-inline: var(--gbm-space-2) !important;
+}
+
+.box-header > .btn-group > a.btn.btn-default[href*="/commits/"]:has(+ .btn) {
+  border-top-right-radius: var(--gbm-radius-control);
+  border-bottom-right-radius: var(--gbm-radius-control);
+}
+
+.pull-right:has(> .btn + a[href$="/wiki/_new"]) {
+  margin-bottom: var(--gbm-space-2);
+}
+
+/* GitBucket splits the Markdown toolbar with an inline 4px margin. */
+.btn-group > button.btn.navbar-btn.btn-sm[id^="markdown-heading"] {
+  margin-left: var(--gbm-space-2) !important;
+  border-top-left-radius: var(--gbm-radius-control);
+  border-bottom-left-radius: var(--gbm-radius-control);
+}
+
+.btn-group > button.btn.navbar-btn.btn-sm[id^="markdown-link"] {
+  border-top-right-radius: var(--gbm-radius-control);
+  border-bottom-right-radius: var(--gbm-radius-control);
 }
 
 /* Tabs and pills --------------------------------------------------------- */
@@ -2591,13 +2649,6 @@ pre.prettyprint .fun { color: var(--gbm-code-keyword); }
   font-size: var(--gbm-list-size);
 }
 
-.pull-right:has(> .btn-group > #btn-unified) {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gbm-space-2);
-}
-
 #toggle-file-list {
   line-height: var(--gbm-control-compact-min-height);
 }
@@ -3440,11 +3491,11 @@ h1.system-settings-title {
      The input keeps its full value and scrolls inside the shorter field. */
   div.head:has(#repository-url) {
     position: relative;
-    gap: var(--gbm-space-1);
+    row-gap: var(--gbm-space-1);
   }
 
   div.head > .pull-right:has(#repository-url) {
-    flex-basis: clamp(7.5rem, 100% - 13rem, 15rem);
+    flex-basis: clamp(7rem, 100% - 13.25rem, 15rem);
   }
 
   /* Anchor the menu to the toolbar, since the trigger can wrap to either edge. */
@@ -3454,10 +3505,6 @@ h1.system-settings-title {
 
   div.head:has(#repository-url) .dropdown-menu:has(#branch-control-input) {
     width: 100%;
-  }
-
-  div.head:has(#repository-url) > .pull-left {
-    gap: var(--gbm-space-1);
   }
 
   div.head:has(#repository-url) .dropdown-toggle {

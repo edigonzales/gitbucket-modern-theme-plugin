@@ -425,6 +425,30 @@ test('keeps management names, counts and actions legible at narrow widths', asyn
   await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
 });
 
+test('separates independent actions and shares Markdown button borders', async ({ page }) => {
+  await prepareViewerPage(page);
+  const gapAfter = (selector: string) => page.locator(selector).first().evaluate(button =>
+    button.nextElementSibling!.getBoundingClientRect().left - button.getBoundingClientRect().right,
+  );
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues/1');
+  expect(await gapAfter('.show-title > #edit')).toBe(8);
+  await page.locator('.show-title > #edit').click();
+  await expect(page.locator('.edit-title > #cancel')).toBeVisible();
+  expect(await gapAfter('.edit-title > #update')).toBe(8);
+  await page.locator('.edit-title > #cancel').click();
+  await expect(page.locator('.show-title > #edit')).toBeVisible();
+
+  await waitForPage(page, '/mira/sql-katas/wiki/Home/_edit');
+  expect(await gapAfter('.pull-right > .btn:has(+ #delete)')).toBe(8);
+  expect(await gapAfter('#markdown-link')).toBe(8);
+  expect(await gapAfter('#markdown-bold')).toBe(-1);
+  await waitForPage(page, '/mira/sql-katas/edit/main/README.md');
+  expect(await gapAfter('.btn:has(+ #commitButton)')).toBe(8);
+  await waitForPage(page, '/mira/sql-katas/blob/main/README.md');
+  expect(await gapAfter('.box-header .btn:has(+ .btn > .octicon-pencil)')).toBe(8);
+  expect(await gapAfter('.box-header .btn:has(> .octicon-pencil)')).toBe(8);
+});
+
 test('centres commit actions and uses OpenMono in both diff modes', async ({ page }) => {
   await page.setViewportSize({ width: 1309, height: 810 });
   await waitForPage(page, '/mira/sql-katas/commit/53c66a2252be4f86ccf24cb3c173e6682624b921');
@@ -547,9 +571,7 @@ test('renders and navigates the core repository, issue and pull-request views', 
     await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data\/pull\/3\/files$/);
     await expect(page.locator('table.diff-outside')).toHaveCount(3);
     await expect(page.locator('table.diff td.body.insert').first()).toBeVisible();
-    expect(
-      await page.locator('table.diff td.body.insert').first().evaluate((element) => getComputedStyle(element).backgroundColor),
-    ).toBe('rgb(235, 245, 239)');
+    await expect(page.locator('table.diff td.body.insert').first()).toHaveCSS('background-color', 'rgb(235, 245, 239)');
     await expect(page.getByText('Showing 3 changed files')).toBeVisible();
   } finally {
     await context.close();
@@ -711,6 +733,11 @@ test('keeps touch toolbars, filter menus and account controls in view', async ({
         const branch = toolbar.getByRole('button', { name: /branch:/ });
         const upload = toolbar.locator('.octicon-cloud-upload');
         await expect(upload).toBeVisible();
+        const createGap = await upload.evaluate(icon => {
+          const button = icon.closest('.btn')!;
+          return button.getBoundingClientRect().left - button.previousElementSibling!.getBoundingClientRect().right;
+        });
+        expect(createGap).toBe(8);
         await expect(toolbar.locator('.octicon-cloud-download')).toBeVisible();
         await expect(toolbar.locator('.octicon-plus')).toBeVisible();
         if (width === 390) {

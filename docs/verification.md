@@ -215,3 +215,10 @@ Based on ff3cff2. Chromium 161.0.8219.4, Playwright 1.66.1. `npm run test:theme 
 - Verified PR 3 and main...feature/parcel-metrics in civic-data, plus a temporary GitBucket wiki with two Home revisions at 1440, 1024 and 390 px. Rechecked PR and branch Split widths at 1309 px. Wiki used a local stylesheet injected by Playwright. No other browser engines tested.
 
 2026-12-26, Chromium on f4b47c4 plus toolbar changes. Measured the 8 px Patch gap and 1 px shared borders at 390, 1024, 1309 and 1440 px. `npm run test:theme -- tests/theme.spec.ts -g "centres commit|keeps dropdowns|keeps touch toolbars"` passed 3/3 (exit 0). Detail captures in screenshots/after/bar-*.png.
+
+### Button spacing audit, 2026-12-26
+
+- Based on a50eb3b. Checked 54 signed-in local preview paths in Playwright Chromium at 1440 and 390 CSS px for adjacent visible buttons on the same row. Measured nearby consecutive pairs in DOM order, looking for 8 px gaps or 1 px shared edges. This does not cover every plugin, permission combination or hidden dialog.
+- Opened issue and pull request title editing, label and priority creation, Wiki edit and history, and file actions. Checked admin users and group forms without submitting. Confirmed the file editor footer stays on one line at 1440, 1024, 390 and 320 px. See screenshots/compare/toolbar-comparison.png and toolbar-mobile.png for stock (left) and themed (right) browser captures.
+- The first run caught a wrapped editor footer and a transient diff colour mismatch. Cleared the floated form content before laying out file actions. Changed the colour assertion to Playwright's retrying CSS check with the same expected colour.
+- Final `npm run test:theme -- tests/theme.spec.ts` passed all 15 tests (exit 0).
