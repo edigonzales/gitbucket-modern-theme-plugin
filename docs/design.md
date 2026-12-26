@@ -190,3 +190,7 @@ Use the 4 px control token on free outer corners of framed lists, tables, file h
 ### Inline code and table rows
 
 Inline code uses OpenMono on a subtle fill without a border. The surrounding preformatted block keeps its own frame. Markdown and Bootstrap tables use a uniform body background without alternating stripes. Headers, hover feedback and semantic diff colours remain distinct.
+
+### Neutral borders
+
+Use one 1 px subtle border (#D9DFE5) for framed content and separators. Controls and attached calendar addons use a 1 px solid control border (#7C8793). Wiki placeholders, avatar targets and file drop areas use the dashed version. The dashboard search input owns its frame, and the file drop table owns its outer edge. Preserve focus, active, status and diff indicators.

@@ -481,6 +481,22 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
   }
 });
 
+test('uses a single frame for filters, joined controls and drop targets', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/');
+  const control = 'rgb(124, 135, 147)';
+  await expect(page.locator('form.sidebar-form')).toHaveCSS('border-width', '0px');
+  await expect(page.locator('#filter-box')).toHaveCSS('border', '1px solid ' + control);
+  await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
+  await expect(page.locator('#dueDate')).toHaveCSS('border-color', control);
+  const addon = page.locator('#dueDate + .input-group-addon');
+  await expect(addon).toHaveCSS('border-right-color', control);
+  await expect(addon).toHaveCSS('border-left-width', '0px');
+  await waitForPage(page, '/mira/sql-katas/upload/main');
+  await expect(page.locator('#upload-form > table')).toHaveCSS('border', '1px dashed ' + control);
+  await expect(page.locator('#upload-td')).toHaveCSS('border-width', '0px');
+});
+
 test('rounds free edges of framed lists and controls without rounding joins', async ({ page }) => {
   await prepareViewerPage(page);
   await waitForPage(page, '/mira/sql-katas/issues/labels');

@@ -737,7 +737,7 @@ body[class*="skin-"] .sidebar a:hover {
   }
 }
 
-.sidebar-form {
+body[class*="skin-"] .sidebar-form {
   margin: 4px 12px 8px;
   border: 0;
   border-radius: var(--gbm-radius-control);
@@ -1459,7 +1459,6 @@ ul.label-list a {
 
 :is(a, span).issue-priority,
 div.wiki-sidebar-dotted,
-.main-sidebar .sidebar-form,
 select:not(.form-control) {
   border-radius: var(--gbm-radius-control);
 }
@@ -1595,6 +1594,11 @@ textarea.form-control {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+select#defaultMergeOption,
+.navbar-default select.navbar-form:where(:not(:hover, :focus, :disabled)) {
+  border: var(--gbm-border-width) solid var(--gbm-border-control);
+}
+
 textarea.form-control {
   min-height: 100px;
   resize: vertical;
@@ -1667,7 +1671,7 @@ select.form-control {
   padding-right: 28px;
 }
 
-.input-group-addon {
+.input-group .input-group-addon {
   border-color: var(--gbm-border-control);
   border-radius: var(--gbm-radius-control);
   background-color: var(--gbm-surface-subtle);
@@ -2209,10 +2213,23 @@ a.issue-title:focus {
   color: var(--gbm-link-hover);
 }
 
+table.branches .a-b-count-widget > .count-half:last-child {
+  border-left-color: var(--gbm-border-subtle);
+}
+
+/* The merge actions have an inline separator. */
+#merge-pull-request > div + div {
+  border-top-color: var(--gbm-border-subtle) !important;
+}
+
 ul.pagination > li > a,
 ul.pagination > li > span {
   border-color: var(--gbm-border-subtle);
   color: var(--gbm-link);
+}
+
+ul.pagination > .disabled > span {
+  border-color: var(--gbm-border-subtle);
 }
 
 ul.pagination > li > a:hover {
@@ -2629,9 +2646,19 @@ a.markdown-anchor-link .octicon {
  * Source file viewer and diffs
  * -------------------------------------------------------------------------- */
 
+/* Leave room for GitBucket's inline margins between editor controls. */
+@media (min-width: 768px) {
+  .navbar-default select.navbar-form {
+    width: auto;
+  }
+}
+
+nav.navbar:has(#btn-code) {
+  border-color: var(--gbm-border-subtle);
+}
+
 /* The file editor table owns the edge below the Ace toolbar. */
 nav.navbar:has(#btn-code):has(+ table.table-bordered) {
-  border-color: var(--gbm-border-subtle);
   border-bottom: 0;
   /* GitBucket sets a square toolbar inline. */
   border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0 !important;
@@ -3325,6 +3352,17 @@ h1.system-settings-title {
   font-family: var(--gbm-font-ui);
   font-size: 0.75rem;
   line-height: 1.4;
+}
+
+/* Only the outer table frames the repository drop target. */
+#upload-form > table.table-bordered,
+.form-group > #avatar,
+div.wiki-sidebar-dotted {
+  border: var(--gbm-border-width) dashed var(--gbm-border-control);
+}
+
+#upload-form #upload-td {
+  border: 0;
 }
 
 /* Dropzone / upload */
