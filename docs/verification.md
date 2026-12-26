@@ -141,3 +141,12 @@ npm run test:theme
 ```
 
 The contrast tokens, screenshot test and live checks all require the real seeded preview. The normal CSS loop still needs only save + browser refresh; none of the Node/Playwright tooling is loaded into GitBucket.
+
+## 2026-12-26 — Repository typography and alignment
+
+Working tree based on 05b70a5, Playwright 1.66.1, Chromium 161.0.8219.4. Both commands exited 0.
+
+- `npm run test:theme -- tests/theme.spec.ts` passed 8/8, including a new first-row check for height, timestamp size and alignment within 1 px.
+- After adjusting the signed-in toolbar, `npm run test:theme -- tests/theme.spec.ts -g 'renders and navigates|keeps dropdowns|keeps responsive'` passed 3/3.
+
+Captured the signed-in repository and issue list on ports 8081 and 8080 at 1440×900, 1024×768 and 390×844 without page overflow. File rows measured 37 px stock and 38 px themed at all three widths. Refreshed the corresponding themed repository screenshots and desktop issue list directly from the preview. Skipped the admin-toggle screenshot suite and other browsers.

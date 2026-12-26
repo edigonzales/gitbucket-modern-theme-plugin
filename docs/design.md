@@ -131,3 +131,9 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 ## Deliberate omissions (out of scope)
 
 No Dark Mode, no new navigation hierarchy, no JavaScript-driven layout, no custom frontend framework or build step, no external icon set, no plugin JAR and no business plugin UI. Those belong to later phases; the tokens are ready to be reused by them.
+
+## Repository typography and alignment
+
+The file tree uses 14 px Inter with 1.5 line height and 8 px vertical padding. With collapsed borders this gives a 38 px row at default zoom. GitBucket absolutely positions clipped text, so the theme centres each line within its cell while preserving the upstream ellipsis. Timestamps use secondary text. Compact buttons and issue metadata use 14 px. Issue titles and reading text remain 16 px.
+
+The signed-in toolbar gives the clone field less space on narrow desktop layouts to keep file actions on one line. The copy action still uses the full URL.

@@ -738,6 +738,14 @@ div.head .strong {
   color: var(--gbm-text);
 }
 
+.headbar .head:has(> .octicon-repo) {
+  line-height: var(--gbm-control-compact-min-height);
+}
+
+.headbar .head > .octicon-repo {
+  line-height: var(--gbm-control-compact-min-height);
+}
+
 div.head .mega-octicon {
   float: left;
   margin-right: 8px;
@@ -756,6 +764,22 @@ div.head > .pull-left {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--gbm-space-2);
+}
+
+/* GitBucket renders the colon inside the count, alongside the label. */
+div.head .btn:has(> .strong + .muted) {
+  gap: 0;
+}
+
+div.head .btn > .strong:has(> .octicon) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gbm-space-2);
+}
+
+div.head .btn > .strong > .octicon,
+div.head .btn > .octicon {
+  margin-right: 0;
 }
 
 div.head .btn-group {
@@ -1005,6 +1029,7 @@ fieldset.border-top {
   color: var(--gbm-link-hover);
 }
 
+.btn-xs,
 .btn-sm {
   min-height: var(--gbm-control-compact-min-height);
   padding: 5px 10px;
@@ -1013,9 +1038,7 @@ fieldset.border-top {
 }
 
 .btn-xs {
-  min-height: var(--gbm-control-compact-min-height);
-  padding: 4px 8px;
-  font-size: 0.8125rem;
+  padding: var(--gbm-space-1) var(--gbm-space-2);
 }
 
 .btn-lg {
@@ -1802,6 +1825,20 @@ table.table-issues {
   margin-top: var(--gbm-space-3);
 }
 
+table.table-issues th > input[type="checkbox"],
+table.table-issues td > input[type="checkbox"] {
+  margin: 0;
+  vertical-align: middle;
+}
+
+table.table-issues td > .issue-title + .label-color {
+  margin-inline-start: var(--gbm-space-1);
+}
+
+table.table-issues td > .small.muted {
+  font-size: 0.875rem;
+}
+
 table.table-issues td .octicon-issue-opened,
 table.table-issues td .octicon-git-pull-request .open {
   color: var(--gbm-success-fg);
@@ -1853,6 +1890,31 @@ p.description {
 table.table-file-list td.latest-commit,
 table.table-file-list td {
   background-color: transparent;
+}
+
+/* The toolbar floats can extend past the wrapper's bottom margin. */
+div.head:has(#repository-url)::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+/* The tree also contains a full-width latest-commit heading. */
+table.table-hover th.latest-commit,
+table.table-hover > tbody > tr:has(> td.file-icon) > td {
+  padding-block: var(--gbm-space-2);
+  font-size: 0.875rem;
+}
+
+table.table-hover > tbody > tr:has(> td.file-icon) > td:last-child {
+  color: var(--gbm-text-secondary);
+}
+
+/* Upstream absolutely positions the clipped text. Centre the entire line,
+   keeping the horizontal constraints that produce the ellipsis. */
+table.table-hover td.file-icon ~ td.ellipsis-cell > * {
+  top: 50%;
+  transform: translateY(-50%);
 }
 
 table.table-hover > tbody > tr > td.file-icon {
@@ -2764,6 +2826,14 @@ h1.system-settings-title {
 /* --------------------------------------------------------------------------
  * Small screens
  * -------------------------------------------------------------------------- */
+
+/* Reserve room for the signed-in file actions beside the clone field.
+   Cap GitBucket's inline 240px wrapper only while the toolbar is tight. */
+@media (min-width: 992px) {
+  div.head:has(.btn-group.pull-left) > .pull-right > div:has(> .input-group #repository-url) {
+    max-width: max(9rem, 100vw - 54rem);
+  }
+}
 
 @media (max-width: 767px) {
   .main-header {

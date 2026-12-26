@@ -350,6 +350,21 @@ test('renders and navigates the core repository, issue and pull-request views', 
     await expect(repoLink).toBeVisible();
     await repoLink.click();
     await expect(page).toHaveURL(/\/datenwerkstatt\/civic-data$/);
+    const fileRow = page.locator('tr:has(> td.file-icon)').first();
+    await expect(fileRow.locator('td:last-child')).toHaveCSS('font-size', '14px');
+    const geometry = await fileRow.evaluate((row) => {
+      const bounds = row.getBoundingClientRect();
+      const centres = Array.from(row.querySelectorAll('.file-icon i, .ellipsis-cell > *, td:last-child span'),
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.top + rect.height / 2;
+        });
+      return { height: bounds.height, centres };
+    });
+    expect(geometry.height).toBeGreaterThanOrEqual(38);
+    expect(geometry.height).toBeLessThanOrEqual(40);
+    expect(geometry.centres).toHaveLength(4);
+    expect(Math.max(...geometry.centres) - Math.min(...geometry.centres)).toBeLessThanOrEqual(1);
     await expect(page.locator('#readme')).toBeVisible();
     await expect(page.locator('#readme + .box-content-bottom')).toContainText('Civic Data Workspace');
 
