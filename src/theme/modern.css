@@ -674,6 +674,8 @@ body[class*="skin-"] .sidebar-menu > li.active > a .menu-icon {
 
 .main-sidebar .sidebar-menu > li > a > .menu-icon,
 .main-sidebar .sidebar-menu > li > a > .octicon {
+  display: grid;
+  place-items: center;
   width: 20px;
   min-width: 20px;
   height: 20px;
@@ -681,6 +683,20 @@ body[class*="skin-"] .sidebar-menu > li.active > a .menu-icon {
   font-size: 16px;
   line-height: 20px;
   text-align: center;
+}
+
+/* Octicons 4 uses a 16px advance even for narrower, left-aligned
+   glyphs. Centre the painted bounds without moving the hit targets. */
+.main-sidebar .menu-icon:is(.octicon-code, .octicon-issue-opened, .octicon-gear)::before {
+  transform: translateX(1px);
+}
+
+.main-sidebar .menu-icon.octicon-git-branch::before {
+  transform: translateX(3px);
+}
+
+.main-sidebar .menu-icon:is(.octicon-git-pull-request, .octicon-flame)::before {
+  transform: translateX(2px);
 }
 
 .main-sidebar .sidebar-menu > li > a > .pull-right-container {
@@ -728,25 +744,6 @@ body[class*="skin-"] .sidebar a:hover {
     margin-inline: var(--gbm-space-1) calc(var(--gbm-space-1) - var(--gbm-border-width));
     padding-inline: 0;
     justify-content: center;
-  }
-
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a > .menu-icon {
-    display: grid;
-    place-items: center;
-  }
-
-  /* Octicons 4 uses a 16px advance even for narrower, left-aligned
-     glyphs. Centre the painted bounds without moving the hit targets. */
-  .sidebar-mini.sidebar-collapse .menu-icon:is(.octicon-code, .octicon-issue-opened, .octicon-gear)::before {
-    transform: translateX(1px);
-  }
-
-  .sidebar-mini.sidebar-collapse .menu-icon.octicon-git-branch::before {
-    transform: translateX(3px);
-  }
-
-  .sidebar-mini.sidebar-collapse .menu-icon:is(.octicon-git-pull-request, .octicon-flame)::before {
-    transform: translateX(2px);
   }
 
   /* Pin the right edge so longer counts grow left above the icon.
@@ -858,7 +855,21 @@ div.head .strong {
 }
 
 .headbar .head > .octicon-repo {
+  color: var(--gbm-text-secondary);
   line-height: var(--gbm-control-compact-min-height);
+}
+
+/* Align the glyphs inside their existing boxes without shifting text. */
+.headbar .head > .octicon-repo::before,
+div.head .btn .octicon-repo-forked::before {
+  position: relative;
+  left: 3px;
+}
+
+@media (min-width: 768px) {
+  .headbar .head > .octicon-repo::before {
+    top: 2px;
+  }
 }
 
 div.head .mega-octicon {
@@ -2661,6 +2672,15 @@ table.branches .count-half:first-child {
   justify-content: flex-end;
 }
 
+.milestone .priority-default .octicon-star {
+  font-size: 1.125rem;
+  color: var(--gbm-border-control);
+}
+
+.milestone .priority-default:is(:hover, :focus-visible, .priority-default-selected) .octicon-star {
+  color: var(--gbm-selection-fg);
+}
+
 .milestone.row[id^="priority-"] :is(.priority-sort-handle, .priority-default) {
   display: inline-flex;
   align-items: center;
@@ -3052,6 +3072,23 @@ a.issue-comment-count {
   color: var(--gbm-text-secondary);
   font-family: var(--gbm-font-code);
   font-size: var(--gbm-code-size);
+}
+
+.commit-message > .octicon-diff {
+  color: var(--gbm-text-secondary) !important; /* GitBucket sets black inline. */
+  margin-right: var(--gbm-space-1);
+  position: relative;
+  top: 1px;
+}
+
+label.radio > :is(.octicon-git-commit, .octicon-git-pull-request) {
+  margin-right: var(--gbm-space-1);
+}
+
+/* The comparison template sets the successful merge icon and text inline. */
+.octicon-check[style*="#6cc644" i],
+.octicon-check[style*="#6cc644" i] + .strong {
+  color: var(--gbm-success-fg) !important;
 }
 
 .commit-id .commit-message {
@@ -4146,6 +4183,7 @@ h1.system-settings-title {
 #upload-form > table.table-bordered,
 .form-group > #avatar,
 div.wiki-sidebar-dotted {
+  color: var(--gbm-text-secondary);
   border: var(--gbm-border-width) dashed var(--gbm-border-control);
 }
 

@@ -416,3 +416,9 @@ Based on a62e501. Rechecked computed navigation styles on 63 routes in Chromium 
 Ran `npm run test:theme -- tests/theme.spec.ts -g "active navigation|wraps navigation|counters, compact|core repository|mobile dialogs|repository settings|touch toolbars|responsive pages"` (8 passed, exit 0). A separate pointer check exposed a toolbar intercepting Preview clicks. After correcting the stacking order, clicked Preview, Write and all three PR tabs at 390, 1024 and 1440 px. Other engines were not tested.
 
 Repeated `npm run test:theme -- tests/theme.spec.ts -g "wraps navigation|active navigation"` with the new editor tap check (2 passed, exit 0).
+
+### Icon pass · 2026-12-27
+
+Based on c0f3bb5, Chromium 161.0.8219.4. Repeated icon measurements on 63 routes at 390, 1024 and 1440 px. On six affected pages checked repository heading alignment and page overflow with touch emulation at 320, 390, 1024 and 1440 px. No horizontal page overflow on those fixtures. Compared [navigation](screenshots/compare/icons-nav.png), [priority and status icons](screenshots/compare/icons-state.png) and [mobile views](screenshots/compare/icons-mobile.png), stock on the left. Other browser engines were not checked.
+
+Ran `npm run test:theme -- tests/theme.spec.ts -g "repository glyphs|collapsed logo|management tables|counters, compact|core repository|native choices|touch toolbars"` (7 passed, exit 0).

@@ -259,3 +259,7 @@ Raise tab, filter and Wiki counters and inline issue labels by 1.5 CSS px relati
 ### Responsive navigation
 
 Use 12 px horizontal padding and 4 px gaps for desktop tabs and filters. Reduce gutters on mobile before wrapping whole tabs. Retain 44 px minimum touch heights. The Markdown toolbar keeps its float layout with the Write and Preview links above the toolbar hit area. Commit pagination uses 14 px medium text and a 32 px control height.
+
+### Icon alignment and colour
+
+Use the same Octicons 4 optical offsets in both sidebar states. Move the repository and fork glyphs 3 px right inside their existing boxes. Only the desktop repository heading needs a 2 px vertical correction. Add 4 px between the diff icon and short ID and before commit-option text. Use secondary text for repository, Wiki and diff icons and the success foreground for the positive merge check and its message. Use 18 px priority stars with neutral and selection colours.

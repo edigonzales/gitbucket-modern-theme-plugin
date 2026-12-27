@@ -1034,6 +1034,29 @@ test('keeps repository settings and administration pages styled and operable', a
   }
 });
 
+test('keeps repository glyphs centred and priority states distinct', async ({ page }) => {
+  await prepareViewerPage(page);
+  const repo = '/datenwerkstatt/civic-data';
+  await waitForPage(page, repo + '/issues/priorities');
+  const heading = page.locator('.headbar .head > .octicon-repo');
+  await expect(heading).toHaveCSS('color', 'rgb(91, 102, 115)');
+  const branch = page.locator('.sidebar-menu .octicon-git-branch');
+  const shift = () => branch.evaluate(icon =>
+    new DOMMatrix(getComputedStyle(icon, '::before').transform).m41);
+  expect(await shift()).toBe(3);
+  const star = page.locator('.priority-default:not(.priority-default-selected) .octicon-star').first();
+  await expect(star).toHaveCSS('font-size', '18px');
+  await expect(star).toHaveCSS('color', 'rgb(124, 135, 147)');
+  await expect(page.locator('.priority-default-selected .octicon-star')).toHaveCSS('color', 'rgb(43, 92, 138)');
+  await page.locator('.sidebar-toggle').click();
+  await expect(page.locator('.main-sidebar')).toHaveCSS('width', '50px');
+  expect(await shift()).toBe(3);
+  await waitForPage(page, repo + '/commits/main');
+  const diff = page.locator('.commit-message > .octicon-diff').first();
+  await expect(diff).toHaveCSS('margin-right', '4px');
+  await expect(diff).toHaveCSS('color', 'rgb(91, 102, 115)');
+});
+
 test('centres the collapsed logo and repository icons even when hovering a count', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await prepareViewerPage(page);
