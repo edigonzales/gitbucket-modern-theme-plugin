@@ -1265,6 +1265,34 @@ fieldset.border-top:has(> .btn + .btn) > .pull-right {
   margin-left: auto;
 }
 
+/* Branch selectors wrap independently. Keep the menu under the active
+   button and constrain its horizontal position to the comparison toolbar. */
+#compare-edit {
+  position: relative;
+}
+
+#compare-edit > .btn-group {
+  position: static;
+}
+
+#compare-edit > .btn-group > .dropdown-toggle {
+  float: none;
+}
+
+#compare-edit > .btn-group.open > .dropdown-toggle {
+  anchor-name: --gbm-compare-trigger;
+}
+
+#compare-edit > .btn-group > .dropdown-menu {
+  position-anchor: --gbm-compare-trigger;
+  top: auto;
+  top: anchor(bottom);
+  left: 0;
+  left: clamp(0px, anchor(left), 100% - 200px);
+  width: min(200px, 100%);
+  min-width: 0;
+}
+
 #compare-edit > .error:empty {
   display: none;
 }
@@ -1590,6 +1618,7 @@ ul.dropdown-menu > li > a {
 }
 
 body[class*="skin-"] .main-header .navbar .dropdown-menu li a {
+  padding: var(--gbm-space-2) var(--gbm-space-3);
   color: var(--gbm-text);
 }
 
@@ -3586,36 +3615,54 @@ h1.system-settings-title {
   color: var(--gbm-text);
 }
 
-.modal-header {
-  padding: 16px 24px;
+/* Bootstrap and Facebox share the same dialog rhythm. */
+.modal-content,
+#facebox .content {
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+}
+
+.modal-header,
+#facebox .facebox-header {
+  position: relative;
+  padding: var(--gbm-space-3) var(--gbm-touch-target-min-size) var(--gbm-space-3) var(--gbm-space-4);
   border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
-.modal-title {
-  font-size: 1.125rem;
+.modal-header > h3,
+.modal-title,
+#facebox .facebox-header {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.375;
   font-weight: var(--gbm-weight-semibold);
 }
 
 .modal-body {
-  padding: 24px;
+  padding: var(--gbm-space-4);
   color: var(--gbm-text);
+}
+
+.modal-body > p {
+  margin: 0;
+  line-height: inherit;
+}
+
+.modal-body > p + #test-report {
+  margin-top: var(--gbm-space-4);
 }
 
 .modal-footer {
-  padding: 16px 24px;
+  padding: var(--gbm-space-3) var(--gbm-space-4);
   border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
-.modal-header .close {
-  color: var(--gbm-text-secondary);
-  opacity: 0.9;
-  text-shadow: none;
-}
-
-.modal-header .close:hover,
-.modal-header .close:focus {
-  color: var(--gbm-text);
-  opacity: 1;
+/* Facebox writes a fixed left offset when opened, even after rotation. */
+#facebox {
+  left: 0 !important;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 #facebox .popup {
@@ -3627,34 +3674,84 @@ h1.system-settings-title {
 
 #facebox .content {
   width: min(480px, calc(100vw - 32px));
-  padding: var(--gbm-space-6);
-  border-radius: 0;
+  min-height: 0;
+  padding: 0 0 var(--gbm-space-4);
+  border-radius: inherit;
   background-color: var(--gbm-surface);
   color: var(--gbm-text);
 }
 
+#facebox .facebox-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gbm-space-2);
+}
+
+#facebox .content > form {
+  padding: var(--gbm-space-4) var(--gbm-space-4) 0;
+}
+
+#facebox #tag > fieldset:first-child {
+  margin-top: 0 !important; /* The template adds an inline 20 px gap. */
+}
+
+#facebox #fork .block {
+  display: flex;
+  align-items: center;
+  gap: var(--gbm-space-2);
+  padding: var(--gbm-space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+#facebox #fork .block > a {
+  font-weight: var(--gbm-weight-medium);
+}
+
+.modal-header .close,
 #facebox .close {
-  top: var(--gbm-space-2);
-  right: var(--gbm-space-2);
-  padding: var(--gbm-space-1);
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: var(--gbm-touch-target-min-size);
+  height: var(--gbm-touch-target-min-size);
+  margin: 0;
+  padding: 0;
   border-radius: var(--gbm-radius-control);
-  background-color: var(--gbm-surface);
-}
-
-#facebox .close img {
-  opacity: 0.6;
-}
-
-#facebox .close:hover img {
+  color: var(--gbm-text-secondary);
+  background: transparent;
   opacity: 1;
+  text-shadow: none;
+  text-decoration: none;
 }
 
-.facebox-header {
-  margin: -24px -24px 16px;
-  padding: 16px 24px;
-  border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
-  font-size: 1.125rem;
-  font-weight: var(--gbm-weight-semibold);
+#facebox .close img.close_image {
+  /* Keep the original title and link target. */
+  position: absolute;
+  opacity: 0;
+}
+
+#facebox .close::after {
+  content: "×";
+}
+
+.modal-header .close:is(:hover, :focus),
+#facebox .close:is(:hover, :focus) {
+  color: var(--gbm-text);
+  background-color: var(--gbm-surface-hover);
+}
+
+.bootstrap-datetimepicker-widget table td.day:is(.old, .new):not(.active, .disabled) {
+  color: var(--gbm-text-secondary);
+}
+
+.bootstrap-datetimepicker-widget table td.day.active,
+.bootstrap-datetimepicker-widget table td.day.active:hover {
+  color: var(--gbm-action-fg);
+  background-color: var(--gbm-action-bg);
 }
 
 .facebox_overlayBG {
@@ -3887,6 +3984,11 @@ div.wiki-sidebar-dotted {
 
   .headbar .head > .octicon-repo {
     margin-right: var(--gbm-space-1);
+  }
+
+  .headbar .head .dropdown-menu:has(.watch) {
+    left: 0;
+    right: auto;
   }
 
   /* Give the message its own line below the hash and browse link. */

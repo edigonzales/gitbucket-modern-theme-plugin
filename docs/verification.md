@@ -368,3 +368,13 @@ Surveyed 63 local routes on both instances in Chromium at 390, 1024 and 1440 CSS
 Revealed the existing hidden branch protection confirmation and warning in the browser. The site notice is a template-based example. Tested temporary dismissible info notices at the positions used by the GitBucket templates in system settings, repository settings, default branch, account, group and both webhook panels. All seven used the green palette. These checks verify presentation without submitting settings changes or triggering actual save events.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (24 passed). Confirmed an 8 px gap before the branch warning and no page overflow in the compared states at all three widths.
+
+### Dialogs and popup placement
+
+Compared ten popup types on the stock and themed instances in Chromium at 390, 1024 and 1440 CSS px. The webhook dialog was opened locally with an example address and no delivery. At 390 px, the themed watch menu started at x=16 and the comparison base menu ended at x=365. The original 461 px Facebox extends beyond both edges at that width. The themed one measured 360 px. Resizing an open fork dialog kept it horizontally centred. Checked the calendar, header menu, typeahead, branch and issue menus and diff tooltip.
+
+Checked visible Bootstrap dropdown triggers on 63 routes by temporarily opening their menu containers in the DOM. No horizontal menu overflow at 320, 360, 390, 414, 768, 1024 and 1440 px. With touch emulation, 230 menu positions per width passed at 320, 390, 414 and 768 px. Separately exercised real clicks on the four wrapping comparison menus at 320, 390, 414 and 800 px. Firefox, WebKit, native browser prompts and assistive technologies were not tested.
+
+Stock GitBucket appears on the left in the [desktop dialogs](screenshots/compare/dialoge-1440.png), [mobile dialogs](screenshots/compare/dialoge-390.png), [desktop menus](screenshots/compare/popups-1440.png) and [mobile menus](screenshots/compare/popups-390.png).
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (25 passed).

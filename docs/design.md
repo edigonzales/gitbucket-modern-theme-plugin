@@ -229,3 +229,9 @@ Use the primary text colour for actionable checkbox labels, including file diffs
 Use 14/20 px regular for alerts with 12 px vertical and 16 px horizontal padding and 16 px after standalone notices. Leave 8 px between the branch help text and its nested warning. Merge status uses a 14 px semibold title, 13/19 px secondary explanation and a 12 px gap after the indicator.
 
 GitBucket 4.48 uses the same info helper for different outcomes. Use success green for the dedicated branch protection confirmation and dismissible notices immediately before recognised settings forms or panels (system, repository, default branch, profile, group and webhooks). Keep ordinary notices blue, including the file finder and site announcements. This relies on the structure of the surrounding page. CSS cannot classify arbitrary message text.
+
+### Dialog and popup sizing
+
+Fork, tag and webhook dialogs use 16/22 px semibold titles, 14/20 px body text, 12 px vertical header padding and 16 px content padding. Reserve a 44 px close target. Allow the fork action to wrap below the title and keep an 8 px gap between avatars and names. Facebox centres independently of the initial viewport width.
+
+On phones, align the watch menu to the left edge of its button. Comparison selectors wrap independently. The comparison toolbar bounds the menu and CSS anchor positioning follows the open button. Browsers without anchor positioning use the left edge of the toolbar. Keep 8 × 12 px padding in header menu rows, a 44 px minimum touch target, and the existing tooltip and autocomplete scales. Calendar selection uses the action colour and neighbouring months use secondary text.

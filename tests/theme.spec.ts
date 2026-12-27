@@ -819,6 +819,46 @@ test('keeps dropdowns, the fork dialog, the clone control and copy interaction w
   }
 });
 
+test('keeps mobile dialogs and wrapping repository dropdowns inside the viewport', async ({ page }) => {
+  await prepareViewerPage(page);
+  for (const width of [320, 390, 414, 800]) {
+    await page.setViewportSize({ width, height: 844 });
+    await waitForPage(page, '/mira/sql-katas/compare/main...main');
+    const buttons = page.locator('#compare-edit > .btn-group > button.dropdown-toggle');
+    await expect(buttons).toHaveCount(4);
+    for (const button of await buttons.all()) {
+      await button.click();
+      const menu = page.locator('#compare-edit .open > .dropdown-menu');
+      await expect(menu).toBeVisible();
+      const trigger = (await button.boundingBox())!;
+      const bounds = (await menu.boundingBox())!;
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      expect(bounds.y).toBeCloseTo(trigger.y + trigger.height + 2, 0);
+      await page.keyboard.press('Escape');
+    }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await waitForPage(page, '/datenwerkstatt/civic-data');
+  await page.locator('.headbar .head .btn-group > button.dropdown-toggle').first().click();
+  const watch = page.locator('.open > .dropdown-menu:has(.watch)');
+  await expect(watch).toBeVisible();
+  const bounds = (await watch.boundingBox())!;
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(390);
+  await page.keyboard.press('Escape');
+  await page.locator('a[rel="facebox"]').first().click();
+  await expect(page.locator('#facebox .facebox-header')).toHaveCSS('font-size', '16px');
+  await expect(page.locator('#facebox #fork .block').first()).toHaveCSS('gap', '8px');
+  await expect(page.locator('#facebox .content')).toHaveCSS('min-height', '0px');
+  await page.locator('#facebox .close').click();
+  await expect(page.locator('#facebox')).toBeHidden();
+  await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
+  await page.locator('#dueDate').click();
+  await expect(page.locator('.datepicker-days td.day.active')).toHaveCSS('background-color', 'rgb(43, 92, 138)');
+});
+
 test('keeps repository settings and administration pages styled and operable', async ({ browser }) => {
   const adminContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const viewerContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
