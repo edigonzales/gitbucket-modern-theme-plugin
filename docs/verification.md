@@ -281,8 +281,66 @@ Audited 63 local GitBucket paths on both servers in Chromium at 1440 and 390 CSS
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (21 passed).
 
+### White navigation and repository Files view, 2026-12-27
+
+Based on `2bfb645` with local changes. The infra smoke test (`../gitbucket-infra/scripts/smoke-test.sh`) passed all 23 checks (exit 0). `npm run test:theme` passed all 24 tests (exit 0, 2.4 minutes) with Node 22.23.1, Playwright 1.66.1 and Chromium 161.0.8219.4. The suite checked header contrast and focus, sidebar selection, collapsed icons, file frames, README title, clipboard copy, mobile menus and internal scrolling. It left the native theme import enabled.
+
+Reviewed themed dashboard, repository, issue and PR diff captures at 1440×900 and repository and diff captures at 390×844. The suite also captured 1024×768. Kept the original stock baselines. On [mira/sql-katas](screenshots/after/sql-katas-1050x844.png), the README title and author text both measured 13 px. At widths 1440, 1024 and 390 px the page had no horizontal overflow. At 390 px the table scrolled 150 px internally. Firefox, WebKit and assistive technologies were not tested.
+
 ### Form typography
 
 Compared 63 routes on the stock and themed previews in Chromium at 1440 and 390 CSS px, plus 390 px with touch emulation. Found relevant text on 34 routes. Per themed profile, 96 field label text runs measured 14 px / 500, 105 option text runs 14 px / 400 and 62 explanations 13 px / 400. Filled existing empty validation spans temporarily in the browser to check styling. All 80 visible examples measured 14 px / 500. This checks presentation only. The measured caption gaps stayed at 8 px, regular field group gaps at 16 px and adjacent choice gaps at 12 px.
 
 See [desktop excerpts](screenshots/compare/form-typography.png) and [mobile excerpts](screenshots/compare/form-typography-390.png). Both show stock GitBucket on the left and the theme on the right. The theme also matched at 768 and 1024 px. Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (22 passed).
+
+### Grey header and card dividers, 2026-12-27
+
+Based on `32af52b` with local changes. Playwright 1.66.1 and Chromium 161.0.8219.4. The grey header run of `npm run test:theme` passed 25/25 (exit 0). Reviewed the themed dashboard, repository, issue and diff at 1440×900, repository and diff at 390×844 and collapsed navigation at 1024×860. Compare the [previous header](screenshots/compare/sql-katas-white-header.png) with the [current Files view](screenshots/after/sql-katas-1050x844.png).
+
+After adding the card divider, `npm run test:theme -- tests/theme.spec.ts -g 'keeps a single edge|renders and navigates|uses the light grey|distinguishes active navigation'` passed 4/4 (exit 0). Verified the 1 px header frame at 1440×900, 1024×768 and 390×844 on the repository and at 1440×900 on the source viewer. Only Chromium was tested.
+
+### Active filters and tabs, 2026-12-27
+
+The GitBucket 4.48.0 WAR matched the SHA-256 pinned by the preview. Searching its core and bundled plugin templates for `nav-pills` and `nav-tabs` found the following 15 templates. These classes share the theme rules when a direct list item is active. Some templates, such as the issue label list, may have no active item.
+
+| Component | Template | Controls |
+| --- | --- | --- |
+| Filters | dashboard/issuesnavi | Open and Closed for dashboard issues and pull requests |
+| Filters | issues/list | Open and Closed for repository issues and pull requests |
+| Filters | issues/milestones/milestone | Open and Closed in a milestone |
+| Filters | issues/issueinfo | Stacked issue label list |
+| Tabs | dashboard/tab | News feed, Repositories, Pull requests, Issues |
+| Tabs | account/main | Repositories, Members, Public activity |
+| Tabs | account/profilemenu | General, Danger Zone |
+| Tabs | admin/settings | System settings, Integrations, Authentication |
+| Tabs | helper/branchcontrol | Branches, Tags |
+| Tabs | helper/preview | Write, Preview |
+| Tabs | pulls/menu | Conversation, Commits, Files Changed |
+| Tabs | settings/menu | Options, Collaborators, Branches, Issues, Service Hooks, Deploy Keys, Danger Zone |
+| Tabs | settings/edithookform | Webhook test Request and Response |
+| Tabs | gist/commentpreview | Write, Preview |
+| Tabs | gist/menu | Embed, HTTP, SSH |
+
+In Chromium, checked 16 routes at 1440 and 390 px. All 36 active links found in the DOM had a light blue fill, zero bottom border width and no box shadow. [Open filter example](screenshots/after/sql-katas-issue-filter.png). The template inventory includes conditional views and menus beyond the states exercised in the browser. Form button groups such as Created, Assigned and Mentioned retain their normal outer frames.
+
+Based on `32af52b` with local changes. `npm run test:theme` passed 25/25 (exit 0, Playwright 1.66.1, Chromium 161.0.8219.4). Checked keyboard focus and switching from Open to Closed. Reviewed desktop and phone screenshots. Firefox and WebKit were not tested.
+
+### Continuous field focus, 2026-12-27
+
+Based on `32af52b` with local changes, Playwright 1.66.1 and Chromium 161.0.8219.4. Ran `npm run test:theme -- tests/theme.spec.ts -g 'uses the light grey|login keeps|distinguishes active|keeps dropdowns|keeps touch toolbars|keeps control type'` (exit 0, 6/6). The [header search](screenshots/after/focus-search.png) and [clone field](screenshots/after/focus-clone.png) both showed a 3 px solid #2B5C8A outline with a −1 px offset. Neither moved or resized on click at 1440 or 1024 px. At 390 px the clone field passed the same checks and the header search was hidden. Other browsers and the remaining tests were not run for this change.
+
+### Dropdown spacing and width, 2026-12-27
+
+Based on `32af52b` with local changes. Playwright 1.66.1 and Chromium 161.0.8219.4. Ran `npm run test:theme -- tests/theme.spec.ts -g 'fits pull request filters|keeps control type|keeps touch toolbars|keeps dropdowns|uses the light grey|keeps responsive'` (exit 0, 6/6). Measured all six pull request filters on desktop and issue filters at 320, 390 and 820 px with touch enabled. Each menu fit horizontally. Entries measured at least 36 px on desktop and 44 px on touch.
+
+In the [Priority menu](screenshots/after/dropdown-priority.png), the 198 px search field previously started 4 px inside a 198 px area. It now leaves 4 px on both sides. Checked this menu and the branch selector at 1440, 1024, [390](screenshots/after/dropdown-priority-390x844.png) and 320 px. No horizontal overflow occurred. Other browsers and the remaining suite were not run for this change.
+
+### Final theme validation, 2026-12-27
+
+Based on `32af52b` with the accumulated theme changes. All three commands exited 0 against the local preview.
+
+- `../gitbucket-infra/scripts/smoke-test.sh` passed 23 runtime checks.
+- `npm run test:theme` passed all 26 tests in 2.5 minutes with Playwright 1.66.1 and Chromium 161.0.8219.4. Captures covered 1440×900, 1024×768 and 390×844. Reviewed the desktop dashboard, repository, issue and diff plus the mobile repository and diff. Kept the original stock baselines.
+- `node tests/p0-live-css.mjs` verified live CSS refresh, restoration and the native admin toggle. The stylesheet matched its original content after the probe and the theme remained enabled.
+
+Firefox, WebKit and assistive technologies were outside this run.

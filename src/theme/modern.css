@@ -67,6 +67,7 @@
   --gbm-weight-medium: 500;
   --gbm-weight-semibold: 600;
   --gbm-weight-strong: 700;
+  --gbm-weight-brand: 800;
 
   /* Surfaces and text */
   --gbm-surface: #ffffff;
@@ -96,17 +97,17 @@
   --gbm-selection-border: #2b5c8a;
   --gbm-focus-ring: #0b5fff;
 
-  /* Header chrome: brand blue with high-contrast foreground states */
-  --gbm-header-bg: #2b5c8a;
-  --gbm-header-bg-hover: #234e75;
-  --gbm-header-bg-pressed: #1d4162;
-  --gbm-header-fg: #ffffff;
-  --gbm-header-border: #234e75;
-  --gbm-header-focus-ring: #ffffff;
+  /* Light grey header with dark branding */
+  --gbm-header-bg: var(--gbm-surface-subtle);
+  --gbm-header-bg-hover: var(--gbm-surface-pressed);
+  --gbm-header-bg-pressed: var(--gbm-tertiary-hover);
+  --gbm-header-fg: var(--gbm-text);
+  --gbm-header-border: var(--gbm-border-subtle);
+  --gbm-header-focus-ring: var(--gbm-focus-ring);
   --gbm-header-input-bg: #ffffff;
   --gbm-header-input-fg: #25313c;
   --gbm-header-input-placeholder: #5b6673;
-  --gbm-header-input-border-focus: #1d4162;
+  --gbm-header-input-border-focus: var(--gbm-action-bg);
 
   /* Status roles */
   --gbm-info-fg: #245c83;
@@ -160,7 +161,6 @@
   --gbm-choice-size: var(--gbm-space-4);
   --gbm-choice-indent: calc(var(--gbm-choice-size) + var(--gbm-space-2));
   --gbm-touch-target-min-size: 44px;
-  --gbm-field-focus-width: 2px;
   --gbm-focus-width: 3px;
   --gbm-focus-offset: 2px;
 
@@ -392,9 +392,18 @@ summary:focus-visible,
   height: var(--gbm-header-height);
   max-height: none;
   background-color: var(--gbm-header-bg);
-  box-shadow: inset 0 -1px 0 var(--gbm-header-border);
   color: var(--gbm-header-fg);
   border: 0;
+}
+
+.main-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  /* Draw above Bootstrap’s static navbar. */
+  z-index: 1001;
+  border-bottom: var(--gbm-border-width) solid var(--gbm-header-border);
+  pointer-events: none;
 }
 
 .main-header .logo,
@@ -409,7 +418,7 @@ summary:focus-visible,
   border: 0;
   font-family: var(--gbm-font-ui);
   font-size: 1.125rem;
-  font-weight: var(--gbm-weight-semibold);
+  font-weight: var(--gbm-weight-brand);
   line-height: var(--gbm-header-height);
   text-align: left;
 }
@@ -427,12 +436,15 @@ summary:focus-visible,
   width: 28px;
   height: 28px;
   vertical-align: middle;
-  filter: brightness(0) invert(1);
+  /* Preserve the image box and alt text, tint the original local SVG. */
+  object-position: -100px 0;
+  background-color: var(--gbm-header-fg);
+  mask: url(/assets/common/images/gitbucket.svg) center / contain no-repeat;
 }
 
 .main-header .logo .header-title {
   color: var(--gbm-header-fg);
-  font-weight: var(--gbm-weight-semibold);
+  font-weight: var(--gbm-weight-brand);
   line-height: 1.3;
 }
 
@@ -567,9 +579,7 @@ body[class*="skin-"] .main-header .navbar .sidebar-toggle:focus {
 
 .main-header > .logo:focus-visible,
 .main-header .navbar > .sidebar-toggle:focus-visible,
-.main-header .navbar .nav > li > a:focus-visible,
-.main-header #navbar-search-input:focus-visible {
-  /* The global blue focus ring would disappear on the blue header. */
+.main-header .navbar .nav > li > a:focus-visible {
   outline-color: var(--gbm-header-focus-ring);
 }
 
@@ -578,14 +588,14 @@ body[class*="skin-"] .main-header .navbar .sidebar-toggle:focus {
 .main-sidebar {
   width: var(--gbm-sidebar-width);
   padding-top: var(--gbm-header-height);
-  background-color: var(--gbm-surface-subtle);
+  background-color: var(--gbm-surface);
   border-right: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
 body[class*="skin-"] .wrapper,
 body[class*="skin-"] .main-sidebar,
 body[class*="skin-"] .left-side {
-  background-color: var(--gbm-surface-subtle);
+  background-color: var(--gbm-surface);
 }
 
 .sidebar {
@@ -616,8 +626,8 @@ body[class*="skin-"] .sidebar-menu > li > a,
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 2px 8px;
-  padding: 10px 12px;
+  margin: 2px 8px 2px 12px;
+  padding: 10px 12px 10px 8px;
   border: 0;
   border-radius: var(--gbm-radius-control);
   color: var(--gbm-text);
@@ -639,7 +649,17 @@ body[class*="skin-"] .sidebar-menu > li.active > a:hover,
 body[class*="skin-"] .sidebar-menu > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
   color: var(--gbm-selection-fg);
-  box-shadow: inset var(--gbm-selection-width) 0 0 var(--gbm-selection-border);
+}
+
+/* Keep the marker in the gutter, separate from the rounded link. */
+.main-sidebar .sidebar-menu > li.active::before {
+  content: "";
+  position: absolute;
+  inset: 12.5% auto 12.5% var(--gbm-space-1);
+  width: var(--gbm-space-1);
+  border-radius: var(--gbm-radius-control);
+  background-color: var(--gbm-selection-fg);
+  pointer-events: none;
 }
 
 body[class*="skin-"] .sidebar-menu > li.active > a .octicon,
@@ -682,6 +702,11 @@ body[class*="skin-"] .sidebar a:hover {
 
 /* AdminLTE switches to a 50px rail only on desktop. */
 @media (min-width: 768px) {
+  .sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li.active::before {
+    left: 0;
+    width: var(--gbm-selection-width);
+  }
+
   .sidebar-mini.sidebar-collapse .main-header .logo {
     padding: 0;
   }
@@ -1341,7 +1366,6 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
 .nav-tabs > li.active > a:hover,
 .nav-tabs > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
-  box-shadow: inset 0 calc(-1 * var(--gbm-selection-width)) 0 var(--gbm-selection-border);
   color: var(--gbm-selection-fg);
   border: 0;
 }
@@ -1377,7 +1401,6 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
 .nav-pills > li.active > a:hover,
 .nav-pills > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
-  box-shadow: inset 0 calc(-1 * var(--gbm-selection-width)) 0 var(--gbm-selection-border);
   color: var(--gbm-selection-fg);
   font-weight: var(--gbm-weight-semibold);
 }
@@ -1512,9 +1535,13 @@ span.label-color {
   color: var(--gbm-text);
 }
 
-.dropdown-menu > li > a {
+/* Match GitBucket's ul.dropdown-menu li a specificity for row spacing. */
+.dropdown-menu > li > a,
+ul.dropdown-menu > li > a {
   display: block;
-  padding: 8px 12px;
+  padding: var(--gbm-space-2) var(--gbm-space-3);
+  min-height: var(--gbm-control-min-height);
+  overflow-wrap: anywhere;
   border-radius: var(--gbm-radius-control);
   color: var(--gbm-text);
   font-size: var(--gbm-control-size);
@@ -1763,15 +1790,11 @@ textarea.form-control {
   border-color: var(--gbm-border-control-hover);
 }
 
+/* Cover the existing border so focus has no gap and never shifts layout. */
 .form-control:focus {
   border-color: var(--gbm-action-bg);
   box-shadow: none;
-}
-
-/* Overlap the existing border without resizing the control. Keep the
-   contrasting white keyboard ring on the blue header. */
-.form-control:not(#navbar-search-input):focus {
-  outline: var(--gbm-field-focus-width) solid var(--gbm-action-bg);
+  outline: var(--gbm-focus-width) solid var(--gbm-action-bg);
   outline-offset: calc(-1 * var(--gbm-border-width));
 }
 
@@ -1943,8 +1966,10 @@ div.attachable div.clickable {
   font-size: 0.8125rem;
 }
 
-.dropdown-filter-input {
-  font-size: 0.875rem;
+/* The field and both margins must fit inside the scrollable menu. */
+.dropdown-menu input.dropdown-filter-input {
+  width: calc(100% - 2 * var(--gbm-space-1));
+  margin: var(--gbm-space-1);
 }
 
 /* --------------------------------------------------------------------------
@@ -2188,7 +2213,8 @@ table.table th {
 
 /* The table owns its frame. Draw each internal line once, without
    clipping dropdowns, focus outlines or popovers at the table edges. */
-.table-bordered {
+.table-bordered,
+table.table-hover:has(td.file-icon) {
   border: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control);
   border-collapse: separate;
@@ -2485,6 +2511,11 @@ div.head:has(#repository-url)::after {
   line-height: 1.38461538;
 }
 
+table.table-hover:has(td.file-icon) th.latest-commit {
+  border-top: 0;
+  border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0;
+}
+
 /* The tree also contains a full-width latest-commit heading. */
 table.table-hover th.latest-commit,
 table.table-hover > tbody > tr:has(> td.file-icon) > td {
@@ -2579,7 +2610,7 @@ a.issue-comment-count {
 
 #repository-url {
   height: var(--gbm-control-compact-min-height);
-  border-color: var(--gbm-border-subtle);
+  border-color: var(--gbm-border-control);
   background-color: var(--gbm-surface-subtle);
   color: var(--gbm-text-secondary);
   font-family: var(--gbm-font-code);
@@ -2587,7 +2618,7 @@ a.issue-comment-count {
 }
 
 #repository-url-copy {
-  border-color: var(--gbm-border-subtle);
+  border-color: var(--gbm-border-control);
   border-left: 0;
 }
 
@@ -2649,11 +2680,13 @@ div.box-content-bottom {
 }
 
 #readme {
+  background-color: var(--gbm-surface);
+  font-size: var(--gbm-meta-size);
   margin-top: var(--gbm-space-4);
 }
 
 div.box-header:has(+ .box-content-bottom) {
-  border-color: var(--gbm-border-subtle);
+  border: var(--gbm-border-width) solid var(--gbm-border-subtle);
   border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0;
 }
 
@@ -4025,8 +4058,13 @@ div.wiki-sidebar-dotted {
   .main-sidebar .sidebar-menu > li > a,
   .nav-tabs > li > a,
   .nav-pills > li > a,
-  .dropdown-menu > li > a {
+  .dropdown-menu > li > a,
+  ul.dropdown-menu > li > a {
     min-height: var(--gbm-touch-target-min-size);
+  }
+
+  ul.dropdown-menu > li > a {
+    padding-block: var(--gbm-space-3);
   }
 }
 

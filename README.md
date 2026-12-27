@@ -1,6 +1,6 @@
 # GitBucket Modern Theme
 
-A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gitbucket/gitbucket/releases/tag/4.48.0). It gives GitBucket a calm, modern developer-tool surface based on the Datenwerkstatt neutral design system: a brand-blue header, white working surfaces, subtle slate-blue actions, clear focus states and locally hosted Inter Variable typography.
+A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gitbucket/gitbucket/releases/tag/4.48.0). It gives GitBucket a calm, modern developer-tool surface based on the Datenwerkstatt neutral design system: a light grey header, white sidebar and working surfaces, a dark GitBucket logo, subtle slate-blue actions, clear focus states and locally hosted Inter Variable typography.
 
 The theme is independent of the GitBucket source tree. It is loaded live through the sibling [gitbucket-infra](https://github.com/edigonzales/gitbucket-infra) development environment; no fork, WAR patch or plugin build is required. A packaged plugin JAR is deliberately out of scope for this phase.
 
@@ -91,7 +91,7 @@ All theme values are CSS custom properties on `:root`, with the `--gbm-` prefix.
 
 | Role | Representative tokens |
 | --- | --- |
-| Typography | `--gbm-font-ui`, `--gbm-font-code`, `--gbm-weight-regular`, `--gbm-weight-medium`, `--gbm-weight-semibold`, `--gbm-weight-strong` |
+| Typography | `--gbm-font-ui`, `--gbm-font-code`, `--gbm-weight-regular`, `--gbm-weight-medium`, `--gbm-weight-semibold`, `--gbm-weight-strong`, `--gbm-weight-brand` |
 | Surfaces and text | `--gbm-surface`, `--gbm-surface-subtle`, `--gbm-surface-neutral`, `--gbm-text`, `--gbm-text-secondary` |
 | Borders and disabled state | `--gbm-border-subtle`, `--gbm-border-control`, `--gbm-border-control-hover`, `--gbm-disabled-bg`, `--gbm-disabled-text` |
 | Action and focus | `--gbm-action-bg`, `--gbm-action-bg-hover`, `--gbm-action-bg-pressed`, `--gbm-action-fg`, `--gbm-link`, `--gbm-selection-bg`, `--gbm-selection-fg`, `--gbm-focus-ring` |
@@ -135,8 +135,8 @@ The suite:
 - captures the standard-theme baseline and themed screenshots at 1440×900, 1024×768 and 390×844 for Dashboard, Repository Code, Issue Detail and Pull Request Diff using the same fixtures;
 - checks for page-level horizontal overflow and the themed screenshots at the narrower screen sizes;
 - verifies that diff, source and file-list areas scroll inside their own regions on narrow screens;
-- checks local Inter Variable / OpenMono loading, local-only network requests, CSS MIME/no-store headers, the token palette and the brand-blue header's text, icon, search, hover and focus colours;
-- verifies that header dropdowns stay light with dark text and that the blue header remains intact at 390 px;
+- checks local Inter Variable / OpenMono loading, local-only network requests, CSS MIME/no-store headers, the token palette and the light grey header's text, icon, search, hover and focus colours;
+- verifies that header dropdowns stay light with dark text and that the light grey header remains intact at 390 px;
 - checks keyboard focus rings on the login form, login error state, labels, search form, navigation, tabs, dropdown, fork dialog, clone copy control, settings and administration;
 - calculates targeted WCAG contrast ratios for core token pairs;
 - toggles the theme only through GitBucket's native admin setting and restores it in `finally` blocks.

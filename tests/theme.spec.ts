@@ -151,9 +151,9 @@ test('loads local fonts and tokens without external requests', async ({ browser 
     expect(tokens['--gbm-action-bg']).toBe('#2b5c8a');
     expect(tokens['--gbm-action-fg']).toBe('#ffffff');
     expect(tokens['--gbm-focus-ring']).toBe('#0b5fff');
-    expect(tokens['--gbm-header-bg']).toBe('#2b5c8a');
-    expect(tokens['--gbm-header-fg']).toBe('#ffffff');
-    expect(tokens['--gbm-header-focus-ring']).toBe('#ffffff');
+    expect(tokens['--gbm-header-bg']).toBe('#f3f5f7');
+    expect(tokens['--gbm-header-fg']).toBe('#25313c');
+    expect(tokens['--gbm-header-focus-ring']).toBe('#0b5fff');
     expect(tokens['--gbm-header-input-bg']).toBe('#ffffff');
     expect(tokens['--gbm-header-input-fg']).toBe('#25313c');
     expect(tokens['--gbm-radius-control']).toBe('4px');
@@ -179,7 +179,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
       ['--gbm-header-focus-ring', '--gbm-header-bg', 3, 'header focus ring'],
       ['--gbm-header-input-fg', '--gbm-header-input-bg', 4.5, 'header search text'],
       ['--gbm-header-input-placeholder', '--gbm-header-input-bg', 4.5, 'header search placeholder'],
-      ['--gbm-header-bg', '--gbm-surface', 3, 'header boundary against the page'],
+      ['--gbm-selection-fg', '--gbm-surface', 3, 'sidebar marker'],
     ];
     for (const [foreground, background, minimum, label] of textPairs) {
       const ratio = contrast(tokens[foreground], tokens[background]);
@@ -190,7 +190,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
   }
 });
 
-test('uses the brand-blue header with readable controls, white focus rings and light dropdowns', async ({ page }) => {
+test('uses the light grey header with dark branding, readable controls, blue focus rings and light dropdowns', async ({ page }) => {
   await prepareViewerPage(page);
   await waitForPage(page, '/datenwerkstatt/civic-data');
 
@@ -200,11 +200,13 @@ test('uses the brand-blue header with readable controls, white focus rings and l
   const topLink = navbar.locator('.nav > li > a', { hasText: 'Pull requests' }).first();
   const search = page.locator('#navbar-search-input');
 
-  await expect(header).toHaveCSS('background-color', 'rgb(43, 92, 138)');
-  await expect(logo).toHaveCSS('background-color', 'rgb(43, 92, 138)');
-  await expect(navbar).toHaveCSS('background-color', 'rgb(43, 92, 138)');
-  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
-  await expect(topLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(header).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+  await expect(logo).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+  await expect(navbar).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(37, 49, 60)');
+  await expect(logo.locator('.header-title')).toHaveCSS('font-weight', '800');
+  await expect(logo.locator('.logo-lg img')).toHaveCSS('background-color', 'rgb(37, 49, 60)');
+  await expect(topLink).toHaveCSS('color', 'rgb(37, 49, 60)');
 
   const iconAndCaret = await page.evaluate(() => {
     const icon = document.querySelector('.main-header .navbar .nav > li > a .octicon')!;
@@ -215,9 +217,9 @@ test('uses the brand-blue header with readable controls, white focus rings and l
       caretBorder: getComputedStyle(caret).borderTopColor,
     };
   });
-  expect(iconAndCaret.icon).toBe('rgb(255, 255, 255)');
-  expect(iconAndCaret.caret).toBe('rgb(255, 255, 255)');
-  expect(iconAndCaret.caretBorder).toBe('rgb(255, 255, 255)');
+  expect(iconAndCaret.icon).toBe('rgb(37, 49, 60)');
+  expect(iconAndCaret.caret).toBe('rgb(37, 49, 60)');
+  expect(iconAndCaret.caretBorder).toBe('rgb(37, 49, 60)');
 
   await expect(search).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await expect(search).toHaveCSS('color', 'rgb(37, 49, 60)');
@@ -226,8 +228,8 @@ test('uses the brand-blue header with readable controls, white focus rings and l
   ).toBe('rgb(91, 102, 115)');
 
   await topLink.hover();
-  await expect(topLink).toHaveCSS('background-color', 'rgb(35, 78, 117)');
-  await expect(topLink).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(topLink).toHaveCSS('background-color', 'rgb(231, 235, 239)');
+  await expect(topLink).toHaveCSS('color', 'rgb(37, 49, 60)');
   await page.mouse.move(700, 300);
   await expect(topLink).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
@@ -239,19 +241,18 @@ test('uses the brand-blue header with readable controls, white focus rings and l
       const style = getComputedStyle(element);
       return [style.outlineColor, style.outlineWidth, style.outlineOffset];
     }),
-  ).toEqual(['rgb(255, 255, 255)', '3px', '2px']);
+  ).toEqual(['rgb(11, 95, 255)', '3px', '2px']);
 
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(search).toBeFocused();
-  expect(await search.evaluate((element) => getComputedStyle(element).outlineColor)).toBe(
-    'rgb(255, 255, 255)',
-  );
+  await expect(search).toHaveCSS('outline', '3px solid rgb(43, 92, 138)');
+  await expect(search).toHaveCSS('outline-offset', '-1px');
 
   await page.keyboard.press('Tab');
   await expect(topLink).toBeFocused();
   expect(await topLink.evaluate((element) => getComputedStyle(element).outlineColor)).toBe(
-    'rgb(255, 255, 255)',
+    'rgb(11, 95, 255)',
   );
 
   const trigger = page
@@ -271,9 +272,9 @@ test('uses the brand-blue header with readable controls, white focus rings and l
 
   await page.setViewportSize({ width: 390, height: 844 });
   await waitForPage(page, '/datenwerkstatt/civic-data');
-  await expect(header).toHaveCSS('background-color', 'rgb(43, 92, 138)');
-  await expect(navbar).toHaveCSS('background-color', 'rgb(43, 92, 138)');
-  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(header).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+  await expect(navbar).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+  await expect(page.locator('.main-header .logo .header-title')).toHaveCSS('color', 'rgb(37, 49, 60)');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
@@ -302,7 +303,7 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
   expect(await focusStyle()).toMatchObject({
     id: 'userName',
     visible: true,
-    width: '2px',
+    width: '3px',
     color: 'rgb(43, 92, 138)',
     offset: '-1px',
   });
@@ -310,7 +311,7 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
   const password = page.locator('#password');
   const beforeFocus = await password.boundingBox();
   await page.keyboard.press('Tab');
-  expect(await focusStyle()).toMatchObject({ id: 'password', visible: true, width: '2px' });
+  expect(await focusStyle()).toMatchObject({ id: 'password', visible: true, width: '3px' });
   expect(await password.boundingBox()).toEqual(beforeFocus);
   await expect(password).toHaveCSS('box-shadow', 'none');
   await page.keyboard.press('Tab');
@@ -344,8 +345,12 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
 test('distinguishes active navigation from keyboard and field focus', async ({ page }) => {
   await prepareViewerPage(page);
   await waitForPage(page, '/');
-  const underline = / 0px -2px 0px 0px inset$/;
-  await expect(page.locator('.nav-tabs > li.active > a').first()).toHaveCSS('box-shadow', underline);
+  const expectSelection = async (link: import('@playwright/test').Locator) => {
+    await expect(link).toHaveCSS('background-color', 'rgb(234, 241, 248)');
+    await expect(link).toHaveCSS('border-bottom-width', '0px');
+    await expect(link).toHaveCSS('box-shadow', 'none');
+  };
+  await expectSelection(page.locator('.nav-tabs > li.active > a').first());
 
   await waitForPage(page, '/datenwerkstatt/civic-data/issues');
   const sidebar = page.locator('.sidebar-menu > li.active > a');
@@ -353,7 +358,7 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
   const search = page.locator('#search-filter-form input[name="q"]');
   await search.click();
   await expect(search).toHaveCSS('outline-color', 'rgb(43, 92, 138)');
-  await expect(search).toHaveCSS('outline-width', '2px');
+  await expect(search).toHaveCSS('outline-width', '3px');
   await expect(search).toHaveCSS('outline-style', 'solid');
   await expect(open).toHaveCSS('outline-style', 'none');
 
@@ -362,8 +367,22 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
   await page.keyboard.press('Shift+Tab');
   await expect(open).toBeFocused();
   await expect(open).toHaveCSS('outline-width', '3px');
-  await expect(open).toHaveCSS('box-shadow', underline);
-  await expect(sidebar).toHaveCSS('box-shadow', / 2px 0px 0px 0px inset$/);
+  await expectSelection(open);
+  const closed = page.locator('.nav-pills > li > a', { hasText: 'Closed' });
+  await closed.click();
+  await expectSelection(page.locator('.nav-pills > li.active > a', { hasText: 'Closed' }));
+  await expect(sidebar).toHaveCSS('box-shadow', 'none');
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(234, 241, 248)');
+  await expect(page.locator('.main-sidebar')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  const marker = await sidebar.evaluate(link => {
+    const style = getComputedStyle(link.parentElement!, '::before');
+    return {
+      color: style.backgroundColor,
+      gap: link.offsetLeft - parseFloat(style.left) - parseFloat(style.width),
+      height: parseFloat(style.height),
+    };
+  });
+  expect(marker).toEqual({ color: await sidebar.evaluate(link => getComputedStyle(link).color), gap: 4, height: 30 });
 });
 
 test('keeps list typography distinct from reading text', async ({ page }) => {
@@ -460,6 +479,18 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
     await expect(edit.locator('.octicon-pencil')).toHaveCSS('translate', '1px');
     await expect(page.locator('div.head .btn > .octicon-plus')).toHaveCSS('translate', '2px');
     await expect(page.locator('#repository-url-copy > .octicon-clippy')).toHaveCSS('translate', '2px');
+    const files = page.locator('table.table-hover:has(td.file-icon)');
+    await expect(files).toHaveCSS('border', '1px solid rgb(217, 223, 229)');
+    await expect(files).toHaveCSS('border-radius', '4px');
+    await expect(files.locator('th.latest-commit')).toHaveCSS('background-color', 'rgb(243, 245, 247)');
+    await expect(files.locator('.author-info')).toHaveCSS('font-size', '13px');
+    await expect(page.locator('#readme')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('#readme')).toHaveCSS('border-bottom', '1px solid rgb(217, 223, 229)');
+    await expect(page.locator('#readme + .box-content-bottom')).toHaveCSS('border-top-width', '0px');
+    await expect(page.locator('#readme > .strong')).toHaveCSS('font-size', '13px');
+    for (const selector of ['#repository-url', '#repository-url-copy']) {
+      await expect(page.locator(selector)).toHaveCSS('border-right-color', 'rgb(124, 135, 147)');
+    }
     const grid = page.locator('#readme + .markdown-body table').first();
     const rows = grid.locator('tbody tr');
     await expect(rows.nth(0)).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -495,6 +526,30 @@ test('keeps a single edge around Markdown tables and below editor toolbars', asy
       expect(centres).toHaveLength(4);
       expect(new Set(centres).size).toBe(1);
     }
+  }
+});
+
+async function checkDropdownRows(menu: import('@playwright/test').Locator, minimum: number) {
+  const metrics = await menu.evaluate(element => ({
+    overflow: element.scrollWidth - element.clientWidth,
+    heights: Array.from(element.querySelectorAll(':scope > li > a'), a => a.getBoundingClientRect().height)
+      .filter(height => height > 0),
+  }));
+  expect(metrics.overflow).toBe(0);
+  expect(metrics.heights.length).toBeGreaterThan(0);
+  expect(Math.min(...metrics.heights)).toBeGreaterThanOrEqual(minimum);
+}
+
+test('fits pull request filters inside their menus and keeps rows readable', async ({ page }) => {
+  await waitForPage(page, '/mira/sql-katas/pulls');
+  const groups = page.locator('#table-issues-control .btn-group');
+  await expect(groups).toHaveCount(6);
+  for (const group of await groups.all()) {
+    await group.locator('button.dropdown-toggle').click();
+    const menu = group.locator('.dropdown-menu').first();
+    await expect(menu).toBeVisible();
+    await checkDropdownRows(menu, 36);
+    await page.keyboard.press('Escape');
   }
 });
 
@@ -660,6 +715,8 @@ test('renders and navigates the core repository, issue and pull-request views', 
       page,
       '/datenwerkstatt/civic-data/blob/main/src/main/java/ch/datenwerkstatt/civic/ParcelSummary.java',
     );
+    await expect(page.locator('div.box-header:has(+ .box-content-bottom)')).toHaveCSS('border-bottom-width', '1px');
+    await expect(page.locator('div.box-header + .box-content-bottom')).toHaveCSS('border-top-width', '0px');
     await expect(page.locator('pre.prettyprint ol.linenums > li')).toHaveCount(20);
     expect(
       await page.locator('pre.prettyprint .kwd').first().evaluate((element) => getComputedStyle(element).color),
@@ -721,7 +778,11 @@ test('keeps dropdowns, the fork dialog, the clone control and copy interaction w
     expect(edges[1].right - edges[2].left).toBe(1);
 
     const expectedCloneUrl = `${BASE_URL}/git/datenwerkstatt/civic-data.git`;
-    await expect(page.locator('#repository-url')).toHaveValue(expectedCloneUrl);
+    const cloneField = page.locator('#repository-url');
+    await expect(cloneField).toHaveValue(expectedCloneUrl);
+    await cloneField.click();
+    await expect(cloneField).toHaveCSS('outline', '3px solid rgb(43, 92, 138)');
+    await expect(cloneField).toHaveCSS('outline-offset', '-1px');
     await page.locator('#repository-url-copy').click();
     await expect
       .poll(async () => page.evaluate(() => navigator.clipboard.readText()))
@@ -992,6 +1053,7 @@ test('keeps touch toolbars, filter menus and account controls in view', async ({
         await filter.locator('button.dropdown-toggle').tap();
         const menu = filter.locator('.dropdown-menu').first();
         await expect(menu).toBeVisible();
+        await checkDropdownRows(menu, 44);
         const bounds = (await menu.boundingBox())!;
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
