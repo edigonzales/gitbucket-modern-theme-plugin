@@ -408,3 +408,11 @@ Ran `npm run test:theme -- tests/theme.spec.ts -g "counters, compact|management|
 Compared Chromium 161.0.8219.4 on the two local previews, based on f0b8272. At 390, 1024 and 1440 px the measured centre of the first issue filter count, inline issue label, issue status, file size and PR tab count matched the adjacent text range within 0.01 CSS px. The desktop Wiki counter matched at 1024 and 1440 px. Stock offsets ranged from 1.5 to 2.02 px. Inspected [enlarged desktop crops](screenshots/compare/badge-alignment.png) with stock on the left. No other browser engines tested.
 
 Ran `npm run test:theme -- tests/theme.spec.ts -g "counters, compact|management|collapsed logo|aligns list details|responsive pages"` (6 passed, exit 0).
+
+### Responsive tabs and navigation · 2026-12-27
+
+Based on a62e501. Rechecked computed navigation styles on 63 routes in Chromium 161.0.8219.4 at 390, 1024 and 1440 px. Tab and filter links measured 40 px rounded, pagination 32 px. With touch emulation, Dashboard, pull request, administration and repository settings tabs measured at least 44 px at 320, 360, 390 and 414 px. At 390 px only the repository settings required two rows. See [desktop](screenshots/compare/navigation-1440.png) and [mobile](screenshots/compare/navigation-390.png) crops with stock on the left.
+
+Ran `npm run test:theme -- tests/theme.spec.ts -g "active navigation|wraps navigation|counters, compact|core repository|mobile dialogs|repository settings|touch toolbars|responsive pages"` (8 passed, exit 0). A separate pointer check exposed a toolbar intercepting Preview clicks. After correcting the stacking order, clicked Preview, Write and all three PR tabs at 390, 1024 and 1440 px. Other engines were not tested.
+
+Repeated `npm run test:theme -- tests/theme.spec.ts -g "wraps navigation|active navigation"` with the new editor tap check (2 passed, exit 0).

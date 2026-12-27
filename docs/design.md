@@ -61,7 +61,7 @@ Info, success, warning and error are separate roles. `--gbm-danger-*` is reserve
 | --- | --- |
 | `--gbm-radius-control` | 4 px for controls, menus, dialogs, panes |
 | `--gbm-border-width` | 1 px |
-| `--gbm-selection-width` | 2 px collapsed sidebar marker |
+| `--gbm-selection-width` | 2 px collapsed sidebar and tab markers |
 | `--gbm-control-min-height` | 36 px |
 | `--gbm-control-compact-min-height` | 32 px |
 | `--gbm-touch-target-min-size` | 44 px for coarse pointers |
@@ -98,8 +98,8 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 | `.btn-success`, `.btn-primary` | Primary action: slate-blue fill (not green), white text, darker hover/pressed states |
 | `.btn-danger` | Filled destructive confirmation; destructive meaning is also in the text |
 | `.btn-sm` | 32 px compact buttons for dense toolbars |
-| `.nav-tabs` | A neutral divider runs under the tab strip. The active tab has a light blue fill. |
-| `.nav-pills` / issue filters | Rounded 4 px filter links; active filter uses the same selection fill and semibold text |
+| `.nav-tabs` | A neutral divider runs under the tab strip. Active tabs have a light blue fill and a 2 px blue underline. The keyboard focus ring remains independent. |
+| `.nav-pills` / issue filters | Rounded 4 px filter links; the active filter uses the same fill, underline and 14 px medium text as tabs |
 | `.label-*`, `.badge` | Small 4 px status labels; AdminLTE status colours are replaced by light semantic pairs with dark-enough foreground contrast. Issue label colours keep GitBucket's inline contrast-aware colours. |
 | `.form-control` | 36 px control, 1 px control outline, 4 px radius, white surface, explicit focus/readonly/disabled/error states |
 | `.panel`, `.box-header`, `.box-content-bottom` | White surfaces with 1 px borders; subtle headers; no card shadows |
@@ -255,3 +255,7 @@ Counters, file sizes and issue labels use 12 px medium text on a 16 px line with
 ### Inline badge alignment
 
 Raise tab, filter and Wiki counters and inline issue labels by 1.5 CSS px relative to the baseline. Issue status and file size use 2 px. Move only the tag and flame glyphs in management swatches down 1 px for optical centring. Keep sidebar and branch geometry independent.
+
+### Responsive navigation
+
+Use 12 px horizontal padding and 4 px gaps for desktop tabs and filters. Reduce gutters on mobile before wrapping whole tabs. Retain 44 px minimum touch heights. The Markdown toolbar keeps its float layout with the Write and Preview links above the toolbar hit area. Commit pagination uses 14 px medium text and a 32 px control height.

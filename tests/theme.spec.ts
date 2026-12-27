@@ -354,6 +354,11 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
     await expect(link).toHaveCSS('background-color', 'rgb(234, 241, 248)');
     await expect(link).toHaveCSS('border-bottom-width', '0px');
     await expect(link).toHaveCSS('box-shadow', 'none');
+    await expect(link).toHaveCSS('font-weight', '500');
+    expect(await link.evaluate(el => {
+      const marker = getComputedStyle(el, '::after');
+      return [marker.height, marker.backgroundColor, marker.bottom];
+    })).toEqual(['2px', 'rgb(43, 92, 138)', '0px']);
   };
   await expectSelection(page.locator('.nav-tabs > li.active > a').first());
 
@@ -388,6 +393,41 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
     };
   });
   expect(marker).toEqual({ color: await sidebar.evaluate(link => getComputedStyle(link).color), gap: 4, height: 30 });
+});
+
+test('wraps navigation without losing tabs or touch targets', async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    await prepareAdminPage(page);
+    for (const [path, count, rows] of [
+      ['/', 4, 1],
+      ['/datenwerkstatt/civic-data/pull/3', 3, 1],
+      ['/admin/system', 3, 1],
+      ['/datenwerkstatt/civic-data/settings/options', 8, 2],
+    ] as const) {
+      await waitForPage(page, path);
+      const links = page.locator('.nav-tabs').first().locator(':scope > li > a');
+      await expect(links).toHaveCount(count);
+      const boxes = await links.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+      expect(new Set(boxes.map(box => box.y)).size).toBe(rows);
+      for (const box of boxes) {
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        expect(box.right).toBeLessThanOrEqual(390);
+      }
+    }
+    await waitForPage(page, '/datenwerkstatt/civic-data/issues/1');
+    const editor = page.locator('.tabbable .nav-tabs').first();
+    for (const title of ['Preview', 'Write']) {
+      await editor.getByText(title, { exact: true }).tap();
+      await expect(editor.locator('li.active')).toHaveText(title);
+    }
+    await waitForPage(page, '/datenwerkstatt/civic-data/commits/main');
+    const pager = page.locator('.pagination li').first().locator('span, a');
+    await expect(pager).toHaveCSS('font-size', '14px');
+    await expect(pager).toHaveCSS('height', '32px');
+  } finally {
+    await page.close();
+  }
 });
 
 test('keeps list typography distinct from reading text', async ({ page }) => {

@@ -1373,20 +1373,58 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
   border-bottom: var(--gbm-border-width) solid var(--gbm-border-subtle);
 }
 
+/* Keep the editor toolbar in its native float layout. */
+.nav-tabs:not(:has(> li.navbar-nav)) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gbm-space-1);
+}
+
+/* Bootstrap clearfix pseudo-elements would consume flex gaps. */
+.nav-tabs:not(:has(> li.navbar-nav))::before,
+.nav-tabs:not(:has(> li.navbar-nav))::after {
+  display: none;
+}
+
 .nav-tabs > li {
-  margin-bottom: -1px;
+  margin-bottom: 0;
 }
 
 .nav-tabs > li > a {
-  margin-right: 4px;
-  padding: 10px 14px;
+  margin-right: 0;
   border: 0;
   border-radius: var(--gbm-radius-control) var(--gbm-radius-control) 0 0;
+  text-decoration: none;
+}
+
+.nav-tabs:has(> li.navbar-nav) > li > a {
+  /* The full-width Markdown toolbar overlaps the two floated tab links. */
+  z-index: 1;
+  margin-right: var(--gbm-space-1);
+}
+
+.nav-tabs > li > a,
+.nav-pills.pull-left > li > a {
+  padding: 10px var(--gbm-space-3);
   color: var(--gbm-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--gbm-control-size);
   font-weight: var(--gbm-weight-medium);
   line-height: 1.4;
-  text-decoration: none;
+}
+
+.nav-pills.pull-left > li + li {
+  margin-left: var(--gbm-space-1);
+}
+
+/* A separate indicator leaves the keyboard outline and link size intact. */
+.nav-tabs > li.active > a::after,
+.nav-pills.pull-left > li.active > a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--gbm-selection-width);
+  background-color: var(--gbm-selection-fg);
+  pointer-events: none;
 }
 
 .nav-tabs > li > a:hover,
@@ -1435,7 +1473,7 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
 .nav-pills > li.active > a:focus {
   background-color: var(--gbm-selection-bg);
   color: var(--gbm-selection-fg);
-  font-weight: var(--gbm-weight-semibold);
+  font-weight: var(--gbm-weight-medium);
 }
 
 .nav-pills > li > a .badge {
@@ -2863,11 +2901,17 @@ table.table-issues tr:is([id^="label-row-"], [id^="priority-row-"]) > td:has(> .
 
 ul.pagination > li > a,
 ul.pagination > li > span {
+  padding: 5px var(--gbm-space-3);
+  font-size: var(--gbm-control-size);
+  font-weight: var(--gbm-weight-medium);
+  line-height: 20px;
   border-color: var(--gbm-border-subtle);
   color: var(--gbm-link);
 }
 
+ul.pagination > .disabled > a,
 ul.pagination > .disabled > span {
+  color: var(--gbm-disabled-text);
   border-color: var(--gbm-border-subtle);
 }
 
@@ -4281,9 +4325,30 @@ div.wiki-sidebar-dotted {
     text-align: center;
   }
 
-  .nav-tabs:has(> li > a[href="/dashboard/repos"]) > li > a {
-    margin-right: 0;
+  /* Narrow the gutters, keeping full labels and touch heights. */
+  .nav-tabs:where(:not(:has(> li.navbar-nav))) > li > a {
     padding-inline: var(--gbm-space-2);
+  }
+
+  .nav-tabs.fill-width > li > a {
+    padding-inline: 6px;
+  }
+
+  .nav-tabs.fill-width > li .badge {
+    margin-left: 0;
+  }
+
+  .nav-tabs:has(> li > a:is([href="/dashboard/repos"], [href$="/settings/options"])) {
+    column-gap: 2px;
+  }
+
+  .nav-tabs:has(> li > a[href="/dashboard/repos"]) > li > a {
+    padding-inline: 7px;
+  }
+
+  .nav-tabs.fill-width:has(.badge) > li > a,
+  .nav-tabs:has(> li > a[href$="/settings/options"]) > li > a {
+    padding-inline: var(--gbm-space-1);
   }
 
   /* The repository name and its actions each get a complete row. */
