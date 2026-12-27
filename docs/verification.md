@@ -394,3 +394,11 @@ Based on 92e5af1, Chromium 161.0.8219.4. Resampled 63 local routes at widths of 
 Stock on the left and themed on the right in [desktop headings](screenshots/compare/ausrichtung-1024.png), [desktop actions](screenshots/compare/aktionen-1024.png), [mobile headings](screenshots/compare/ausrichtung-390.png) and [mobile actions](screenshots/compare/aktionen-390.png). The two instances have different seed timestamps.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` (27 passed, exit 0), including the new alignment regression test.
+
+### Badges and counts · 2026-12-27
+
+Compared the two local previews on 63 routes and repeated the themed measurements after the change at 390, 1024 and 1440 px in Chromium 161.0.8219.4, based on faa9580. Measured 20 px for counters in tabs, inline and detail labels, file sizes and the priority in the new issue form, 24 px for branch and issue states and 28 px for management swatches. Checked a closed issue separately. Custom label palettes outside the fixtures and other browsers were not tested.
+
+Stock on the left in the [issue comparisons](screenshots/compare/badges-final.png), [status and Wiki comparisons](screenshots/compare/status-final.png) and [desktop comparisons](screenshots/compare/badges-desktop-final.png). Wiki uses a desktop crop because its page index is hidden on phones. The preview databases have different fixture dates.
+
+Ran `npm run test:theme -- tests/theme.spec.ts -g "counters, compact|management|list typography|collapsed logo|aligns list details|pull request filters|core repository|responsive pages"` (9 passed, exit 0).

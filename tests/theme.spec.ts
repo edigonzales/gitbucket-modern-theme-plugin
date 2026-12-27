@@ -456,6 +456,32 @@ test('keeps management names, counts and actions legible at narrow widths', asyn
   await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
 });
 
+test('keeps counters, compact labels and status badges on their respective scales', async ({ page }) => {
+  await prepareViewerPage(page);
+  const base = '/datenwerkstatt/civic-data/';
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await waitForPage(page, base + 'issues');
+    const active = page.locator('.nav-pills .active .badge').first();
+    await expect(active).toHaveCSS('color', 'rgb(43, 92, 138)');
+    await expect(active).toHaveCSS('height', '20px');
+    await expect(page.locator('td .label-color.small').first()).toHaveCSS('height', '20px');
+    await waitForPage(page, base + 'issues/1');
+    const labels = page.locator('.label-list .issue-label');
+    await expect(labels.first()).toHaveCSS('height', '20px');
+    const first = (await labels.first().boundingBox())!;
+    const next = (await labels.nth(1).boundingBox())!;
+    expect(next.y - first.y - first.height).toBeCloseTo(4);
+    await expect(page.locator('.issue-status')).toHaveCSS('height', '24px');
+    await waitForPage(page, base + 'branches');
+    for (const selector of ['.branch-a-b-count .badge', '.branch-action .label']) {
+      const status = page.locator(selector).first();
+      await expect(status).toHaveCSS('font-size', '12px');
+      await expect(status).toHaveCSS('height', '24px');
+    }
+  }
+});
+
 test('aligns list details, comment actions and branch controls', async ({ page }) => {
   await prepareAdminPage(page);
   for (const width of [390, 1024, 1440]) {

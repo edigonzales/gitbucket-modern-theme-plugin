@@ -63,6 +63,9 @@
   --gbm-control-size: 0.875rem;
   --gbm-input-size: var(--gbm-control-size);
   --gbm-meta-size: 0.8125rem;
+  --gbm-badge-size: 0.75rem;
+  --gbm-badge-line: 1rem;
+  --gbm-badge-padding: 2px 6px;
   --gbm-weight-regular: 400;
   --gbm-weight-medium: 500;
   --gbm-weight-semibold: 600;
@@ -1449,34 +1452,37 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
 
 /* Badges and labels ------------------------------------------------------ */
 
-.badge {
+.badge,
+.label {
   display: inline-block;
-  min-width: 20px;
-  padding: 2px 6px;
+  padding: var(--gbm-badge-padding);
   border-radius: var(--gbm-radius-control);
-  background-color: var(--gbm-surface-neutral);
-  color: var(--gbm-text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--gbm-badge-size);
   font-weight: var(--gbm-weight-medium);
-  line-height: 1.4;
+  line-height: var(--gbm-badge-line);
   text-align: center;
+}
+
+.badge {
+  min-width: var(--gbm-space-5);
+  font-variant-numeric: tabular-nums;
   vertical-align: baseline;
 }
 
-.nav-tabs > li.active .badge {
+.badge,
+#show-pages-index .badge {
+  background-color: var(--gbm-surface-neutral);
+  color: var(--gbm-text-secondary);
+}
+
+.nav-pills > li.active > a > .badge,
+.nav-tabs > li.active > a > .badge {
   background-color: var(--gbm-surface);
   color: var(--gbm-selection-fg);
 }
 
 .label {
-  display: inline-block;
-  padding: 3px 7px;
-  border-radius: var(--gbm-radius-control);
-  font-size: 0.75rem;
-  font-weight: var(--gbm-weight-medium);
-  line-height: 1.4;
   letter-spacing: 0;
-  text-align: center;
   white-space: nowrap;
 }
 
@@ -1511,22 +1517,45 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
   color: var(--gbm-error-fg) !important;
 }
 
-span.issue-status {
-  padding: 4px 10px;
-  border: var(--gbm-border-width) solid transparent;
-  border-radius: var(--gbm-radius-control);
-  font-size: 0.75rem;
+span.label.issue-status,
+table.branches .branch-a-b-count span.badge,
+table.branches .branch-action a.label {
+  padding: var(--gbm-space-1) var(--gbm-space-2);
+  border: 0;
+  font-size: var(--gbm-badge-size);
   font-weight: var(--gbm-weight-semibold);
+  line-height: var(--gbm-badge-line);
+}
+
+table.table-issues td span.label-color.small,
+ul.label-list > li > span.issue-label,
+#label-priority .issue-priority {
+  font-size: var(--gbm-badge-size);
+  font-weight: var(--gbm-weight-medium);
+  line-height: var(--gbm-badge-line);
+  overflow-wrap: anywhere;
+}
+
+table.table-issues td span.label-color.small {
+  display: inline-block;
+  max-width: 100%;
+  /* Replace inline side padding. Template whitespace separates adjacent labels. */
+  padding: var(--gbm-badge-padding) !important;
+}
+
+ul.label-list > li > span.issue-label,
+#label-priority .issue-priority {
+  margin: 0;
+  padding: 2px var(--gbm-space-2);
+  white-space: normal;
 }
 
 .issue-label {
-  display: inline-block;
   border-radius: var(--gbm-radius-control) !important;
-  padding: 2px 8px;
-  font-size: 0.75rem;
-  font-weight: var(--gbm-weight-medium);
-  line-height: 1.5;
-  white-space: nowrap;
+}
+
+ul.label-list.nav-stacked > li + li {
+  margin-top: var(--gbm-space-1);
 }
 
 ul.label-list {
@@ -2406,7 +2435,6 @@ table.table-issues .milestone-description p,
 #pages-index .page-link,
 #show-pages-index,
 table.branches > tbody > tr > td,
-table.branches .badge,
 .wiki-sidebar-dotted {
   font-size: var(--gbm-list-size);
   line-height: 1.42857143;
@@ -2514,10 +2542,6 @@ td > input[type="checkbox"]:only-child {
   margin: 0 auto;
 }
 
-table.table-issues td > .issue-title + .label-color {
-  margin-inline-start: var(--gbm-space-1);
-}
-
 table.table-issues td > .small.muted {
   /* Clear the inline indent under the title, including wrapped titles. */
   margin-left: 0 !important;
@@ -2577,11 +2601,6 @@ table.branches .count-half {
 
 table.branches .count-half:first-child {
   justify-content: flex-end;
-}
-
-table.branches .branch-action a.label {
-  padding-block: var(--gbm-space-1);
-  line-height: var(--gbm-space-4);
 }
 
 .milestone.row[id^="priority-"] :is(.priority-sort-handle, .priority-default) {

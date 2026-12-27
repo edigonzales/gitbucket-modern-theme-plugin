@@ -247,3 +247,7 @@ The stock red (#fc2929) and orange (#fc5629) swatches use black text and icons. 
 Start issue and pull request metadata at the title's left edge. Keep checkboxes aligned with the first line, even when titles wrap. Centre comment actions and avatars on the author line. Align the Wiki heading to the comparison control, including its 44 px touch target. Leave 4 px after contact icons in account rows.
 
 Keep branch actions together on the right with 8 px gaps, reduced to 6 px on phones to leave room for the branch name. In mobile priority rows, push Edit and Delete to the right while retaining the star and count on the left. Give plugin headings equal horizontal insets.
+
+### Badges and counts
+
+Counters, file sizes and issue labels use 12 px medium text on a 16 px line with 2 px vertical padding. Keep 4 px between stacked labels. Allow long names to wrap. Branch and issue states use 12 px semibold with 4 px vertical padding. Management swatches retain their 14 px type and 28 px single-line height. Keep repository colours and the separate expanded and collapsed sidebar geometry. Active tab and filter counters use the selection foreground on white. The Wiki count uses the same neutral palette as inactive tabs.
