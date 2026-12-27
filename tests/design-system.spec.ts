@@ -37,6 +37,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.keyboard.press('Tab');
     await expect(page.locator('#pick')).toBeFocused();
     await expect(page.locator('#pick')).toHaveCSS('outline-width','3px');
+    await expect(page.locator('#pick')).toHaveCSS('outline-color', 'rgb(11, 95, 255)');
     await page.keyboard.press('Enter');
     await expect(page.locator('#options')).toBeVisible();
     await checkWidth();
@@ -56,6 +57,10 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await page.click('#example button[type=submit]');
     await expect(page.locator('#fileError')).toBeVisible();
     await expect(page.locator('#filename')).toHaveCSS('outline-offset','-1px');
+    await expect(page.locator('#filename')).toHaveCSS('outline-color', 'rgb(43, 92, 138)');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#area')).toBeFocused();
+    await expect(page.locator('#area')).toHaveCSS('outline-color', 'rgb(43, 92, 138)');
     await page.fill('#filename','report.csv');
     await page.click('#example button[type=submit]');
     await expect(page.locator('#saved')).toBeVisible();

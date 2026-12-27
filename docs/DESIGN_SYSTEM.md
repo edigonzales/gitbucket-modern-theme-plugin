@@ -41,7 +41,8 @@ Jede Komponente MUSS ihre Farben nach Bedeutung wählen. Gleichfarbige Rollen bl
 | Link / Hover | `#2b5c8a` / `#234e75` | Im Fliesstext unterstreichen |
 | Auswahl | `#2b5c8a` auf `#eaf1f8` | Mit Marker oder Unterstreichung kombinieren |
 | Deaktiviert | `#626d79` auf `#eceff2` | Volle Deckkraft |
-| Tastaturfokus | `#0b5fff` | Sichtbar unabhängig von der Auswahl |
+| Äusserer Fokusring | `#0b5fff` | Tastaturfokus auf Links, Buttons, Checkboxen und Radiobuttons |
+| Durchgehender Fokusrahmen | `#2b5c8a` | Textfelder, Textbereiche und Auswahllisten bei Maus- und Tastaturfokus |
 
 **Prüfung** · Dieselbe Aktion in Ruhe, unter dem Zeiger, beim Drücken und deaktiviert ansehen. Die [berechneten Kontraste](#farbpruefung) gelten nur für die angegebenen Paare.
 
@@ -103,8 +104,8 @@ Text und Icon sind horizontal und vertikal zentriert. Unabhängige Aktionen habe
 
 | Situation | Verbindliches Verhalten |
 |---|---|
-| Tastatur auf Link oder Button | Durchgezogene blaue Kontur, 3 px breit und 2 px Abstand |
-| Fokus auf Textfeld oder Auswahlfeld | Durchgehende Kontur in `#2b5c8a`, 3 px mit −1 px Versatz. Sie überdeckt die Rahmenlinie. |
+| Tastatur auf Link, Button, Checkbox oder Radiobutton | Äusserer Ring in `#0b5fff`, 3 px breit und 2 px Abstand |
+| Klick oder Tab auf Textfeld, Textbereich oder Auswahlliste | Durchgehende Kontur in `#2b5c8a`, 3 px mit −1 px Versatz. Sie überdeckt die Rahmenlinie. |
 | Aktiv und fokussiert | Auswahl bleibt sichtbar, Fokus kommt hinzu |
 | Fehler und Fokus | Meldung bleibt sichtbar und mit dem Feld verbunden |
 | Schreibgeschützt | Wert lesbar und kopierbar, dezente Fläche |
