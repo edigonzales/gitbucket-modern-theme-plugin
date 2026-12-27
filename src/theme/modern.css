@@ -984,6 +984,11 @@ span.highlight {
   font-size: 1.125rem;
 }
 
+/* Separate thematic sections while keeping form actions close. */
+fieldset + fieldset.border-top:not(.form-actions) {
+  margin-top: var(--gbm-space-6) !important;
+}
+
 fieldset.border-top {
   border-top: var(--gbm-border-width) solid var(--gbm-border-subtle);
   padding-top: var(--gbm-space-4);
@@ -1620,6 +1625,74 @@ li.task-list-item > input.task-list-item-checkbox {
   margin-bottom: var(--gbm-space-4);
 }
 
+/* Block labels avoid the extra baseline space of an inline label. */
+.form-group > label.strong,
+.signin-form .form-group > label,
+#extraMailAddresses > span.strong {
+  display: block;
+  width: fit-content;
+  margin-bottom: var(--gbm-space-2);
+}
+
+#extraMailAddresses > .extraMailAddress ~ .extraMailAddress {
+  margin-top: var(--gbm-space-4);
+}
+
+/* Keep each caption with its control even when the owner name is long. */
+fieldset:has(> dl #owner-dropdown) {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--gbm-space-2);
+}
+
+fieldset:has(> dl #owner-dropdown) > dl {
+  margin: 0;
+  min-width: 0;
+}
+
+fieldset:has(> dl #owner-dropdown) dt {
+  line-height: 1.5;
+  margin-bottom: var(--gbm-space-2);
+}
+
+fieldset:has(> dl #owner-dropdown) > .slash {
+  /* Override GitBucket's inline float offsets. */
+  margin: calc(1.5rem + var(--gbm-space-2)) 0 0 !important;
+  line-height: var(--gbm-control-min-height);
+}
+
+fieldset:has(> dl #owner-dropdown) #name {
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  fieldset:has(> dl #owner-dropdown) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gbm-space-4);
+  }
+
+  fieldset:has(> dl #owner-dropdown) > .slash {
+    display: none;
+  }
+
+  fieldset:has(> dl #owner-dropdown) #name {
+    width: 100% !important;
+  }
+}
+
+fieldset.form-group:has(> #defaultMergeOption) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-2);
+  margin-bottom: 0;
+}
+
+label[for="defaultMergeOption"] {
+  margin: 0;
+}
+
 .form-control,
 select.form-control,
 textarea.form-control {
@@ -1753,8 +1826,23 @@ select#defaultMergeOption {
   border-radius: var(--gbm-radius-control);
 }
 
+.form-group p.muted,
+.form-group span.error:not(:empty) {
+  display: block;
+  margin-block: var(--gbm-space-1) 0;
+}
+
+.form-group span.error:empty {
+  display: none;
+}
+
+/* Some GitBucket forms put validation text before the input. */
+.form-group > div:has(> span.error:not(:empty)) + .form-control {
+  margin-top: var(--gbm-space-1);
+}
+
 .help-block {
-  margin-top: var(--gbm-space-2);
+  margin-top: var(--gbm-space-1);
   margin-bottom: 0;
   font-size: 0.875rem;
   line-height: 1.5;
@@ -1778,8 +1866,15 @@ span.error,
 }
 
 .form-horizontal .control-label {
-  padding-top: 8px;
+  display: block;
+  padding-top: 0;
   text-align: left;
+}
+
+@media (min-width: 992px) {
+  .form-horizontal .control-label:has(+ div > .form-control) {
+    padding-top: var(--gbm-space-2);
+  }
 }
 
 .form-horizontal .form-group {
@@ -3267,13 +3362,46 @@ div.signin-form .btn-block {
 
 /* Administration and settings -------------------------------------------- */
 
-/* Replace Bootstrap's negative margin between adjacent choices. */
-.panel-body fieldset > :is(.radio, .checkbox) {
-  margin-block: 0 var(--gbm-space-3);
+/* Reset Bootstrap's negative margins and horizontal-form top padding. */
+form :is(fieldset, .form-group) > :is(.radio, .checkbox),
+form > :is(label.radio, label.checkbox),
+form .form-group > div > :is(.radio, .checkbox) {
+  min-height: 0;
+  margin-block: 0;
+  padding-top: 0;
 }
 
-.panel-body fieldset > :is(.radio, .checkbox):last-child {
+form :is(.radio, .checkbox) + :is(.radio, .checkbox),
+form .form-group > div > :is(.radio, .checkbox) + :is(.radio, .checkbox) {
+  margin-top: var(--gbm-space-3);
+}
+
+form :is(.radio, .checkbox) > label {
+  display: block;
+}
+
+form label:is(.radio, .checkbox) > div.muted,
+form :is(.radio, .checkbox) > label > div.muted {
+  margin-top: var(--gbm-space-1);
+}
+
+label[for="removed"] {
+  display: block;
+  margin-block: var(--gbm-space-3) 0;
+}
+
+form .checkbox + .text-right,
+form .checkbox + fieldset.form-group,
+form .radio + #sourceUrl {
+  margin-top: var(--gbm-space-4);
+}
+
+form > .panel:has(+ .align-right) {
   margin-bottom: 0;
+}
+
+form > .panel + .align-right {
+  margin-top: var(--gbm-space-4) !important;
 }
 
 h1.system-settings-title {

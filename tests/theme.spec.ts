@@ -835,6 +835,33 @@ test('centres the collapsed logo and repository icons even when hovering a count
   await expect(page.locator('.logo-lg')).toBeVisible();
 });
 
+test('keeps form captions with their fields and separates related groups', async ({ page }) => {
+  await prepareViewerPage(page);
+  const gap = async (above: string, below: string) => {
+    const first = (await page.locator(above).first().boundingBox())!;
+    const second = (await page.locator(below).first().boundingBox())!;
+    return second.y - first.y - first.height;
+  };
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await waitForPage(page, '/new');
+    expect(await gap('dl:has(#name) dt', '#name')).toBe(8);
+    expect(await gap('dl:has(#owner-dropdown) dt', '#owner-dropdown button')).toBe(8);
+    if (width === 390) {
+      expect(await gap('#owner-dropdown button', 'dl:has(#name) dt')).toBe(16);
+    } else {
+      const owner = (await page.locator('#owner-dropdown button').boundingBox())!;
+      expect((await page.locator('#name').boundingBox())!.y).toBe(owner.y);
+    }
+    expect(await gap('fieldset:has(#description)', 'fieldset:has(input[name=isPrivate])')).toBe(24);
+    await waitForPage(page, '/mira/sql-katas/settings/hooks/new');
+    const first = 'label:has(input[name="events.create"])';
+    expect(await gap(first, 'label:has(input[name="events.gollum"])')).toBe(12);
+    await expect(page.locator(first + ' .help-block')).toHaveCSS('margin-top', '4px');
+    expect(await gap('label:has(input[name="events.push"])', 'form .text-right input.btn-success')).toBe(16);
+  }
+});
+
 test('aligns native choices with the first label line and preserves label clicks', async ({ browser }) => {
   for (const hasTouch of [false, true]) {
     const context = await browser.newContext({ hasTouch, viewport: { width: hasTouch ? 390 : 1440, height: 900 } });

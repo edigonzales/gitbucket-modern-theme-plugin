@@ -210,3 +210,7 @@ Keep the 32 and 36 px hit areas and centre narrow Octicon glyphs independently. 
 ### Checkboxes and radio buttons
 
 Native controls use 16 px for a fine pointer and 20 px for a coarse pointer, independent of viewport width. Reserve the control width plus 8 px before the text or its leading icon. Use the first line height for vertical alignment so the label and description can wrap. The existing label remains clickable. Diff options use an 8 px flex gap. Issue and pull request titles share a cell with the selector and align with the first filter row. Standalone Wiki revision selectors centre within their column.
+
+### Form spacing
+
+Use 4 px between a field and supporting text or a visible validation message, 8 px from a stacked caption to its control, 12 px between options, 16 px between regular field groups or before actions and 24 px before a new thematic fieldset. Keep the existing desktop administration columns and align their captions with the first control. On repository creation, group each caption with its field. Below 768 px, stack the owner above the repository name and omit the separator.
