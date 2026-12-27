@@ -218,7 +218,7 @@ Use 4 px between a field and supporting text or a visible validation message, 8 
 
 ### Form typography
 
-Use 16/24 px semibold for form sections and 14/20 px medium for field captions and inline validation messages. Keep choices at 14/20 px regular and explanations at 13/19 px regular on both desktop and mobile. Preserve emphasis on branch names, monospace samples and the larger sign-in page heading. The repository owner and name use definition terms as field captions. Align their separator using the 20 px caption height and the 8 px field gap.
+Use 16/24 px semibold for form sections and 14/20 px medium for field captions. Use 13/19 px medium for inline validation messages and 14/20 px regular for error alerts and database warnings. Keep choices at 14/20 px regular and explanations at 13/19 px regular on both desktop and mobile. Preserve emphasis on branch names, monospace samples and the larger sign-in page heading. The repository owner and name use definition terms as field captions. Align their separator using the 20 px caption height and the 8 px field gap.
 
 ### Form colours
 

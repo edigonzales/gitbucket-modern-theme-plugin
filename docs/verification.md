@@ -352,3 +352,11 @@ Checked 63 local routes on both previews in Chromium at 1440, 1024 and 390 CSS p
 [Comparison excerpts](screenshots/compare/form-colours.png) include the database cell at 490 px. [Mobile excerpts](screenshots/compare/form-colours-390.png) use 390 px throughout. Stock GitBucket is on the left.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` (23 passed). Switching repository creation between COPY and EMPTY changed the placeholder and field background together at all three widths.
+
+### Error typography
+
+Compared 63 routes on each local GitBucket instance at 390, 1024 and 1440 CSS px in Chromium. Temporarily filled existing empty validation spans with sample text in the browser. The 80 visible field messages per width measured 13/19 px medium in the theme and 14/20 px regular in stock GitBucket. Verified 14/20 px regular on a failed sign-in and the system database warning. No palette or spacing changes.
+
+[1024 px comparison](screenshots/compare/form-errors-1024.png) and [390 px comparison](screenshots/compare/form-errors-390.png) show stock GitBucket on the left.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (23 passed).

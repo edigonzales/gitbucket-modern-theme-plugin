@@ -1906,9 +1906,9 @@ span.error,
 .error,
 .has-error .help-block {
   color: var(--gbm-error-fg);
-  font-size: var(--gbm-control-size);
+  font-size: var(--gbm-meta-size);
   font-weight: var(--gbm-weight-medium);
-  line-height: 1.42857143;
+  line-height: 1.46153846;
 }
 
 .has-error .help-block,
@@ -2171,6 +2171,18 @@ div.issue-comment-action .octicon {
   background-color: var(--gbm-warning-bg) !important;
   border-color: var(--gbm-warning-fg);
   color: var(--gbm-warning-fg) !important;
+}
+
+.alert-danger,
+.alert-error,
+table.table > tbody > tr > td.danger {
+  font-size: var(--gbm-list-size);
+  font-weight: var(--gbm-weight-regular);
+  line-height: 1.42857143;
+}
+
+td.danger > p {
+  line-height: inherit;
 }
 
 .alert-danger,

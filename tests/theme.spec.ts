@@ -329,6 +329,9 @@ test('login keeps keyboard focus visible, labels associated and errors readable'
   ]);
   const error = page.locator('.alert-danger');
   await expect(error).toBeVisible();
+  await expect(error).toHaveCSS('font-size', '14px');
+  await expect(error).toHaveCSS('font-weight', '400');
+  await expect(error).toHaveCSS('line-height', '20px');
   await expect(error).toContainText('Sorry, your Username and/or Password is incorrect.');
   expect(
     await error.evaluate((element) => getComputedStyle(element).color),
@@ -824,6 +827,10 @@ test('keeps repository settings and administration pages styled and operable', a
   try {
     await prepareAdminPage(adminPage);
     await expect(adminPage.locator('#userDefinedCss')).toHaveValue(THEME_IMPORT);
+    const warning = adminPage.locator('td.danger p').first();
+    await expect(warning).toHaveCSS('font-size', '14px');
+    await expect(warning).toHaveCSS('font-weight', '400');
+    await expect(warning).toHaveCSS('line-height', '20px');
     await expect(adminPage.locator('td.danger').first()).toHaveCSS('background-color', 'rgb(254, 243, 242)');
     await waitForPage(adminPage, '/admin/plugins');
     await expect(adminPage).toHaveURL(/\/admin\/plugins$/);
@@ -921,7 +928,7 @@ test('distinguishes captions, choices, help and validation messages', async ({ p
     await typography(option + ' .help-block', 13, 400, 19);
     await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
     await page.locator('#error-title').evaluate(el => { el.textContent = 'This field is required.'; });
-    await typography('#error-title', 14, 500, 20);
+    await typography('#error-title', 13, 500, 19);
     expect(await placeholder('#title')).toBe('rgb(104, 116, 129)');
   }
 });
