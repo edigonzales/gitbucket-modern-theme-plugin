@@ -1,5 +1,7 @@
 # Design notes
 
+See the normative [shared standard](DESIGN_SYSTEM.md), [GitBucket and plugin guide](DESIGN_SYSTEM_GITBUCKET.md) and [offline examples](design-system.html).
+
 ## Reference and scope
 
 This theme applies the **Datenwerkstatt neutral design system, version 1.4** (standard theme `neutral-blue`) to GitBucket 4.48.0. The reference specifies a quiet working surface for data work: white working areas, neutral functional surfaces, a restrained slate-blue action colour, accessible status roles, a 4 px grid, visible keyboard focus and minimal decoration.
@@ -85,7 +87,7 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 - The 56 px light grey header has a 1 px separator. The GitBucket mark and wordmark use the text colour (`#25313c`). The wordmark uses Inter at weight 800. A CSS mask uses the local GitBucket SVG for both logo sizes. Navigation links, icons and carets use dark text on light grey with neutral hover and pressed states.
 - The header search field has a white background, dark text and the standard placeholder colour. It uses the same focus outline as the clone field. Floating dropdowns remain white surfaces with dark text.
 - The sidebar is a white column (232 px, a small adaptation from GitBucket's 230 px baseline to keep the existing AdminLTE geometry) with a 1 px separator. Links are 14 px medium-weight, have 40 px rows and 4 px corners.
-- The active sidebar link keeps its light blue fill. A separate rounded bar in the selected text colour (`#2b5c8a`) spans 75% of its height with a 4 px gap. The collapsed sidebar uses a 2 px bar and gap. Horizontal tabs and filters use a light blue fill and blue text without a bottom accent.
+- The active sidebar link keeps its light blue fill. A separate rounded bar in the selected text colour (`#2b5c8a`) spans 75% of its height with a 4 px gap. The collapsed sidebar uses a 2 px bar and gap. Horizontal tabs and filters use a light blue fill and blue text with a 2 px bottom accent on tabs and left-aligned filter pills.
 - The standard page uses a white working surface with 24 px vertical / 28 px horizontal content padding. At widths below 768 px the menu toggle, logo and account actions share a single 56 px header, the sidebar becomes an off-canvas panel and the content padding becomes 16 px. The mobile menu slides in over the page; the desktop sidebar-collapse behaviour is retained.
 - The default focus ring is `3px solid var(--gbm-focus-ring)` (`#0b5fff`) with a 2 px offset. A more specific rule for header and sidebar links keeps the ring outside these navigation containers. Focused form controls, including the header search and clone URL, use a continuous 3 px action-blue outline. The negative offset overlaps the existing border so the field keeps its dimensions on click and keyboard focus.
 - Links inside running prose (Markdown, discussion text, readme paragraphs) are always underlined; navigation and button-shaped links are not. No visited colour is introduced.

@@ -440,3 +440,13 @@ Checked Blame line alignment at widths 320, 390, 704, 768, 991, 1024 and 1440 px
 After adjusting the tablet breakpoint and the scroll cue, ran `npm run test:theme -- tests/theme.spec.ts -g 'keeps annotations aligned|keeps responsive pages|aligns discussions|wraps navigation' --output=/tmp/gb-final-layout-tests` (4 passed, exit 0).
 
 Ran `npm run test:theme -- tests/theme.spec.ts` during the review (32 passed, exit 0).
+
+### Offline design system · 2026-12-27
+
+Reference 1d6cc89, Node 22.23.1, Playwright 1.66.1, Chromium 161.0.8219.4. The theme stylesheet and font files were unchanged.
+
+- `node scripts/design-system.mjs --check` matched both generated tables and the HTML (exit 0). Checked 115 declarations covering 111 names and 15 contrast pairs.
+- `npx playwright test tests/design-system.spec.ts --max-failures=1` passed 6 checks including file-only operation at 320, 390, 768, 1024 and 1440 px by 844 px. Checked font loading, page width, navigation, focus, menus, dialog cancellation, field feedback, tab selection and variable filtering. No additional network requests observed.
+- `npm run test:theme -- tests/theme.spec.ts -g 'loads local fonts|light grey header|keeps control type|distinguishes active navigation|centres commit actions|keeps annotations aligned' --output=/tmp/gb-ds-live` passed 6 targeted tests against the running application (exit 0).
+
+Inspected desktop and mobile examples. This run did not cover the complete live suite, other engines, physical phones or screen readers. The standalone dialog uses native HTML and cannot establish keyboard support in Facebox.

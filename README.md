@@ -4,6 +4,13 @@ A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gi
 
 The theme is independent of the GitBucket source tree. It is loaded live through the sibling [gitbucket-infra](https://github.com/edigonzales/gitbucket-infra) development environment; no fork, WAR patch or plugin build is required. A packaged plugin JAR is deliberately out of scope for this phase.
 
+## Design system
+
+- [Shared standard in German](docs/DESIGN_SYSTEM.md) · [GitBucket and plugin guidelines](docs/DESIGN_SYSTEM_GITBUCKET.md)
+- [Offline component guide](docs/design-system.html) — download the file and open it locally. The fonts, examples and licence texts are embedded.
+
+Run `node scripts/design-system.mjs` after editing the theme or [guide template](scripts/design-system.template.html). Check the generated Markdown tables and HTML with `node scripts/design-system.mjs --check`. Run `npx playwright test tests/design-system.spec.ts` for offline browser checks. These steps are only for documentation.
+
 ## Try it
 
 Requirements for the preview: Docker with Compose and Git. Node.js is only needed for the optional browser validation suite.

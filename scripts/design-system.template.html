@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Designsystem · GitBucket</title>
+<style>
+*{box-sizing:border-box}button,summary{cursor:pointer}button:disabled{cursor:not-allowed}
+label{display:block}.help-block{display:block}.nav{list-style:none;margin:0;padding:0}.nav a{position:relative;display:block}
+table{border-collapse:collapse;width:100%;text-align:left}
+@@THEME@@
+[hidden]{display:none!important}
+body{--edge:var(--gbm-border-subtle);--quiet:var(--gbm-text-secondary);background:white}
+header{position:sticky;top:0;background:var(--gbm-header-bg);border-bottom:1px solid var(--edge);z-index:12}
+.bar,.layout{max-width:1312px;margin:auto;padding:0 var(--gbm-page-gutter);display:flex}
+.bar{height:56px;align-items:center;gap:12px}
+.bar strong{font-weight:800;letter-spacing:-.5px;font-size:18px}.bar small{margin-left:auto}
+.mark{display:grid;grid-template-columns:repeat(2,11px);gap:3px;rotate:-10deg}
+.mark i{background:var(--gbm-action-bg);height:11px;border-radius:2px}.mark i:nth-child(2){background:var(--gbm-success-fg)}.mark i:last-child{background:var(--gbm-border-control)}
+aside{width:222px;flex:none;border-right:1px solid var(--edge);padding-right:22px}
+aside nav{position:sticky;top:56px;padding:34px 0;max-height:calc(100vh - 56px);overflow:auto}
+nav a{display:flex;align-items:center;gap:13px;font-size:14px;font-weight:500;color:var(--gbm-text);padding:10px;border-radius:4px;margin-bottom:3px}
+nav a:hover{background:var(--gbm-surface-subtle)}nav a[aria-current]{box-shadow:inset 3px 0 var(--gbm-action-bg);background:var(--gbm-selection-bg);color:var(--gbm-link)}
+nav a:focus-visible{outline-offset:-3px}nav small{font-family:var(--gbm-font-code);font-size:12px}
+nav b,.eyebrow{font-size:11px;display:block;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--quiet)}
+nav b{margin:0 0 12px 10px}nav b:not(:first-child){margin-top:28px}
+main{flex:1;min-width:0;padding-left:clamp(24px,4vw,64px);padding-bottom:96px}
+section{scroll-margin-top:56px;padding:36px 0;border-bottom:1px solid var(--edge)}
+h1{font-size:clamp(32px,4vw,50px);letter-spacing:-.045em;margin:8px 0 12px;line-height:1.12}
+h2{font-size:24px;margin:0 0 16px;letter-spacing:-.025em}
+h3{font-size:16px;margin:0 0 12px}
+main p{color:var(--quiet);margin:0 0 18px;max-width:66ch;font-size:15px}
+small,.minor,output{font-size:13px;color:var(--quiet)}
+.hero{display:flex;gap:16px;align-items:center;justify-content:space-between}
+.hero>div{max-width:560px}.hero svg{width:29%;max-width:245px;flex:none}
+.eyebrow{color:var(--gbm-link)}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.box{padding:20px;border:1px solid var(--edge);border-radius:4px;min-width:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 12px}
+.swatches i{display:block;height:58px;border:1px solid #25313c18;border-radius:4px;margin-bottom:7px}
+.swatches b,.swatches code{display:block;font-size:12px;overflow-wrap:anywhere}.swatches b{font-weight:500}
+.swatches code{color:var(--quiet);padding:0;background:none}
+summary{font-size:14px;font-weight:500;color:var(--gbm-link);margin:16px 0 4px}
+.pair{display:inline-block;text-align:center;min-width:44px;border:1px solid var(--edge);border-radius:4px;padding:4px;margin-right:8px}
+.scroll{overflow:auto;max-height:480px;margin-top:14px;border:1px solid var(--edge);border-radius:4px}
+.scroll table{font-size:14px;margin:0}.scroll th,.scroll td{padding:8px 12px;border-bottom:1px solid var(--edge)}
+.scroll th{position:sticky;top:0;background:var(--gbm-surface-subtle);font-weight:600;z-index:1}
+.scroll tr:last-child td{border-bottom:0}.scroll tr:hover{background:var(--gbm-surface-hover)}
+.spec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 0;border-bottom:1px solid var(--edge)}.spec small{white-space:nowrap}
+.spec code{background:none;padding:0;font-size:var(--gbm-code-size);line-height:var(--gbm-code-height)}.ruler{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin-top:20px}
+.ruler span{font:12px var(--gbm-font-code);display:grid;justify-items:center;gap:6px}
+.ruler i{width:22px;background:var(--gbm-action-bg);border-radius:2px}
+.stack{display:grid;gap:16px;align-content:start}#status .alert,.stack>.alert,.stack>label,.stack>.form-group{margin:0}
+.btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+.popup{position:relative;display:inline-block}.menu{position:absolute;z-index:4;top:calc(100% + 6px);left:0;width:180px;max-width:70vw;background:white;border:1px solid var(--edge);border-radius:4px;box-shadow:var(--gbm-shadow-floating);padding:4px}
+.menu button{display:block;padding:10px 12px;background:white;border:none;width:100%;text-align:left;font-size:14px;color:var(--gbm-text)}
+.menu button:hover{background:var(--gbm-surface-hover)}
+@media(pointer:coarse){.menu button,nav a{min-height:44px}}
+dialog{padding:16px;border:1px solid var(--edge);border-radius:4px;box-shadow:var(--gbm-shadow-floating);width:min(420px,90vw);color:inherit}
+dialog::backdrop{background:#25313c66}dialog p{font-size:14px}
+.ticket{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--edge)}
+.ticket b{font-size:15px;font-weight:600}.ticket small{display:block}.ticket .label{flex:none}
+.diff{overflow:auto;font:13px/20px var(--gbm-font-code);margin-top:12px;border:1px solid var(--edge);border-radius:4px}
+.diff div{padding:4px 12px;white-space:pre;min-width:max-content}
+.plus{background:var(--gbm-diff-add-bg);color:var(--gbm-success-fg)}.minus{background:var(--gbm-diff-del-bg);color:var(--gbm-error-fg)}
+#tokens td{font:13px var(--gbm-font-code);overflow-wrap:anywhere}#tokens td:first-child{white-space:nowrap}
+#tokens table{min-width:660px}details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#menuToggle{display:none}#search{max-width:460px}
+@media(min-width:768px) and (max-width:991px){.bar,.layout{--gbm-page-gutter:var(--gbm-space-5)}}
+@media(max-width:960px){.swatches{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr}.hero svg{display:none}}
+@media(max-width:767px){
+  .bar,.layout{--gbm-page-gutter:var(--gbm-space-4)}
+  #menuToggle{display:inline-flex}aside{display:none}aside.openNav{position:fixed;display:block;left:0;right:0;top:56px;background:white;z-index:10;width:auto;padding:0 16px;box-shadow:var(--gbm-shadow-floating)}
+  aside nav{padding:16px 0}.bar{gap:8px}.bar strong{font-size:16px}.bar small{display:none}
+  .bar button{margin-left:auto}main{padding-left:0}section{padding:24px 0}.box{padding:14px}
+  .spec{flex-wrap:wrap;gap:4px}.swatches{gap:12px 8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .swatches b{font-size:11px;min-height:3em}.ticket{flex-wrap:wrap}.ruler{gap:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><strong>GitBucket</strong><span class="minor">Designsystem</span><small>Fassung 1.0 &nbsp; / &nbsp; GitBucket 4.48.0</small><button id="menuToggle" class="btn btn-default btn-sm" aria-controls="index" aria-expanded="false">Menü</button></div></header>
+<div class="layout">
+<aside id="index"><nav aria-label="Inhalt">
+<b>Grundlagen</b>
+<a href="#start" aria-current="location"><small>01</small>Übersicht</a>
+<a href="#farben"><small>02</small>Farben &amp; Kontrast</a>
+<a href="#schrift"><small>03</small>Typografie &amp; Raster</a>
+<b>Komponenten</b>
+<a href="#aktionen"><small>04</small>Aktionen &amp; Menüs</a>
+<a href="#felder"><small>05</small>Formulare</a>
+<a href="#status"><small>06</small>Meldungen</a>
+<a href="#repo"><small>07</small>Repository</a>
+<b>Referenz</b>
+<a href="#tokens"><small>08</small>CSS-Variablen</a>
+<a href="#quellen"><small>09</small>Quellen &amp; Lizenzen</a>
+</nav></aside>
+<main>
+<section id="start" class="hero"><div><span class="eyebrow">GitBucket &nbsp; / &nbsp; Komponentenbibliothek</span>
+<h1>Designsystem</h1>
+<p>Probiere das Theme direkt aus. Öffne einen Dialog, prüfe den Tastaturfokus oder vergleiche die Zustände eines Formulars. Alle Beispiele laufen lokal.</p>
+<div class="flow"><a class="btn btn-primary" href="#aktionen">Komponenten ansehen</a><a class="btn btn-default" href="#tokens">@@COUNT@@ Variablen</a></div></div>
+<svg viewBox="0 0 242 176" aria-hidden="true">
+<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#cdd5dd"/></pattern></defs>
+<rect width="242" height="176" fill="url(#dots)"/>
+<path d="M42 32V145M42 58Q42 86 71 86H172Q200 86 200 58V32M121 86V145" fill="none" stroke="#2b5c8a" stroke-width="4"/>
+<g stroke="#2b5c8a" stroke-width="4" fill="#fff"><circle cx="42" cy="32" r="12"/><circle cx="42" cy="145" r="12"/><circle cx="200" cy="32" r="12"/></g>
+<rect x="99" y="64" width="44" height="44" rx="7" fill="#2b5c8a"/><path d="m111 86 7 7 14-15" fill="none" stroke="#fff" stroke-width="4"/>
+<circle cx="121" cy="145" r="14" fill="#276749"/></svg>
+</section>
+<section id="farben"><h2>Farben und Kontrast</h2>
+<div class="swatches">@@COLORS@@</div>
+<details><summary>15 Farbpaare und Kontrastwerte</summary><p>Text soll 4,5 ∶ 1 erreichen, interaktive Kanten 3 ∶ 1. Die Anzeige ist auf zwei Stellen gerundet.</p>
+<div class="scroll"><table><thead><tr><th>Vordergrund</th><th>Fläche</th><th>Kontrast</th></tr></thead><tbody>@@RATIOS@@</tbody></table></div></details></section>
+<section id="schrift"><h2>Typografie und Raster</h2>
+<div class="spec"><strong style="font:600 24px/30px var(--gbm-font-ui)">Änderungen prüfen</strong><small>Seitentitel · 24/30 · 600</small></div>
+<div class="spec"><span style="font-size:18px;font-weight:600">Offene Aufgaben</span><small>Abschnitt · 18 · 600</small></div>
+<div class="spec"><span>Die Daten stehen zum Download bereit.</span><small>Lesetext · 16/24 · 400</small></div>
+<div class="spec"><span style="font:600 15px/21px var(--gbm-font-ui)">Export für Gemeinden</span><small>Listentitel · 15/21 · 600</small></div>
+<div class="spec"><span style="font-size:14px">Zuletzt bearbeitet</span><small>Liste · 14 · 400</small></div>
+<div class="spec"><code>SELECT id FROM parcels;</code><small>OpenMono · 13/20 · 400</small></div>
+<h3>Abstände in Pixeln</h3><div class="ruler" id="ruler"></div></section>
+<section id="aktionen"><h2>Aktionen und Menüs</h2>
+<p>Wechsle mit Tab zwischen den Aktionen. Der Fokus bleibt beim Öffnen und Schliessen des Dialogs nachvollziehbar.</p>
+<div class="box stack"><div class="flow">
+<button class="btn btn-primary" id="openDialog" aria-haspopup="dialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg>New branch</button>
+<div class="popup"><button class="btn btn-default" id="pick" aria-expanded="false" aria-controls="options">main <span aria-hidden="true">▾</span></button>
+<div class="menu" id="options" hidden><button>main</button><button>feature/export</button><button>release/1.0</button></div></div>
+<button class="btn btn-danger" id="delete">Delete branch</button>
+<button class="btn btn-default" disabled>Disabled</button></div>
+<div class="flow"><button class="btn btn-default btn-sm" id="compact" aria-pressed="false">Compact</button><small>32 px kompakt · 36 px regulär · ab 44 px bei Touch</small></div>
+<output id="actionResult">Aktiver Branch · main</output></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><form method="dialog"><h3 id="dialogTitle">New branch</h3><p id="question"></p>
+<div id="branchField"><label for="branch">Branch name</label><input class="form-control" id="branch" required pattern="[a-zA-Z0-9_/-]+" value="feature/report"></div>
+<div class="flow" style="margin-top:16px"><button class="btn btn-default" value="cancel" formnovalidate>Cancel</button><button id="confirm" class="btn btn-primary" value="ok">Create branch</button></div></form></dialog>
+</section>
+<section id="felder"><h2>Formulare</h2>
+<p>Teste die Validierung mit einem leeren Namen oder einer Datei ohne die Endung <code>.csv</code>. Die Vorschau speichert keine Daten.</p>
+<form id="example" class="box grid" novalidate><div class="stack">
+<div id="fileGroup" class="form-group"><label for="filename">File name</label><input class="form-control" id="filename" placeholder="report.csv" required aria-describedby="hint"><span class="help-block" id="hint">Use a CSV file name.</span><span id="fileError" class="error" role="alert" hidden>Enter a file name ending in .csv.</span></div>
+<div><label for="area">Scope</label><select class="form-control" id="area"><option>Current project</option><option>All projects</option></select></div>
+<div><label for="msg">Description</label><textarea class="form-control" id="msg" placeholder="Optional"></textarea></div></div>
+<div class="stack"><div><label for="owner">Owner · read only</label><input class="form-control" readonly id="owner" value="Mira Beispiel"></div>
+<div><label for="server">Destination · disabled</label><input class="form-control" id="server" disabled value="Local"></div>
+<label><input type="checkbox" checked> Include column names</label>
+<div role="group" aria-label="Encoding"><label><input type="radio" name="encoding" checked> UTF-8</label><label><input type="radio" name="encoding"> ISO-8859-1</label></div>
+<div class="flow"><button type="submit" class="btn btn-success">Save settings</button><button class="btn btn-default" type="reset">Reset</button></div>
+<div id="saved" role="status" hidden class="alert alert-success">Settings saved.</div></div></form></section>
+<section id="status"><h2>Meldungen</h2><div class="grid">
+<div class="alert alert-info">No issues match this filter.</div><div class="alert alert-success">Branch protection updated.</div>
+<div class="alert alert-warning">You have unsaved changes.</div><div class="alert alert-danger">Export failed. Check the file name.</div></div></section>
+<section id="repo"><h2>Repository</h2><p>Wechsle zwischen Tickets und einer Beispieländerung. Beide Ansichten verwenden synthetische Daten.</p>
+<ul class="nav nav-tabs"><li class="active"><a href="#issues" aria-current="true">Issues <span class="badge">2</span></a></li><li><a href="#changes">Files changed <span class="badge">1</span></a></li></ul>
+<div id="issues"><div class="ticket"><div><b>Add a municipality totals view for parcel reporting</b><small>#1 · Mira Beispiel · main</small></div><span class="label label-success issue-status">Open</span></div>
+<div class="ticket"><div><b>Validate export settings</b><small>#2 · Alex Beispiel · feature/export</small></div><span class="label label-default">Review</span></div></div>
+<div id="changes" hidden><h3>queries/summary.sql</h3><div class="diff" tabindex="0" role="region" aria-label="Änderungen in summary.sql"><div>  SELECT municipality,</div><div class="minus">−        area</div><div class="plus">+        SUM(area) AS total_area</div><div>  FROM parcels</div><div class="plus">+ GROUP BY municipality;</div></div></div></section>
+<section id="tokens"><h2>CSS-Variablen</h2>
+<label for="search">Suche nach Name, Wert oder Bereich</label>
+<input id="search" class="form-control" type="search" placeholder="z. B. focus, #2b5c8a oder 991">
+<output id="count"></output><div class="scroll" tabindex="0" role="region" aria-label="Variablenliste"><table><thead><tr><th>Name</th><th>Wert</th><th>Bereich</th><th>CSS-Zeile</th></tr></thead><tbody>@@TOKENS@@</tbody></table></div></section>
+<section id="quellen"><h2>Quellen und Lizenzen</h2>
+<p>GitBucket Modern Theme · <code>src/theme/modern.css</code> · SHA-256 <code>@@HASH@@…</code></p>
+<p>Eigenständige Referenz mit eingebettetem Theme, vereinfachtem Grundlayout und lokalen SVG-Symbolen. Dialoge und Formulare simulieren die Interaktion im Browser. Das vollständige Verhalten wird in GitBucket geprüft.</p>
+@@LICENSES@@</section></main></div>
+<script>
+const $=id=>document.getElementById(id);
+const navLinks=[...document.querySelectorAll('nav a')];
+function mark(){
+  const active=scrollY+innerHeight>=document.documentElement.scrollHeight-2 ? navLinks.at(-1) : navLinks.filter(a=>$(a.hash.slice(1)).getBoundingClientRect().top<=90).pop()||navLinks[0];
+  for(const a of navLinks) if(a===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+}
+addEventListener('scroll',mark,{passive:true});mark();
+function menu(on){$('index').classList.toggle('openNav',on);$('menuToggle').setAttribute('aria-expanded',on)}
+$('menuToggle').onclick=()=>menu(!$('index').classList.contains('openNav'));
+for(const a of navLinks)a.onclick=()=>menu(false);
+for(const n of [1,2,3,4,5,6,8,10,12,16]){
+  const s=document.createElement('span'),i=document.createElement('i');
+  i.style.height='var(--gbm-space-'+n+')';s.append(i,String(4*n));$('ruler').append(s);
+}
+function showOptions(on){
+  const menu=$('options');
+  menu.hidden=!on;
+  $('pick').setAttribute('aria-expanded',on);
+  if(on){
+    menu.style.left='0';
+    const over=menu.getBoundingClientRect().right-innerWidth+16;
+    if(over>0)menu.style.left=-over+'px';
+  }
+}
+$('pick').onclick=()=>showOptions($('options').hidden);
+document.addEventListener('click',e=>{if(!e.target.closest('.popup'))showOptions(false)});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!$('options').hidden){showOptions(false);$('pick').focus()}
+  if($('index').classList.contains('openNav')){menu(false);$('menuToggle').focus()}
+});
+$('options').parentElement.onfocusout=e=>{
+  if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))showOptions(false);
+};
+function choose(name){
+  $('pick').firstChild.textContent=name+' ';
+  $('actionResult').textContent='Aktiver Branch · '+name;
+  showOptions(false);$('pick').focus();
+}
+$('options').onclick=e=>{if(e.target.matches('button'))choose(e.target.textContent)};
+$('compact').onclick=e=>{
+  const on=e.currentTarget.getAttribute('aria-pressed')==='false';
+  e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.classList.toggle('active',on);
+  for(const id of ['openDialog','pick','delete'])$(id).classList.toggle('btn-sm',on);
+};
+const dlg=$('dialog');
+function openDialog(remove){
+  dlg.returnValue='cancel';$('branchField').hidden=remove;$('branch').disabled=remove;
+  $('dialogTitle').textContent=remove?'Delete branch':'New branch';
+  $('question').textContent=remove?'Delete the example branch feature/report?':'Create a branch in the local preview.';
+  $('confirm').className='btn '+(remove?'btn-danger':'btn-primary');
+  $('confirm').textContent=remove?'Delete branch':'Create branch';
+  dlg.showModal();(remove?dlg.querySelector('button'):$('branch')).focus();
+}
+$('openDialog').onclick=()=>openDialog(false);$('delete').onclick=()=>openDialog(true);
+dlg.onclose=()=>{
+  if(dlg.returnValue!=='ok')return;
+  if($('branch').disabled){$('actionResult').textContent='Beispiel · Löschung bestätigt';return}
+  $('actionResult').textContent='Beispiel · '+$('branch').value+' erstellt';
+};
+function validation(bad){
+  $('fileGroup').classList.toggle('has-error',bad);$('fileError').hidden=!bad;
+  $('filename').setAttribute('aria-invalid',bad);$('filename').setAttribute('aria-describedby',bad?'hint fileError':'hint');
+  $('saved').hidden=true;
+}
+$('example').onsubmit=e=>{
+  e.preventDefault();const bad=!/^.+\.csv$/i.test($('filename').value.trim());
+  validation(bad);if(bad)$('filename').focus();else $('saved').hidden=false;
+};
+$('example').oninput=()=>validation(false);$('example').onreset=()=>validation(false);
+const tabs=[...document.querySelectorAll('#repo .nav a')];
+for(const a of tabs)a.onclick=e=>{
+  e.preventDefault();
+  for(const t of tabs){
+    t.parentElement.classList.toggle('active',t===a);$(t.hash.slice(1)).hidden=t!==a;
+    if(t===a)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current');
+  }
+};
+const rows=[...document.querySelectorAll('#tokens tbody tr')];
+$('search').oninput=()=>{
+  const query=$('search').value.trim().toLowerCase();
+  let n=0;for(const r of rows){r.hidden=!r.textContent.toLowerCase().includes(query);if(!r.hidden)n++}
+  $('count').textContent=n+' von '+rows.length+' Deklarationen';
+};
+$('search').oninput();
+</script></body></html>

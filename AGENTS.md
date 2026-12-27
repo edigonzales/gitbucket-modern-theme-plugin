@@ -9,8 +9,8 @@ The infra repository owns Docker Compose, the GitBucket runtime, Caddy, volumes,
 ## Current implementation
 
 - `src/theme/modern.css` is the single stylesheet and GitBucket entry point. It contains font faces, a `--gbm-` token block, the AdminLTE/Bootstrap shell overrides, components, source/diff views, admin forms and responsive rules. There is no build step.
-- `src/theme/fonts/` contains local Inter Variable 4.1 (normal + italic) and JetBrains Mono 2.304 Regular, with their OFL license files. `docs/FONT_PROVENANCE.md` records checksums and sources. No external CDN, remote JS, font service or telemetry is allowed.
-- `docs/design.md` records the applied Datenwerkstatt neutral design system v1.4 and deliberate adaptations. The one requested typography substitution is Inter Variable for the UI instead of Source Sans 3; code stays JetBrains Mono.
+- `src/theme/fonts/` contains local Inter Variable 4.1 (normal + italic) and OpenMono Regular and Bold (the old JetBrains file is retained but unused), with their OFL license files. `docs/FONT_PROVENANCE.md` records checksums and sources. No external CDN, remote JS, font service or telemetry is allowed.
+- `docs/design.md` records the applied Datenwerkstatt neutral design system v1.4 and deliberate adaptations. Use Inter Variable for UI and OpenMono for code. See `docs/DESIGN_SYSTEM.md` and `docs/DESIGN_SYSTEM_GITBUCKET.md` for the normative rules.
 - `docs/screenshots/before/` and `docs/screenshots/after/` hold real GitBucket captures, including 1440×900 baseline/themed views plus 1024×768 and 390×844 themed views. `docs/verification.md` records commands, results and open limitations.
 - `tests/` contains the pinned Playwright (`@playwright/test` 1.66.1, Chromium 161) validation suite, its support helper, the optional native-admin `toggle-theme.mjs` helper and the standalone P0 live-CSS check. Node/npm are test-only prerequisites, not preview requirements.
 
@@ -21,7 +21,7 @@ Use the maintained detail in `docs/design.md` and `docs/verification.md`; this f
 - Read the matching skill below before starting. Skills live only in `.agents/skills/`; do not add copies under harness-specific paths.
 - Use real GitBucket 4.48.0 DOM and a running preview, not invented markup. Make the smallest targeted CSS change that preserves GitBucket behavior: forms, tabs, dropdowns, dialogs, navigation, permissions, code views, diffs and existing scripts.
 - Keep the daily loop free of builds: edit `../gitbucket-modern-theme-plugin/src/theme/modern.css` (from the infra checkout), save, refresh the browser. Do not add a required bundler, frontend framework, JavaScript for styling or server restart.
-- Keep colour/layout decisions in `--gbm-` tokens. Avoid raw colour literals in component rules. Use 4 px control radii, a 3 px focus ring with 2 px offset, 40 px standard controls / 32 px compact controls, explicit disabled colours and shadows only on floating elements. No universal resets that can damage Ace, diffs, Markdown or plugins.
+- Keep colour/layout decisions in `--gbm-` tokens. Avoid raw colour literals in component rules. Use 4 px control radii, a 3 px focus ring with 2 px offset, 36 px standard controls / 32 px compact controls, explicit disabled colours and shadows only on floating elements. No universal resets that can damage Ace, diffs, Markdown or plugins.
 - UI copy stays English. No Dark Mode, broad layout redesign, business plugin, plugin-JAR packaging or external assets in P0/P1. The theme is intentionally plain CSS; it may not fix missing JavaScript dialog semantics, so do not claim a full accessibility audit.
 - Keep the existing MIT LICENSE (as initialized) and third-party font notices. No real data, secrets or generated browser caches in commits.
 - Report only checks actually run. Distinguish baseline screenshots from themed/responsive screenshots, executed browser/DOM/computed-style checks and untested browsers or manual accessibility checks.
