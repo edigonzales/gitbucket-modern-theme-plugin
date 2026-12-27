@@ -6,6 +6,7 @@ const TOKEN_NAMES = [
   '--gbm-font-code',
   '--gbm-text',
   '--gbm-text-secondary',
+  '--gbm-placeholder',
   '--gbm-surface',
   '--gbm-surface-subtle',
   '--gbm-border-subtle',
@@ -165,6 +166,7 @@ test('loads local fonts and tokens without external requests', async ({ browser 
     // Targeted token contrast calculations, not a full rendered-page audit.
     const textPairs: [string, string, number, string][] = [
       ['--gbm-text', '--gbm-surface', 4.5, 'body text'],
+      ['--gbm-placeholder', '--gbm-surface', 4.5, 'placeholder on white'],
       ['--gbm-text-secondary', '--gbm-surface-subtle', 4.5, 'secondary text on functional surface'],
       ['--gbm-action-fg', '--gbm-action-bg', 4.5, 'primary action'],
       ['--gbm-selection-fg', '--gbm-selection-bg', 4.5, 'selected navigation'],
@@ -225,7 +227,7 @@ test('uses the light grey header with dark branding, readable controls, blue foc
   await expect(search).toHaveCSS('color', 'rgb(37, 49, 60)');
   expect(
     await search.evaluate((element) => getComputedStyle(element, '::placeholder').color),
-  ).toBe('rgb(91, 102, 115)');
+  ).toBe('rgb(104, 116, 129)');
 
   await topLink.hover();
   await expect(topLink).toHaveCSS('background-color', 'rgb(231, 235, 239)');
@@ -643,6 +645,7 @@ test('centres commit actions and uses OpenMono in both diff modes', async ({ pag
     expect(gap).toBe(8);
     const file = page.locator('table.diff-outside').first();
     await expect(file).toHaveCSS('border-width', '1px');
+    await expect(file.locator('th.box-header label').first()).toHaveCSS('color', 'rgb(37, 49, 60)');
     await expect(file.locator('th.box-header')).toHaveCSS('border-width', '0px');
     await expect(file.locator(':scope > tbody > tr > td').first()).toHaveCSS('border-width', '1px 0px 0px');
     await expect(file.locator('table.diff')).toHaveCSS('border-width', '0px');
@@ -821,6 +824,7 @@ test('keeps repository settings and administration pages styled and operable', a
   try {
     await prepareAdminPage(adminPage);
     await expect(adminPage.locator('#userDefinedCss')).toHaveValue(THEME_IMPORT);
+    await expect(adminPage.locator('td.danger').first()).toHaveCSS('background-color', 'rgb(254, 243, 242)');
     await waitForPage(adminPage, '/admin/plugins');
     await expect(adminPage).toHaveURL(/\/admin\/plugins$/);
     await expect(adminPage.locator('.main-sidebar')).toBeVisible();
@@ -908,6 +912,9 @@ test('distinguishes captions, choices, help and validation messages', async ({ p
     await page.setViewportSize({ width, height: 900 });
     await waitForPage(page, '/new');
     await typography('dl:has(#name) dt', 14, 500, 20);
+    const placeholder = (selector: string) =>
+      page.locator(selector).evaluate(el => getComputedStyle(el, '::placeholder').color);
+    expect(await placeholder('#sourceUrl')).toBe('rgb(91, 102, 115)');
     await waitForPage(page, '/mira/sql-katas/settings/hooks/new');
     const option = 'label:has(input[name="events.create"])';
     await typography(option, 14, 400, 20);
@@ -915,6 +922,7 @@ test('distinguishes captions, choices, help and validation messages', async ({ p
     await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
     await page.locator('#error-title').evaluate(el => { el.textContent = 'This field is required.'; });
     await typography('#error-title', 14, 500, 20);
+    expect(await placeholder('#title')).toBe('rgb(104, 116, 129)');
   }
 });
 

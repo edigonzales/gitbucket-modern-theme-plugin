@@ -79,6 +79,7 @@
   --gbm-tertiary-pressed: #cdd5dd;
   --gbm-text: #25313c;
   --gbm-text-secondary: #5b6673;
+  --gbm-placeholder: #687481;
   --gbm-border-subtle: #d9dfe5;
   --gbm-border-control: #7c8793;
   --gbm-border-control-hover: #5b6673;
@@ -106,7 +107,7 @@
   --gbm-header-focus-ring: var(--gbm-focus-ring);
   --gbm-header-input-bg: #ffffff;
   --gbm-header-input-fg: #25313c;
-  --gbm-header-input-placeholder: #5b6673;
+  --gbm-header-input-placeholder: var(--gbm-placeholder);
   --gbm-header-input-border-focus: var(--gbm-action-bg);
 
   /* Status roles */
@@ -795,7 +796,7 @@ body[class*="skin-"] .sidebar-form input[type="text"]:focus {
 }
 
 body[class*="skin-"] .sidebar-form input[type="text"]::placeholder {
-  color: var(--gbm-text-secondary);
+  color: var(--gbm-placeholder);
   opacity: 1;
 }
 
@@ -1799,8 +1800,13 @@ textarea.form-control {
 }
 
 .form-control::placeholder {
-  color: var(--gbm-text-secondary);
+  color: var(--gbm-placeholder);
   opacity: 1;
+}
+
+/* Keep stronger contrast on tinted fields. */
+.form-control:is([readonly], :disabled, .disabled)::placeholder {
+  color: var(--gbm-text-secondary);
 }
 
 .form-control[readonly] {
@@ -2201,6 +2207,10 @@ div.issue-comment-action .octicon {
   font-weight: var(--gbm-weight-semibold);
   line-height: 1.4;
   text-align: left;
+}
+
+table.table > tbody > tr > td.danger {
+  background-color: var(--gbm-error-bg);
 }
 
 table.table > tbody > tr > th {
@@ -3071,7 +3081,7 @@ table.diff-outside th.box-header label {
   align-items: center;
   gap: var(--gbm-space-2);
   margin: 0 4px;
-  color: var(--gbm-text-secondary);
+  color: var(--gbm-text);
   font-size: var(--gbm-list-size);
   font-weight: var(--gbm-weight-regular);
 }

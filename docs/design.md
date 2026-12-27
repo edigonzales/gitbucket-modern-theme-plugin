@@ -31,7 +31,8 @@ Inter Variable is served as WOFF2 with `font-display: swap` and a normal/italic 
 | `--gbm-surface-subtle` | `#f3f5f7` | Toolbars, table headers, code gutter, page wash |
 | `--gbm-surface-neutral` | `#eef1f4` | Neutral badges and quiet fills |
 | `--gbm-text` | `#25313c` | Main text |
-| `--gbm-text-secondary` | `#5b6673` | Metadata and help text |
+| `--gbm-text-secondary` | `#5b6673` | Metadata, help text and placeholder text on tinted controls |
+| `--gbm-placeholder` | `#687481` | Placeholder text on white fields |
 | `--gbm-border-subtle` | `#d9dfe5` | Dividers |
 | `--gbm-border-control` | `#7c8793` | Recognisable control outline |
 | `--gbm-action-bg` / `--gbm-action-bg-hover` / `--gbm-action-bg-pressed` | `#2b5c8a` / `#234e75` / `#1d4162` | Primary action |
@@ -43,7 +44,7 @@ Inter Variable is served as WOFF2 with `font-display: swap` and a normal/italic 
 | `--gbm-header-fg` | `#25313c` | Navigation, icons and carets on the header |
 | `--gbm-header-border` | `#d9dfe5` | Header bottom separator |
 | `--gbm-header-focus-ring` | `#0b5fff` | Focus ring on the light grey header |
-| `--gbm-header-input-bg` / `--gbm-header-input-fg` / `--gbm-header-input-placeholder` | `#ffffff` / `#25313c` / `#5b6673` | Repository search field in the header |
+| `--gbm-header-input-bg` / `--gbm-header-input-fg` / `--gbm-header-input-placeholder` | `#ffffff` / `#25313c` / `#687481` | Repository search field in the header |
 | `--gbm-header-input-border-focus` | `#2b5c8a` | Search field focus border |
 | `--gbm-info-fg` / `bg` | `#245c83` / `#ecf3f9` | Information |
 | `--gbm-success-fg` / `bg` | `#276749` / `#ebf5ef` | Success / open status |
@@ -82,7 +83,7 @@ Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, 
 ## Shell and layout
 
 - The 56 px light grey header has a 1 px separator. The GitBucket mark and wordmark use the text colour (`#25313c`). The wordmark uses Inter at weight 800. A CSS mask uses the local GitBucket SVG for both logo sizes. Navigation links, icons and carets use dark text on light grey with neutral hover and pressed states.
-- The header search field has a white background, dark text and a secondary placeholder. It uses the same focus outline as the clone field. Floating dropdowns remain white surfaces with dark text.
+- The header search field has a white background, dark text and the standard placeholder colour. It uses the same focus outline as the clone field. Floating dropdowns remain white surfaces with dark text.
 - The sidebar is a white column (232 px, a small adaptation from GitBucket's 230 px baseline to keep the existing AdminLTE geometry) with a 1 px separator. Links are 14 px medium-weight, have 40 px rows and 4 px corners.
 - The active sidebar link keeps its light blue fill. A separate rounded bar in the selected text colour (`#2b5c8a`) spans 75% of its height with a 4 px gap. The collapsed sidebar uses a 2 px bar and gap. Horizontal tabs and filters use a light blue fill and blue text without a bottom accent.
 - The standard page uses a white working surface with 24 px vertical / 28 px horizontal content padding. At widths below 768 px the menu toggle, logo and account actions share a single 56 px header, the sidebar becomes an off-canvas panel and the content padding becomes 16 px. The mobile menu slides in over the page; the desktop sidebar-collapse behaviour is retained.
@@ -218,3 +219,7 @@ Use 4 px between a field and supporting text or a visible validation message, 8 
 ### Form typography
 
 Use 16/24 px semibold for form sections and 14/20 px medium for field captions and inline validation messages. Keep choices at 14/20 px regular and explanations at 13/19 px regular on both desktop and mobile. Preserve emphasis on branch names, monospace samples and the larger sign-in page heading. The repository owner and name use definition terms as field captions. Align their separator using the 20 px caption height and the 8 px field gap.
+
+### Form colours
+
+Use the primary text colour for actionable checkbox labels, including file diffs. Keep help and metadata secondary. White fields use the placeholder token, while grey disabled and read-only fields retain the darker secondary text for contrast. Danger cells in settings tables use the same error surface as sign-in alerts.

@@ -344,3 +344,11 @@ Based on `32af52b` with the accumulated theme changes. All three commands exited
 - `node tests/p0-live-css.mjs` verified live CSS refresh, restoration and the native admin toggle. The stylesheet matched its original content after the probe and the theme remained enabled.
 
 Firefox, WebKit and assistive technologies were outside this run.
+
+### Form colours
+
+Checked 63 local routes on both previews in Chromium at 1440, 1024 and 390 CSS px. Compared computed foreground colours (including ::placeholder) with the effective background. The theme measured 4.77:1 for placeholders on white, 5.06:1 on the disabled import field, 12.14:1 for the 18 diff choices per width and 6.05:1 for the database notice and sign-in alert. Checked focused header search and a real failed sign-in separately. Inserted temporary sample text into existing empty field error spans for presentation checks. These are targeted checks, not a full accessibility audit.
+
+[Comparison excerpts](screenshots/compare/form-colours.png) include the database cell at 490 px. [Mobile excerpts](screenshots/compare/form-colours-390.png) use 390 px throughout. Stock GitBucket is on the left.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` (23 passed). Switching repository creation between COPY and EMPTY changed the placeholder and field background together at all three widths.
