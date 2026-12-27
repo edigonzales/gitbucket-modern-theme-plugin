@@ -386,3 +386,11 @@ Compared both previews on 63 routes at 390, 1024 and 1440 CSS px in Chromium. Ch
 Stock is on the left in the [desktop tables](screenshots/compare/tabellen-1024.png), [desktop lists](screenshots/compare/listen-1024.png), [mobile tables](screenshots/compare/tabellen-390.png) and [mobile lists](screenshots/compare/listen-390.png). Local seed timestamps differ between instances.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` (26 passed), then repeated the three affected list and management checks after the final width and counter refinements (3 passed).
+
+### List alignment · 2026-12-27
+
+Based on 92e5af1, Chromium 161.0.8219.4. Resampled 63 local routes at widths of 390, 1024 and 1440 px. At 1440 px the avatar, author and edit icon in the first civic-data issue header shared a centre 22 px below the top. The Wiki heading and Compare Revisions differed by 0.5 px. Checked bounds on eight affected views at 320×760, 390×844, 1024×768 and 1440×900. No page overflow or out-of-bounds table or panel was measured on those views. Checked touch emulation at 390 px for branches, Wiki history, issue detail and accounts. This pass covers Chromium only.
+
+Stock on the left and themed on the right in [desktop headings](screenshots/compare/ausrichtung-1024.png), [desktop actions](screenshots/compare/aktionen-1024.png), [mobile headings](screenshots/compare/ausrichtung-390.png) and [mobile actions](screenshots/compare/aktionen-390.png). The two instances have different seed timestamps.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` (27 passed, exit 0), including the new alignment regression test.

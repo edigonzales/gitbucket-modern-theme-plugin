@@ -241,3 +241,9 @@ On phones, align the watch menu to the left edge of its button. Comparison selec
 Use 14 px for data and 13 px for secondary details and technical identifiers. Preserve 15 px semibold titles and the separate reading and source-code scales. Use 8 px vertical cell padding for compact tables, 10 px for management lists and 12 px for grouped user rows. Give account separators 8 px of space on each side. Keep branch counts together and allow system properties and Wiki history to wrap inside the available width.
 
 The stock red (#fc2929) and orange (#fc5629) swatches use black text and icons. This is a foreground override for those two background colours only. It preserves stored colours and does not evaluate arbitrary custom palettes.
+
+### List alignment
+
+Start issue and pull request metadata at the title's left edge. Keep checkboxes aligned with the first line, even when titles wrap. Centre comment actions and avatars on the author line. Align the Wiki heading to the comparison control, including its 44 px touch target. Leave 4 px after contact icons in account rows.
+
+Keep branch actions together on the right with 8 px gaps, reduced to 6 px on phones to leave room for the branch name. In mobile priority rows, push Edit and Delete to the right while retaining the star and count on the left. Give plugin headings equal horizontal insets.

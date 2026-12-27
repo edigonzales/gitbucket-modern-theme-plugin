@@ -2073,16 +2073,28 @@ div.attachable div.clickable {
 }
 
 .issue-comment-box .panel-heading .avatar-mini {
-  margin-right: 6px;
+  display: block;
+  margin: 0;
+}
+
+.issue-comment-box .panel-heading:has(.username) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-2);
 }
 
 .issue-comment-box .panel-heading .pull-right {
-  margin-top: 2px;
+  display: flex;
+  gap: var(--gbm-space-1);
+  margin-left: auto;
 }
 
 .issue-comment-box .panel-heading .pull-right a {
-  display: inline-block;
-  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gbm-space-1);
   border-radius: var(--gbm-radius-control);
 }
 
@@ -2507,10 +2519,22 @@ table.table-issues td > .issue-title + .label-color {
 }
 
 table.table-issues td > .small.muted {
-  /* GitBucket sets a 2px margin on the metadata inline. */
+  /* Clear the inline indent under the title, including wrapped titles. */
+  margin-left: 0 !important;
   margin-top: var(--gbm-space-1) !important;
   font-size: var(--gbm-meta-size);
   line-height: 1.38461538;
+}
+
+table.table-issues .pull-right.small:has(.issue-comment-count),
+table.table-issues a.issue-comment-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gbm-space-1);
+}
+
+table.table-issues .pull-right.small:has(.issue-comment-count) {
+  gap: var(--gbm-space-2);
 }
 
 table.table-issues td .octicon-issue-opened,
@@ -2532,6 +2556,42 @@ a.issue-title {
 a.issue-title:hover,
 a.issue-title:focus {
   color: var(--gbm-link-hover);
+}
+
+table.branches .branch-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gbm-space-2);
+}
+
+table.branches .branch-action > span {
+  margin-left: 0 !important; /* The gap replaces the inline margin. */
+}
+
+table.branches .branch-action > span,
+table.branches .branch-action > span > a,
+table.branches .count-half {
+  display: flex;
+}
+
+table.branches .count-half:first-child {
+  justify-content: flex-end;
+}
+
+table.branches .branch-action a.label {
+  padding-block: var(--gbm-space-1);
+  line-height: var(--gbm-space-4);
+}
+
+.milestone.row[id^="priority-"] :is(.priority-sort-handle, .priority-default) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.milestone.row[id^="priority-"] .priority-sort-handle {
+  margin: 0 !important; /* Remove the inline drag handle offset. */
+  width: auto;
 }
 
 /* Upstream floats two 90 px counters. Keep them on one line in narrow cells. */
@@ -2628,6 +2688,34 @@ table.branches .branch-details > a {
 table.table-hover:has(a[href*="/admin/users/"]) .avatar-mini,
 table.table:has(#compare) .avatar-mini {
   margin-right: var(--gbm-space-1);
+  vertical-align: -0.35em;
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) :is(.octicon-mail, .octicon-home) {
+  margin-right: var(--gbm-space-1);
+}
+
+table.table:has(#compare) th .pull-left {
+  padding-top: 0 !important; /* Replace the template's inline offset. */
+  line-height: var(--gbm-control-compact-min-height);
+}
+
+.panel-heading:has(.uninstall-plugin) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gbm-space-2);
+  padding-block: 6px;
+}
+
+.panel-heading:has(.uninstall-plugin) form {
+  order: 1;
+}
+
+.panel-heading .uninstall-plugin {
+  /* The template positions the button relative to the stock heading. */
+  top: auto !important;
+  left: auto !important;
 }
 
 table:has(> tbody > tr > td > .octicon-git-commit) td {
@@ -2700,6 +2788,19 @@ table.table-issues tr:is([id^="label-row-"], [id^="priority-row-"]) > td:has(> .
 
   table.branches > tbody > tr > td {
     padding-inline: var(--gbm-space-2);
+  }
+
+  .milestone.row[id^="priority-"] > div:last-child {
+    margin-left: auto;
+  }
+
+  table.branches .branch-action {
+    gap: 6px;
+  }
+
+  table.branches td.text-right {
+    width: 1%;
+    white-space: nowrap;
   }
 
   table.branches td.branch-details {
@@ -4391,6 +4492,10 @@ div.wiki-sidebar-dotted {
 }
 
 @media (pointer: coarse) {
+  table.table:has(#compare) th .pull-left {
+    line-height: var(--gbm-touch-target-min-size);
+  }
+
   #repository-url {
     height: var(--gbm-touch-target-min-size);
   }

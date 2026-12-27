@@ -456,6 +456,33 @@ test('keeps management names, counts and actions legible at narrow widths', asyn
   await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
 });
 
+test('aligns list details, comment actions and branch controls', async ({ page }) => {
+  await prepareAdminPage(page);
+  for (const width of [390, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await waitForPage(page, '/datenwerkstatt/civic-data/issues');
+    const issue = page.locator('td:has(> a.issue-title)').first();
+    const title = (await issue.locator('a.issue-title').boundingBox())!;
+    const details = (await issue.locator('.small.muted').boundingBox())!;
+    expect(Math.abs(title.x - details.x)).toBeLessThanOrEqual(1);
+
+    for (const [path, selector] of [
+      ['/datenwerkstatt/civic-data/issues/1', '.issue-comment-box .panel-heading:first-child :is(.username, .octicon-pencil)'],
+      ['/datenwerkstatt/civic-data/branches', '.branch-action :is(.label, .octicon-trashcan)'],
+      ['/mira/sql-katas/wiki/Home/_history', 'table:has(#compare) th :is(.pull-left, #compare)'],
+    ]) {
+      await waitForPage(page, path);
+      const centres = await page.locator(selector).evaluateAll(elements => elements.slice(0, 2).map(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.y + rect.height / 2;
+      }));
+      expect(centres, path).toHaveLength(2);
+      expect(Math.abs(centres[0] - centres[1]), path).toBeLessThanOrEqual(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
 test('keeps management tables compact and readable on phones', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await prepareAdminPage(page);
