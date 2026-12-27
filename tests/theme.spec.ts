@@ -907,6 +907,29 @@ test('centres the collapsed logo and repository icons even when hovering a count
   await expect(page.locator('.logo-lg')).toBeVisible();
 });
 
+test('separates save confirmations from hints and branch warnings', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/mira/sql-katas/find/main');
+  const info = page.locator('.alert-info').first();
+  await expect(info).toHaveCSS('font-size', '14px');
+  await expect(info).toHaveCSS('line-height', '20px');
+  await expect(info).toHaveCSS('padding', '12px 16px');
+  await expect(info).toHaveCSS('color', 'rgb(36, 92, 131)');
+  await waitForPage(page, '/mira/sql-katas/settings/branches/main');
+  const saved = page.locator('#saved-info');
+  await expect(saved).toBeHidden();
+  await expect(saved).toHaveCSS('background-color', 'rgb(235, 245, 239)');
+  await expect(saved).toHaveCSS('color', 'rgb(39, 103, 73)');
+  const warning = page.locator('.alert-warning').first();
+  await expect(warning).toHaveCSS('margin-top', '8px');
+  await expect(warning).toHaveCSS('color', 'rgb(138, 87, 0)');
+  await waitForPage(page, '/datenwerkstatt/civic-data/pull/3');
+  const indicator = page.locator('#merge-pull-request .merge-indicator-success');
+  await expect(indicator).toHaveCSS('background-color', 'rgb(39, 103, 73)');
+  await expect(indicator).toHaveCSS('margin-right', '12px');
+  await expect(indicator.locator('..')).toHaveCSS('padding', '12px 16px');
+});
+
 test('distinguishes captions, choices, help and validation messages', async ({ page }) => {
   await prepareViewerPage(page);
   const typography = async (selector: string, size: number, weight: number, height: number) => {

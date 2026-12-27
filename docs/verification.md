@@ -360,3 +360,11 @@ Compared 63 routes on each local GitBucket instance at 390, 1024 and 1440 CSS px
 [1024 px comparison](screenshots/compare/form-errors-1024.png) and [390 px comparison](screenshots/compare/form-errors-390.png) show stock GitBucket on the left.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (23 passed).
+
+### Status messages
+
+Surveyed 63 local routes on both instances in Chromium at 390, 1024 and 1440 CSS px. The themed file finder notice measured 14/20 px with 12 px vertical and 16 px horizontal padding at all widths. Its mobile height fell from 122 to 86 px. Checked the merge status on the seeded pull request. See [1024 px comparison](screenshots/compare/notices-1024.png) and [390 px comparison](screenshots/compare/notices-390.png), stock GitBucket on the left.
+
+Revealed the existing hidden branch protection confirmation and warning in the browser. The site notice is a template-based example. Tested temporary dismissible info notices at the positions used by the GitBucket templates in system settings, repository settings, default branch, account, group and both webhook panels. All seven used the green palette. These checks verify presentation without submitting settings changes or triggering actual save events.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (24 passed). Confirmed an 8 px gap before the branch warning and no page overflow in the compared states at all three widths.

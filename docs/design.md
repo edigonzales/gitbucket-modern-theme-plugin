@@ -223,3 +223,9 @@ Use 16/24 px semibold for form sections and 14/20 px medium for field captions. 
 ### Form colours
 
 Use the primary text colour for actionable checkbox labels, including file diffs. Keep help and metadata secondary. White fields use the placeholder token, while grey disabled and read-only fields retain the darker secondary text for contrast. Danger cells in settings tables use the same error surface as sign-in alerts.
+
+### Status messages
+
+Use 14/20 px regular for alerts with 12 px vertical and 16 px horizontal padding and 16 px after standalone notices. Leave 8 px between the branch help text and its nested warning. Merge status uses a 14 px semibold title, 13/19 px secondary explanation and a 12 px gap after the indicator.
+
+GitBucket 4.48 uses the same info helper for different outcomes. Use success green for the dedicated branch protection confirmation and dismissible notices immediately before recognised settings forms or panels (system, repository, default branch, profile, group and webhooks). Keep ordinary notices blue, including the file finder and site announcements. This relies on the structure of the surrounding page. CSS cannot classify arbitrary message text.
