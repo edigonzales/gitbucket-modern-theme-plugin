@@ -378,3 +378,11 @@ Checked visible Bootstrap dropdown triggers on 63 routes by temporarily opening 
 Stock GitBucket appears on the left in the [desktop dialogs](screenshots/compare/dialoge-1440.png), [mobile dialogs](screenshots/compare/dialoge-390.png), [desktop menus](screenshots/compare/popups-1440.png) and [mobile menus](screenshots/compare/popups-390.png).
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (25 passed).
+
+### Table and list comparison
+
+Compared both previews on 63 routes at 390, 1024 and 1440 CSS px in Chromium. Checked themed table and list bounds at 320, 360, 390, 414, 768, 1024 and 1440 px. No measured data table crossed the right viewport edge. Long diffs retain their own scrolling area. The first themed user row at 390 px measured 139 px, the Wiki revision 38 px and label rows 49 px. System properties fit the 358 px content area. Row heights depend on the text and dates in the fixtures.
+
+Stock is on the left in the [desktop tables](screenshots/compare/tabellen-1024.png), [desktop lists](screenshots/compare/listen-1024.png), [mobile tables](screenshots/compare/tabellen-390.png) and [mobile lists](screenshots/compare/listen-390.png). Local seed timestamps differ between instances.
+
+Ran `npm run test:theme -- tests/theme.spec.ts` (26 passed), then repeated the three affected list and management checks after the final width and counter refinements (3 passed).

@@ -235,3 +235,9 @@ GitBucket 4.48 uses the same info helper for different outcomes. Use success gre
 Fork, tag and webhook dialogs use 16/22 px semibold titles, 14/20 px body text, 12 px vertical header padding and 16 px content padding. Reserve a 44 px close target. Allow the fork action to wrap below the title and keep an 8 px gap between avatars and names. Facebox centres independently of the initial viewport width.
 
 On phones, align the watch menu to the left edge of its button. Comparison selectors wrap independently. The comparison toolbar bounds the menu and CSS anchor positioning follows the open button. Browsers without anchor positioning use the left edge of the toolbar. Keep 8 × 12 px padding in header menu rows, a 44 px minimum touch target, and the existing tooltip and autocomplete scales. Calendar selection uses the action colour and neighbouring months use secondary text.
+
+### Table density and contrast
+
+Use 14 px for data and 13 px for secondary details and technical identifiers. Preserve 15 px semibold titles and the separate reading and source-code scales. Use 8 px vertical cell padding for compact tables, 10 px for management lists and 12 px for grouped user rows. Give account separators 8 px of space on each side. Keep branch counts together and allow system properties and Wiki history to wrap inside the available width.
+
+The stock red (#fc2929) and orange (#fc5629) swatches use black text and icons. This is a foreground override for those two background colours only. It preserves stored colours and does not evaluate arbitrary custom palettes.

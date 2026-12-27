@@ -78,6 +78,7 @@
   --gbm-tertiary-hover: #d9dfe5;
   --gbm-tertiary-pressed: #cdd5dd;
   --gbm-text: #25313c;
+  --gbm-badge-ink: #000000;
   --gbm-text-secondary: #5b6673;
   --gbm-placeholder: #687481;
   --gbm-border-subtle: #d9dfe5;
@@ -2533,8 +2534,186 @@ a.issue-title:focus {
   color: var(--gbm-link-hover);
 }
 
+/* Upstream floats two 90 px counters. Keep them on one line in narrow cells. */
+table.branches .a-b-count-widget {
+  display: flex;
+  justify-content: center;
+}
+
+table.branches .a-b-count-widget > .count-half {
+  width: auto;
+  flex: 1;
+}
+
 table.branches .a-b-count-widget > .count-half:last-child {
   border-left-color: var(--gbm-border-subtle);
+}
+
+/* Data tables and settings lists. Keep prose, editors and diffs independent. */
+#tab-system > table.table :is(th, td),
+table.table:has(#compare) > tbody > tr > td,
+#new-field-table + table.table > tbody > tr > :is(th, td),
+#tree-finder-results > tbody > tr > td {
+  padding: var(--gbm-space-2) var(--gbm-space-3);
+  overflow-wrap: anywhere;
+}
+
+#tab-system > table.table,
+table.table:has(#compare),
+#new-field-table + table.table,
+table.table-hover:has(a[href*="/admin/users/"]),
+.system-settings-title + ul,
+.panel > table.fill-width:has(.octicon-commit),
+table:has(> tbody > tr > td > .octicon-git-commit) {
+  font-size: var(--gbm-list-size);
+  line-height: 1.42857143;
+}
+
+#tab-system > table.table :is(th, td),
+table.table:has(#compare) > tbody > tr > td,
+table.table-hover:has(a[href*="/admin/users/"]) td {
+  line-height: 1.42857143;
+}
+
+#tab-system > table.table th,
+#new-field-table + table.table th,
+table.branches > thead > tr > th,
+table.table-issues :is(#label-row-header, #priority-row-header) th {
+  padding: var(--gbm-space-2) var(--gbm-space-3);
+  color: var(--gbm-text-secondary);
+  font-weight: var(--gbm-weight-semibold);
+  line-height: 1.42857143;
+}
+
+#tab-system > table.table {
+  table-layout: fixed;
+}
+
+#tab-system > table.table th:first-child {
+  width: min(50%, 14rem);
+}
+
+#tab-system > table.table th {
+  white-space: normal;
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) td {
+  padding: var(--gbm-space-3);
+  overflow-wrap: anywhere;
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) hr {
+  margin-block: var(--gbm-space-2);
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) td > div:has(> hr, > .muted),
+table.table:has(#compare) td .muted,
+.panel:has(> table.fill-width .octicon-commit) + div > .muted {
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
+  color: var(--gbm-text-secondary);
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) td > div:has(> .muted),
+.system-settings-title + ul > li + li {
+  margin-top: var(--gbm-space-1);
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) .pull-right a,
+.milestone.row :is(a[onclick], .milestone-menu a),
+table.branches .branch-details > a {
+  font-weight: var(--gbm-weight-medium);
+}
+
+table.table-hover:has(a[href*="/admin/users/"]) .avatar-mini,
+table.table:has(#compare) .avatar-mini {
+  margin-right: var(--gbm-space-1);
+}
+
+table:has(> tbody > tr > td > .octicon-git-commit) td {
+  padding: 10px var(--gbm-space-3);
+  overflow-wrap: anywhere;
+}
+
+table:has(> tbody > tr > td > .octicon-git-commit) .monospace {
+  font-size: var(--gbm-code-size);
+  line-height: var(--gbm-code-height);
+}
+
+.panel > table.fill-width:has(.octicon-commit) td {
+  padding: var(--gbm-space-1);
+  overflow-wrap: anywhere;
+}
+
+table.branches > tbody > tr > td {
+  padding-block: 10px;
+}
+
+table.branches .branch-meta,
+table.branches .branch-meta .muted-link,
+table.table-hover .simplified-path,
+.table td:has(.commit-avatar-image) a.button-link,
+table.table-issues th a.button-link:not(.selected) {
+  color: var(--gbm-text-secondary);
+}
+
+table.table-issues a.issue-comment-count,
+table.branches .count-value {
+  font-size: var(--gbm-meta-size);
+  line-height: 1.38461538;
+  font-variant-numeric: tabular-nums;
+}
+
+table.branches .count-value,
+table.table-issues th a.button-link.selected {
+  color: var(--gbm-text);
+}
+
+/* These two stock swatches use white inline text with insufficient contrast. */
+:is(.label-color, .issue-label, .issue-priority, .milestone.row span):is(
+  [style*="background-color: #fc2929" i], [style*="background-color: #fc5629" i]
+) {
+  color: var(--gbm-badge-ink) !important;
+}
+
+.milestone.row span:is([style*="background-color: #fc2929" i], [style*="background-color: #fc5629" i]) > i {
+  color: inherit !important;
+}
+
+table.table-issues tr:is([id^="label-row-"], [id^="priority-row-"]) > td:has(> .milestone.row) {
+  padding-block: 10px !important; /* The template sets 15 px inline. */
+}
+
+@media (max-width: 767px) {
+  table.table-issues tr:is([id^="label-row-"], [id^="priority-row-"]) > td:has(> .milestone.row),
+  table.table:has(#compare) > tbody > tr > td {
+    padding-inline: var(--gbm-space-2);
+  }
+
+  table.table:has(#compare) td:nth-child(2) {
+    width: 38% !important; /* Release the inline 200 px author column. */
+  }
+
+  .milestone.row[id^="label-"] {
+    column-gap: var(--gbm-space-3);
+  }
+
+  table.branches > tbody > tr > td {
+    padding-inline: var(--gbm-space-2);
+  }
+
+  table.branches td.branch-details {
+    width: 54%;
+    overflow-wrap: anywhere;
+  }
+
+  table.branches td.branch-a-b-count {
+    width: 21%;
+  }
+
+  table:has(> tbody > tr > td > .octicon-git-commit) td {
+    padding-inline: var(--gbm-space-1);
+  }
 }
 
 /* The merge actions have an inline separator. */

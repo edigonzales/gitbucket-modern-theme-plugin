@@ -444,9 +444,44 @@ test('keeps management names, counts and actions legible at narrow widths', asyn
       }
     }
   }
+  await page.setViewportSize({ width: 320, height: 844 });
+  await waitForPage(page, '/datenwerkstatt/civic-data/branches');
+  const counts = page.locator('.a-b-count-widget').first().locator('.count-value');
+  await expect(counts).toHaveCount(2);
+  expect((await counts.first().boundingBox())!.y).toBe((await counts.last().boundingBox())!.y);
+  const table = (await page.locator('table.branches').boundingBox())!;
+  expect(table.x + table.width).toBeLessThanOrEqual(320);
   await waitForPage(page, '/mira/sql-katas/branches');
   await expect(page.locator('.branch-details > a').first()).toHaveCSS('font-size', '14px');
   await expect(page.locator('.branch-meta').first()).toHaveCSS('font-size', '13px');
+});
+
+test('keeps management tables compact and readable on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepareAdminPage(page);
+  const properties = page.locator('#tab-system > table.table');
+  await expect(properties.locator('th').first()).toHaveCSS('font-weight', '600');
+  await expect(properties.locator('td').first()).toHaveCSS('font-size', '14px');
+  expect(await properties.evaluate(t => t.offsetWidth <= t.parentElement!.clientWidth)).toBe(true);
+  await waitForPage(page, '/admin/users');
+  const account = page.locator('td:has(a[href$="/_edituser"])').first();
+  await expect(account).toHaveCSS('font-size', '14px');
+  await expect(account.locator('hr')).toHaveCSS('margin-top', '8px');
+  await expect(account.locator('div:has(> hr)')).toHaveCSS('font-size', '13px');
+  await waitForPage(page, '/mira/sql-katas/wiki/Home/_history');
+  await expect(page.locator('table:has(#compare) td .muted').first()).toHaveCSS('font-size', '13px');
+  for (const list of ['labels', 'priorities']) {
+    await waitForPage(page, '/datenwerkstatt/civic-data/issues/' + list);
+    const cell = page.locator('td:has(> .milestone.row)').first();
+    await expect(cell).toHaveCSS('padding-top', '10px');
+    const badge = cell.locator('span[style*="#fc2929"]').first();
+    await expect(badge).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(badge.locator('i')).toHaveCSS('color', 'rgb(0, 0, 0)');
+    if (list === 'labels') {
+      const documentation = page.locator('a[id^="label-row-content-"] > span').filter({ hasText: 'documentation' });
+      expect(await documentation.evaluate(el => el.offsetHeight)).toBeLessThanOrEqual(32);
+    }
+  }
 });
 
 test('separates independent actions and shares Markdown button borders', async ({ page }) => {
