@@ -430,3 +430,13 @@ Based on 6c39555. Resampled 63 routes at 390, 1024 and 1440 px in Chromium 161.0
 Stock appears on the left of the [mobile widths](screenshots/compare/layout-width.png), [mobile spacing](screenshots/compare/layout-spacing.png) and [desktop comparison](screenshots/compare/layout-desktop.png).
 
 Ran `npm run test:theme -- tests/theme.spec.ts -g "aligns discussions|wraps navigation|core repository|mobile dialogs|repository settings|form captions|responsive pages"` (7 passed, exit 0).
+
+### Final responsive review · 2026-12-27
+
+Based on c1863d6 with local changes, Playwright 1.66.1 and Chromium 161.0.8219.4. The sibling infra smoke test passed 23 checks. Compared 63 routes plus one sidebar state on both preview servers at 1440×900 and 390×844 (touch emulation). No document-level horizontal overflow measured on any of the 63 themed routes at either width. See [desktop PR](screenshots/compare/final-desktop.png) and [mobile title, forms and Blame](screenshots/compare/final-mobile.png), stock on the left.
+
+Checked Blame line alignment at widths 320, 390, 704, 768, 991, 1024 and 1440 px. The test file's two annotations began within 1 px of their respective code lines. Verified horizontal code scrolling, the file list edge at both scroll limits, its absence on a fitting list at 704 px, and issue edit/cancel. Other browser engines and physical devices were not tested.
+
+After adjusting the tablet breakpoint and the scroll cue, ran `npm run test:theme -- tests/theme.spec.ts -g 'keeps annotations aligned|keeps responsive pages|aligns discussions|wraps navigation' --output=/tmp/gb-final-layout-tests` (4 passed, exit 0).
+
+Ran `npm run test:theme -- tests/theme.spec.ts` during the review (32 passed, exit 0).

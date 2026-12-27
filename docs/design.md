@@ -269,3 +269,9 @@ Use the same Octicons 4 optical offsets in both sidebar states. Move the reposit
 Keep 28 px horizontal gutters on desktop, 20 px from 768 through 991 px and 16 px on phones. The compare view places its result outside the main content element, so its wrapper supplies the shared gutter. Discussion and account columns keep their interior gap on desktop and use the entire content width when stacked. Limit the standalone repository creation form and its heading to a centred 880 px content column.
 
 Separate page tabs and their content by 16 px. Use 16 px around the issue, Wiki and commit comment dividers. Preserve the larger gaps between diffs and the compact editor tabs.
+
+### Narrow repository views
+
+Up to 991 px, keep Blame annotations beside a separately scrollable code column. GitBucket calculates row offsets from the code, so the shared container provides the positioning context. Short annotations scroll within their line span and expand on hover or keyboard focus. Keep issue, pull request and commit actions above the title and leave 8 px before the next row. Limit milestone and webhook controls to the available width and keep the native 500 px maximum. On desktop, use 16 px above and below the metadata dividers in discussions.
+
+The mobile file list uses a scroll-driven gradient at the right edge. It fades over the last tenth of the horizontal scroll range. Browsers without scroll-driven animations retain the scrollable table without the cue.

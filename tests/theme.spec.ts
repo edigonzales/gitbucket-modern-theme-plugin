@@ -1371,10 +1371,13 @@ test('keeps responsive pages usable with internal scrolling and an opening mobil
         await expect(fileTable).toBeVisible();
         expect(await fileTable.evaluate((element) => getComputedStyle(element).overflowX)).toBe('auto');
         expect(await fileTable.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+        const edgeOpacity = () => fileTable.evaluate(el => getComputedStyle(el, '::after').opacity);
+        await expect.poll(edgeOpacity).toBe('1');
         await fileTable.evaluate((element) => {
-          element.scrollLeft = 160;
+          element.scrollLeft = element.scrollWidth;
         });
         await expect.poll(() => fileTable.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+        await expect.poll(edgeOpacity).toBe('0');
       }
 
       await waitForPage(page, '/datenwerkstatt/civic-data/pull/3/files');
@@ -1432,5 +1435,50 @@ test('renders the displayed theme surface in the real admin page', async ({ brow
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   } finally {
     await context.close();
+  }
+});
+
+test('keeps annotations aligned, fields inside panels and actions clear of titles', async ({ page }) => {
+  await prepareViewerPage(page);
+  const repo = '/datenwerkstatt/civic-data';
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await waitForPage(page, repo + '/blame/main/README.md');
+    await expect(page.locator('.blame-info').first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const offsets = await page.evaluate(() => {
+      const lines = document.querySelectorAll('.blame-sep');
+      return [...document.querySelectorAll('.blame-info')].map((info, i) =>
+        Math.abs(info.getBoundingClientRect().top - lines[i].getBoundingClientRect().top));
+    });
+    expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
+    if (width < 768) {
+      expect(await page.locator('pre.blob').evaluate(el => {
+        el.scrollLeft = 80;
+        return el.scrollLeft;
+      })).toBeGreaterThan(0);
+    }
+    for (const [path, fields] of [
+      [repo + '/issues/milestones/new', '#title, #description'],
+      ['/mira/sql-katas/settings/hooks/new', '#url, #ctype, #token'],
+    ]) {
+      await waitForPage(page, path);
+      await expect(page.locator(fields)).toHaveCount(fields.split(',').length);
+      for (const field of await page.locator(fields).all()) {
+        expect(await field.evaluate(el => el.getBoundingClientRect().right <=
+          Math.min(innerWidth, el.closest('fieldset')!.getBoundingClientRect().right))).toBe(true);
+      }
+    }
+    if (width < 992) {
+      expect(await page.locator('#test-hook').evaluate(el =>
+        el.getBoundingClientRect().top - document.querySelector('#url')!.getBoundingClientRect().bottom)).toBe(8);
+    }
+    await waitForPage(page, repo + '/issues/1');
+    if (width < 992) {
+      expect(await page.locator('#show-title').evaluate(el =>
+        el.getBoundingClientRect().top >= document.querySelector('#edit')!.getBoundingClientRect().bottom)).toBe(true);
+    } else if (width >= 992) {
+      await expect(page.locator('.col-md-3 hr').first()).toHaveCSS('margin-top', '16px');
+    }
   }
 });
