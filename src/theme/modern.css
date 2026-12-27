@@ -1469,6 +1469,20 @@ a.btn.btn-success:is([href$="/wiki/_new"], [href$="/compare"]) {
   vertical-align: baseline;
 }
 
+/* Align compact inline surfaces with the surrounding Inter text.
+   Keep standalone branch badges and sidebar counters on their own axes. */
+.nav-pills .badge,
+.nav-tabs .badge,
+#show-pages-index .badge,
+table.table-issues td .label-color.small {
+  vertical-align: 1.5px;
+}
+
+span.label.issue-status,
+.box-header .label-default {
+  vertical-align: 2px;
+}
+
 .badge,
 #show-pages-index .badge {
   background-color: var(--gbm-surface-neutral);
@@ -2506,6 +2520,12 @@ table.branches .branch-meta,
   max-width: 100%;
   /* The stock inline badge uses 8px padding on all sides. */
   padding-block: var(--gbm-space-1) !important;
+}
+
+/* Centre the painted Octicons without moving the swatch or its link. */
+.milestone.row :is([id^="label-row-content-"], [id^="priority-row-content-"]) > span > :is(.octicon-tag, .octicon-flame) {
+  position: relative;
+  top: 1px;
 }
 
 @media (max-width: 767px) {

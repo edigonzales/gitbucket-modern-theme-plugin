@@ -402,3 +402,9 @@ Compared the two local previews on 63 routes and repeated the themed measurement
 Stock on the left in the [issue comparisons](screenshots/compare/badges-final.png), [status and Wiki comparisons](screenshots/compare/status-final.png) and [desktop comparisons](screenshots/compare/badges-desktop-final.png). Wiki uses a desktop crop because its page index is hidden on phones. The preview databases have different fixture dates.
 
 Ran `npm run test:theme -- tests/theme.spec.ts -g "counters, compact|management|list typography|collapsed logo|aligns list details|pull request filters|core repository|responsive pages"` (9 passed, exit 0).
+
+### Inline badge alignment · 2026-12-27
+
+Compared Chromium 161.0.8219.4 on the two local previews, based on f0b8272. At 390, 1024 and 1440 px the measured centre of the first issue filter count, inline issue label, issue status, file size and PR tab count matched the adjacent text range within 0.01 CSS px. The desktop Wiki counter matched at 1024 and 1440 px. Stock offsets ranged from 1.5 to 2.02 px. Inspected [enlarged desktop crops](screenshots/compare/badge-alignment.png) with stock on the left. No other browser engines tested.
+
+Ran `npm run test:theme -- tests/theme.spec.ts -g "counters, compact|management|collapsed logo|aligns list details|responsive pages"` (6 passed, exit 0).

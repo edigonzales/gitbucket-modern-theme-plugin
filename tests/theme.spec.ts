@@ -464,6 +464,17 @@ test('keeps counters, compact labels and status badges on their respective scale
     await waitForPage(page, base + 'issues');
     const active = page.locator('.nav-pills .active .badge').first();
     await expect(active).toHaveCSS('color', 'rgb(43, 92, 138)');
+    const offset = await active.evaluate(badge => {
+      const text = Array.from(badge.parentElement!.childNodes).find(
+        node => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+      )!;
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const label = range.getBoundingClientRect();
+      const box = badge.getBoundingClientRect();
+      return box.y + box.height / 2 - label.y - label.height / 2;
+    });
+    expect(Math.abs(offset)).toBeLessThanOrEqual(0.5);
     await expect(active).toHaveCSS('height', '20px');
     await expect(page.locator('td .label-color.small').first()).toHaveCSS('height', '20px');
     await waitForPage(page, base + 'issues/1');
@@ -530,6 +541,7 @@ test('keeps management tables compact and readable on phones', async ({ page }) 
     const badge = cell.locator('span[style*="#fc2929"]').first();
     await expect(badge).toHaveCSS('color', 'rgb(0, 0, 0)');
     await expect(badge.locator('i')).toHaveCSS('color', 'rgb(0, 0, 0)');
+    await expect(badge.locator('i')).toHaveCSS('top', '1px');
     if (list === 'labels') {
       const documentation = page.locator('a[id^="label-row-content-"] > span').filter({ hasText: 'documentation' });
       expect(await documentation.evaluate(el => el.offsetHeight)).toBeLessThanOrEqual(32);

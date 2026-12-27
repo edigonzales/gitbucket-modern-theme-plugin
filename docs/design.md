@@ -251,3 +251,7 @@ Keep branch actions together on the right with 8 px gaps, reduced to 6 px on pho
 ### Badges and counts
 
 Counters, file sizes and issue labels use 12 px medium text on a 16 px line with 2 px vertical padding. Keep 4 px between stacked labels. Allow long names to wrap. Branch and issue states use 12 px semibold with 4 px vertical padding. Management swatches retain their 14 px type and 28 px single-line height. Keep repository colours and the separate expanded and collapsed sidebar geometry. Active tab and filter counters use the selection foreground on white. The Wiki count uses the same neutral palette as inactive tabs.
+
+### Inline badge alignment
+
+Raise tab, filter and Wiki counters and inline issue labels by 1.5 CSS px relative to the baseline. Issue status and file size use 2 px. Move only the tag and flame glyphs in management swatches down 1 px for optical centring. Keep sidebar and branch geometry independent.
