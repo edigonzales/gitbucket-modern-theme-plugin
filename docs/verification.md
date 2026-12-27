@@ -422,3 +422,11 @@ Repeated `npm run test:theme -- tests/theme.spec.ts -g "wraps navigation|active 
 Based on c0f3bb5, Chromium 161.0.8219.4. Repeated icon measurements on 63 routes at 390, 1024 and 1440 px. On six affected pages checked repository heading alignment and page overflow with touch emulation at 320, 390, 1024 and 1440 px. No horizontal page overflow on those fixtures. Compared [navigation](screenshots/compare/icons-nav.png), [priority and status icons](screenshots/compare/icons-state.png) and [mobile views](screenshots/compare/icons-mobile.png), stock on the left. Other browser engines were not checked.
 
 Ran `npm run test:theme -- tests/theme.spec.ts -g "repository glyphs|collapsed logo|management tables|counters, compact|core repository|native choices|touch toolbars"` (7 passed, exit 0).
+
+### Page geometry · 2026-12-27
+
+Based on 6c39555. Resampled 63 routes at 390, 1024 and 1440 px in Chromium 161.0.8219.4. Checked nine affected routes at 320, 390, 768, 991, 992, 1024 and 1440 px for page overflow and right edges of panels and forms. No measured overflow on those fixtures. At 390 px the issue and PR discussion panels, account fields and comparison diffs measured 358 px. At 1440 px the new repository form measured 880 px and was centred. The Wiki index and article began at the same height. Other browser engines were not tested.
+
+Stock appears on the left of the [mobile widths](screenshots/compare/layout-width.png), [mobile spacing](screenshots/compare/layout-spacing.png) and [desktop comparison](screenshots/compare/layout-desktop.png).
+
+Ran `npm run test:theme -- tests/theme.spec.ts -g "aligns discussions|wraps navigation|core repository|mobile dialogs|repository settings|form captions|responsive pages"` (7 passed, exit 0).

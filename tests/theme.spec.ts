@@ -395,6 +395,36 @@ test('distinguishes active navigation from keyboard and field focus', async ({ p
   expect(marker).toEqual({ color: await sidebar.evaluate(link => getComputedStyle(link).color), gap: 4, height: 30 });
 });
 
+test('aligns discussions, compare results and account fields to the page gutters', async ({ page }) => {
+  await prepareAdminPage(page);
+  for (const width of [390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const gutter = width < 768 ? 16 : width < 992 ? 20 : 28;
+    const left = width < 768 ? gutter : 232 + gutter;
+    for (const [path, selector] of [
+      ['/datenwerkstatt/civic-data/issues/1', '.issue-comment-box'],
+      ['/datenwerkstatt/civic-data/pull/3', '#comment-list .issue-comment-box'],
+      ['/datenwerkstatt/civic-data/compare/main...feature/parcel-metrics', 'table.diff-outside'],
+      ['/admin/users/_newuser', 'form .col-md-6 fieldset'],
+    ]) {
+      await waitForPage(page, path);
+      const box = (await page.locator(selector).first().boundingBox())!;
+      expect(box.x, path).toBeCloseTo(left);
+      if (width < 992 || selector === 'table.diff-outside') {
+        expect(box.x + box.width, path).toBeCloseTo(width - gutter);
+      }
+      if (path.endsWith('/pull/3')) {
+        const tabs = (await page.locator('#pullreq-tab').boundingBox())!;
+        expect(box.y - tabs.y - tabs.height).toBeCloseTo(16);
+      }
+    }
+    await waitForPage(page, '/new');
+    const form = (await page.locator('form[action="/new"]').boundingBox())!;
+    expect(form.width).toBe(Math.min(880, width - 2 * gutter));
+    expect(form.x + form.width / 2).toBe(width / 2);
+  }
+});
+
 test('wraps navigation without losing tabs or touch targets', async ({ browser }) => {
   const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
   try {

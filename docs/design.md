@@ -263,3 +263,9 @@ Use 12 px horizontal padding and 4 px gaps for desktop tabs and filters. Reduce 
 ### Icon alignment and colour
 
 Use the same Octicons 4 optical offsets in both sidebar states. Move the repository and fork glyphs 3 px right inside their existing boxes. Only the desktop repository heading needs a 2 px vertical correction. Add 4 px between the diff icon and short ID and before commit-option text. Use secondary text for repository, Wiki and diff icons and the success foreground for the positive merge check and its message. Use 18 px priority stars with neutral and selection colours.
+
+### Page gutters and vertical spacing
+
+Keep 28 px horizontal gutters on desktop, 20 px from 768 through 991 px and 16 px on phones. The compare view places its result outside the main content element, so its wrapper supplies the shared gutter. Discussion and account columns keep their interior gap on desktop and use the entire content width when stacked. Limit the standalone repository creation form and its heading to a centred 880 px content column.
+
+Separate page tabs and their content by 16 px. Use 16 px around the issue, Wiki and commit comment dividers. Preserve the larger gaps between diffs and the compact editor tabs.

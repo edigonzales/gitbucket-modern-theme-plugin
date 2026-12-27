@@ -172,6 +172,8 @@
   /* Layout and elevation */
   --gbm-header-height: 56px;
   --gbm-sidebar-width: 232px;
+  --gbm-page-gutter: 28px;
+  --gbm-form-width: 880px;
   --gbm-shadow-floating: 0 10px 30px rgba(37, 49, 60, 0.16), 0 2px 6px rgba(37, 49, 60, 0.08);
   --gbm-shadow-none: none;
 
@@ -367,9 +369,79 @@ summary:focus-visible,
 }
 
 .content-wrapper > .content {
-  padding: var(--gbm-space-6) 28px var(--gbm-space-10);
+  padding: var(--gbm-space-6) var(--gbm-page-gutter) var(--gbm-space-10);
   color: var(--gbm-text);
   font-size: 1rem;
+}
+
+/* Compare renders the form, summary and diffs as siblings of .content.
+   Give their common parent the gutter once, including the empty result. */
+.content-wrapper:has(> .content > .pullreq-info) {
+  padding-inline: var(--gbm-page-gutter);
+}
+
+.content-wrapper:has(> .content > .pullreq-info) > .content {
+  padding-inline: 0;
+  padding-bottom: var(--gbm-space-4);
+  min-height: 0;
+}
+
+/* Standalone repository creation has no sidebar. Keep the title and form
+   on the same axis while allowing the existing gutters on narrow screens. */
+.main-center > .content:has(> form[action="/new"]) {
+  max-width: calc(var(--gbm-form-width) + 2 * var(--gbm-page-gutter));
+  margin-inline: auto;
+}
+
+.main-center > .content:has(> form[action="/new"]) > h2 {
+  margin-bottom: var(--gbm-space-2);
+}
+
+/* GitBucket's discussion and account columns lack Bootstrap's negative
+   outer margins. Keep the interior gutter only while columns are adjacent. */
+.content-wrapper :is(.content > div, form > .row, form > .row-fluid) > :is(.col-md-9, .col-md-5, .col-md-6:first-child) {
+  padding-left: 0;
+  padding-right: var(--gbm-column-inset, 15px);
+}
+
+.content-wrapper :is(.content > div, form > .row, form > .row-fluid) > :is(.col-md-3, .col-md-7, .col-md-6:last-child) {
+  padding-right: 0;
+  padding-left: var(--gbm-column-inset, 15px);
+}
+
+@media (max-width: 991px) {
+  .content-wrapper {
+    --gbm-column-inset: 0px;
+  }
+}
+
+/* Override GitBucket's inline page-tab spacing, leaving editors alone. */
+.content > .nav-tabs:not(:has(+ .tab-content)) {
+  margin-bottom: var(--gbm-space-4) !important;
+}
+
+.content > .nav-tabs + .tab-content,
+.content > form > #settings-tab + .tab-content {
+  padding-top: var(--gbm-space-4) !important;
+}
+
+.content > .headbar + h4 {
+  margin-top: var(--gbm-space-4);
+}
+
+.content:has(> div > .issue-status) > hr,
+.content > div:has(> h1.body-title) > hr,
+.content > #comment-list + hr {
+  margin-block: var(--gbm-space-4);
+}
+
+/* Commit pages add an explicit blank line after the separator. */
+.content > #comment-list + hr + br {
+  display: none;
+}
+
+.content > div:has(> h1.body-title) + .pull-right.pc:has(#show-pages-index) {
+  margin-top: 0 !important; /* The Wiki index adds 20px inline. */
 }
 
 .content-wrapper .container {
@@ -4512,8 +4584,12 @@ div.wiki-sidebar-dotted {
     margin-left: 0;
   }
 
+  .content-wrapper {
+    --gbm-page-gutter: var(--gbm-space-4);
+  }
+
   .content-wrapper > .content {
-    padding: var(--gbm-space-4);
+    padding: var(--gbm-space-4) var(--gbm-page-gutter);
   }
 
   div.head > .pull-right {
@@ -4627,9 +4703,8 @@ div.wiki-sidebar-dotted {
     margin-left: auto;
   }
 
-  .content-wrapper > .content {
-    padding-left: var(--gbm-space-5);
-    padding-right: var(--gbm-space-5);
+  .content-wrapper {
+    --gbm-page-gutter: var(--gbm-space-5);
   }
 }
 
