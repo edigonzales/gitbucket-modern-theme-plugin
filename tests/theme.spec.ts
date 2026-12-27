@@ -835,6 +835,28 @@ test('centres the collapsed logo and repository icons even when hovering a count
   await expect(page.locator('.logo-lg')).toBeVisible();
 });
 
+test('distinguishes captions, choices, help and validation messages', async ({ page }) => {
+  await prepareViewerPage(page);
+  const typography = async (selector: string, size: number, weight: number, height: number) => {
+    const element = page.locator(selector).first();
+    await expect(element).toHaveCSS('font-size', size + 'px');
+    await expect(element).toHaveCSS('font-weight', String(weight));
+    await expect(element).toHaveCSS('line-height', height + 'px');
+  };
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await waitForPage(page, '/new');
+    await typography('dl:has(#name) dt', 14, 500, 20);
+    await waitForPage(page, '/mira/sql-katas/settings/hooks/new');
+    const option = 'label:has(input[name="events.create"])';
+    await typography(option, 14, 400, 20);
+    await typography(option + ' .help-block', 13, 400, 19);
+    await waitForPage(page, '/mira/sql-katas/issues/milestones/new');
+    await page.locator('#error-title').evaluate(el => { el.textContent = 'This field is required.'; });
+    await typography('#error-title', 14, 500, 20);
+  }
+});
+
 test('keeps form captions with their fields and separates related groups', async ({ page }) => {
   await prepareViewerPage(page);
   const gap = async (above: string, below: string) => {

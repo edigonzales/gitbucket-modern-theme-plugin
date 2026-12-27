@@ -1583,7 +1583,11 @@ body[class*="skin-"] .main-header .navbar .dropdown-menu li.divider {
  * Forms
  * -------------------------------------------------------------------------- */
 
-label {
+/* GitBucket also uses definition terms and standalone spans as field captions. */
+label,
+label.strong,
+#extraMailAddresses > span.strong,
+fieldset:has(> dl #owner-dropdown) dt {
   margin-bottom: var(--gbm-space-2);
   color: var(--gbm-text);
   font-size: 0.875rem;
@@ -1594,7 +1598,25 @@ label {
 label.radio,
 label.checkbox {
   left: 0;
+}
+
+label.radio,
+label.checkbox,
+label:has(> input:is([type="checkbox"], [type="radio"])) {
   font-weight: var(--gbm-weight-regular);
+}
+
+label > span.strong {
+  font-weight: inherit;
+}
+
+label > code {
+  font-size: var(--gbm-code-size);
+  font-weight: var(--gbm-weight-regular);
+}
+
+form .panel-body:has(> .form-group > input[name="message"]) > div > strong:only-child {
+  font-weight: var(--gbm-weight-semibold);
 }
 
 input[type="checkbox"],
@@ -1651,14 +1673,9 @@ fieldset:has(> dl #owner-dropdown) > dl {
   min-width: 0;
 }
 
-fieldset:has(> dl #owner-dropdown) dt {
-  line-height: 1.5;
-  margin-bottom: var(--gbm-space-2);
-}
-
 fieldset:has(> dl #owner-dropdown) > .slash {
   /* Override GitBucket's inline float offsets. */
-  margin: calc(1.5rem + var(--gbm-space-2)) 0 0 !important;
+  margin: calc(var(--gbm-space-5) + var(--gbm-space-2)) 0 0 !important;
   line-height: var(--gbm-control-min-height);
 }
 
@@ -1844,14 +1861,25 @@ select#defaultMergeOption {
 .help-block {
   margin-top: var(--gbm-space-1);
   margin-bottom: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
+}
+
+.help-block,
+form p.muted,
+label > .normal,
+label > .muted {
+  color: var(--gbm-text-secondary);
+  font-size: var(--gbm-meta-size);
+  font-weight: var(--gbm-weight-regular);
+  line-height: 1.46153846;
 }
 
 span.error,
-.error {
+.error,
+.has-error .help-block {
   color: var(--gbm-error-fg);
-  font-size: 0.875rem;
+  font-size: var(--gbm-control-size);
+  font-weight: var(--gbm-weight-medium);
+  line-height: 1.42857143;
 }
 
 .has-error .help-block,

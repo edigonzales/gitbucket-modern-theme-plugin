@@ -280,3 +280,9 @@ Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (20 passed).
 Audited 63 local GitBucket paths on both servers in Chromium at 1440 and 390 CSS px with a fine pointer and at 390 px with touch emulation. Nineteen routes exposed comparable form pairs. Measured 8 px above 46 labelled fields on desktop and 55 at narrow width. Consecutive field groups measured 16 px (42 desktop and 46 narrow), and all 51 adjacent choice pairs measured 12 px in each profile. Checked 4 px helper gaps in system settings. Inserted temporary validation text in existing message spans on repository creation, milestone creation, webhook creation and system settings at 390, 768, 1024 and 1440 px. Empty spans occupied no space and populated spans had a 4 px gap. No forms were submitted for this check. See screenshots/compare/form-spacing.png and form-spacing-390.png.
 
 Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (21 passed).
+
+### Form typography
+
+Compared 63 routes on the stock and themed previews in Chromium at 1440 and 390 CSS px, plus 390 px with touch emulation. Found relevant text on 34 routes. Per themed profile, 96 field label text runs measured 14 px / 500, 105 option text runs 14 px / 400 and 62 explanations 13 px / 400. Filled existing empty validation spans temporarily in the browser to check styling. All 80 visible examples measured 14 px / 500. This checks presentation only. The measured caption gaps stayed at 8 px, regular field group gaps at 16 px and adjacent choice gaps at 12 px.
+
+See [desktop excerpts](screenshots/compare/form-typography.png) and [mobile excerpts](screenshots/compare/form-typography-390.png). Both show stock GitBucket on the left and the theme on the right. The theme also matched at 768 and 1024 px. Ran `npm run test:theme -- tests/theme.spec.ts` in Chromium (22 passed).

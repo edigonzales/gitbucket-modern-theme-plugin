@@ -214,3 +214,7 @@ Native controls use 16 px for a fine pointer and 20 px for a coarse pointer, ind
 ### Form spacing
 
 Use 4 px between a field and supporting text or a visible validation message, 8 px from a stacked caption to its control, 12 px between options, 16 px between regular field groups or before actions and 24 px before a new thematic fieldset. Keep the existing desktop administration columns and align their captions with the first control. On repository creation, group each caption with its field. Below 768 px, stack the owner above the repository name and omit the separator.
+
+### Form typography
+
+Use 16/24 px semibold for form sections and 14/20 px medium for field captions and inline validation messages. Keep choices at 14/20 px regular and explanations at 13/19 px regular on both desktop and mobile. Preserve emphasis on branch names, monospace samples and the larger sign-in page heading. The repository owner and name use definition terms as field captions. Align their separator using the 20 px caption height and the 8 px field gap.
