@@ -1,0 +1,190 @@
+h1, h2, h3, h4, h5, h6 { font-family: var(--fontStack-sansSerif); color: var(--fgColor-default); font-weight: 600; }
+h1.body-title {
+  font-size: var(--base-text-size-xl);
+  line-height: 1.25;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+div.headbar { padding-top: 0; }
+.table, .table-bordered, .table > :is(thead,tbody,tfoot) > tr > :is(td,th) {
+  border-color: var(--borderColor-default);
+  color: var(--fgColor-default);
+}
+.table > thead > tr > th, table.table th, .table-striped > tbody > tr:nth-of-type(odd),
+.table-hover > tbody > tr:hover { background: var(--bgColor-muted); }
+.table-bordered, table:has(td.file-icon) {
+  border: var(--border-default);
+  border-radius: var(--borderRadius-default);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table-bordered > :is(thead,tbody) > tr > :is(td,th) { border-width: 1px 0 0; }
+.table > :is(thead,tbody):first-child > tr:first-child > :is(td,th) { border-top: none; }
+.table > :is(thead,tbody):first-child > tr:first-child > :first-child { border-top-left-radius: var(--borderRadius-default); }
+.table > :is(thead,tbody):first-child > tr:first-child > :last-child { border-top-right-radius: var(--borderRadius-default); }
+.table:has(td.file-icon) > tbody > tr > td {
+  height: 41px;
+  vertical-align: middle;
+  padding-block: 8px;
+  color: var(--fgColor-muted);
+}
+.table .ellipsis-cell > * { top: 50%; transform: translateY(-50%); }
+.table td.file-icon { width: 36px; padding-left: var(--base-size-16); }
+.file-icon .octicon-file-directory { color: var(--fgColor-accent); }
+.table .ellipsis-cell a { color: inherit; }
+.table .file-icon + td a, .latest-commit .author a { color: var(--fgColor-default); }
+.table:has(td.file-icon) td:last-child { padding-right: var(--base-size-16); }
+.table .ellipsis-cell a:hover, a.issue-title:hover { color: var(--fgColor-link); }
+.table th.latest-commit { padding: 14px 16px; }
+#repository-url, .monospace, pre, code, kbd, samp, .file-hash { font-family: var(--fontStack-monospace); }
+#repository-url { background: var(--bgColor-default); color: var(--fgColor-muted); font-size: var(--text-codeBlock-size); }
+table.table-issues { clear: both; }
+.table-issues > thead > tr > th, .table-issues td[style*="background-color: #eee"] {
+  background: var(--bgColor-muted) !important; /* template uses inline grey */
+  padding: 12px;
+}
+.table-issues a.issue-title {
+  color: var(--fgColor-default);
+  font: 500 var(--text-body-size-large)/1.5 var(--fontStack-sansSerif);
+  overflow-wrap: anywhere;
+}
+.table-issues .octicon-issue-opened { color: var(--fgColor-success); }
+.table-issues .octicon-issue-closed { color: var(--fgColor-done); }
+.table-issues .small.muted { margin-left: 20px !important; /* align with title */ }
+.table-issues .label-color, .issue-label, a.issue-priority {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: var(--text-body-size-small);
+  font-weight: 500;
+  border-radius: var(--borderRadius-full);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel, .box, div.box-content, div.box-content-bottom, .well, .tab-content, .markdown-body,
+.issue-comment-box .attachable {
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
+  border-color: var(--borderColor-default);
+  box-shadow: none;
+}
+.panel, .box, .box-content { border-radius: var(--borderRadius-default); }
+.panel-default > .panel-heading, div.box-header, table.table th.box-header, .box .box-header, .panel-footer, .box-footer {
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  border-color: var(--borderColor-default);
+  border-radius: var(--borderRadius-default) var(--borderRadius-default) 0 0;
+}
+div.box-content-bottom { border-radius: 0 0 var(--borderRadius-default) var(--borderRadius-default); }
+.panel-heading a.username { color: var(--fgColor-default); }
+.issue-comment-box .panel-body { padding: var(--base-size-16); }
+.issue-comment-box .panel-body > :last-child { margin-bottom: 0; }
+.tabbable .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; }
+.tabbable .nav-tabs .navbar-nav { margin: 0 0 0 auto; min-height: 0; }
+.tabbable .nav-tabs .navbar-btn { padding: 4px 8px; border: none; background: transparent; }
+.tabbable .nav-tabs .navbar-btn:hover { background: var(--control-transparent-bgColor-hover); }
+.markdown-body:not(:has(interlis-viewer)) {
+  font: var(--text-body-shorthand-large);
+  overflow-wrap: anywhere;
+}
+.issue-comment-box .markdown-body { font: var(--text-body-shorthand-medium); }
+div.markdown-body :is(h1,h2,h3) { line-height: 1.25; font-weight: 600; border-color: var(--borderColor-muted); }
+div.markdown-body h1 { font-size: 2em; }
+div.markdown-body h2 { font-size: 1.5em; }
+.markdown-body p a { text-decoration: underline; }
+.markdown-body blockquote { border-color: var(--borderColor-default); color: var(--fgColor-muted); }
+.markdown-body table:not(.table) { display: block; overflow: auto; width: max-content; max-width: 100%; background: transparent; }
+div.markdown-body table :is(td,th) { border-color: var(--borderColor-default); }
+div.markdown-body table tr { background: var(--bgColor-default); border-color: var(--borderColor-muted); }
+.markdown-body table tr:nth-child(2n) { background: var(--bgColor-muted); }
+div.markdown-body code, code { background: var(--bgColor-neutral-muted); color: var(--fgColor-default); border: none; }
+pre, div.markdown-body pre, div.markdown-body pre.plain, pre.prettyprint {
+  font: var(--text-codeBlock-shorthand);
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  border-color: var(--borderColor-default);
+  tab-size: 4;
+  overflow: auto;
+}
+pre.prettyprint.linenums, ol.linenums li { background: var(--bgColor-default); color: var(--fgColor-muted); }
+pre.prettyprint.linenums { white-space: pre; word-break: normal; overflow-wrap: normal; }
+pre.prettyprint li:target, pre.prettyprint li.highlight { background: var(--bgColor-attention-muted); }
+:is(pre.prettyprint, table.diff) .pln { color: var(--fgColor-default); }
+:is(pre.prettyprint, table.diff) :is(.kwd,.tag) { color: var(--prettylights-syntax-keyword); }
+:is(pre.prettyprint, table.diff) :is(.typ,.fun,.atn) { color: var(--prettylights-syntax-entity); }
+:is(pre.prettyprint, table.diff) :is(.str,.atv) { color: var(--prettylights-syntax-string); }
+:is(pre.prettyprint, table.diff) :is(.lit,.dec) { color: var(--prettylights-syntax-constant); }
+:is(pre.prettyprint, table.diff) :is(.com,.pun,.opn,.clo) { color: var(--prettylights-syntax-comment); }
+
+table.diff-outside { table-layout: fixed; width: 100%; }
+table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; vertical-align: middle; }
+.diffText { width: 100%; overflow-x: auto; }
+.diffText > table.diff, #diffText > table.diff {
+  width: 100%;
+  min-width: max-content;
+  background: var(--bgColor-default);
+  border: 0;
+  border-collapse: collapse;
+  white-space: pre;
+}
+table.diff:not(.inlinediff) { min-width: 40rem; table-layout: fixed; }
+table.diff:not(.inlinediff) td.body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diffText table.diff tr > :is(td,th) {
+  font: 400 var(--text-body-size-small)/20px var(--fontStack-monospace);
+  border: 0;
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
+  padding: 0 8px;
+}
+.diffText table.diff th.line-num { color: var(--fgColor-muted); width: 48px; text-align: right; }
+.diffText table.diff td.body.insert { background: var(--diffBlob-additionLine-bgColor); }
+.diffText table.diff td.body.delete { background: var(--diffBlob-deletionLine-bgColor); }
+.diffText table.diff th.insert { background: var(--diffBlob-additionNum-bgColor); color: var(--diffBlob-additionNum-fgColor); }
+.diffText table.diff th.delete { background: var(--diffBlob-deletionNum-bgColor); color: var(--diffBlob-deletionNum-fgColor); }
+.diffText table.diff tr > .skip { background: var(--diffBlob-hunkLine-bgColor); }
+.diffText table.diff th.skip { background: var(--diffBlob-hunkNum-bgColor-rest); }
+.diffText table.diff tr.highlight > :is(td,th) { background: var(--bgColor-attention-muted); }
+div.attachable textarea {
+  border-radius: var(--borderRadius-default) var(--borderRadius-default) 0 0;
+  border-bottom-color: var(--borderColor-default);
+}
+div.attachable div.clickable {
+  background: var(--bgColor-muted);
+  color: var(--fgColor-muted);
+  border-color: var(--borderColor-emphasis);
+  border-radius: 0 0 var(--borderRadius-default) var(--borderRadius-default);
+  padding: 6px 12px;
+}
+.nav-pills > li > span.issue-label { display: inline-block; border-radius: var(--borderRadius-full); }
+.table-issues input[type="checkbox"] { margin-right: 4px; }
+.table-issues .small.muted a { color: var(--fgColor-muted); }
+.table-issues .issue-comment-count { color: var(--fgColor-muted); }
+div.markdown-body code { font: 0.875em var(--fontStack-monospace); }
+div.markdown-body table { background: var(--bgColor-default); }
+.diffText td.body.insert::before { content: "+ "; }
+.diffText td.body.delete::before { content: "− "; }
+.diffText td.body.equal::before { content: "  "; }
+.diffText td.body::before { user-select: none; }
+a.commit-message, a.commit-id, a.username, a.issue-comment-count, a.milestone-title,
+a.selected, .blame .blame-commit-title { color: var(--fgColor-default); }
+a.commit-message:hover, a.username:hover { color: var(--fgColor-link); }
+div.markdown-body table thead tr th { background-color: var(--bgColor-muted); }
+div.markdown-body table tbody tr td { background-color: transparent; }
+div.wiki-sidebar, div.wiki-sidebar-dotted, .discussion-item-content-head,
+#merge-pull-request > div, ul.collaborator li, li.upload-file {
+  background: var(--bgColor-default);
+  border-color: var(--borderColor-default);
+}
+div.box-header:has(> a.commit-message) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+}
+div.box-header > .btn-group.pull-right { margin-left: auto; }
+.box-header .commit-message { overflow-wrap: anywhere; }
+.table-issues .octicon-comment.active { color: var(--fgColor-muted); }
+@media (min-width: 992px) {
+  .content-wrapper :is(.content > div, form > .row-fluid) > .col-md-9 { padding-left: 0; }
+  .content-wrapper :is(.content > div, form > .row-fluid) > .col-md-3 { padding-right: 0; }
+}

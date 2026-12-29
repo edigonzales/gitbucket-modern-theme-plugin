@@ -1,4 +1,8 @@
 @import url(./vendor/primer/tokens.css);
+@import url(./primer/shell.css);
+@import url(./primer/controls.css);
+@import url(./primer/content.css);
+@import url(./primer/compact.css);
 @import url(./primer/plugins.css);
 
 :root {
@@ -13,4 +17,10 @@ body {
   color: var(--fgColor-default);
   background: var(--bgColor-default);
   font: var(--text-body-shorthand-medium);
+}
+/* Slightly darker than Primer rest/hover for white 14px labels in both modes. */
+:root {
+  --gbp-primary: color-mix(in srgb, var(--button-primary-bgColor-rest) 93%, black);
+  --gbp-primary-hover: color-mix(in srgb, var(--button-primary-bgColor-hover) 82%, black);
+  --gbp-primary-active: color-mix(in srgb, var(--button-primary-bgColor-active) 70%, black);
 }

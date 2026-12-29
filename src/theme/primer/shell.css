@@ -1,0 +1,147 @@
+/* Keep AdminLTE's own 230/50px sidebar geometry and off-canvas behaviour. */
+:root {
+  --gbp-header: 64px;
+  --gbp-gutter: var(--base-size-32);
+}
+.skin-blue .wrapper, div.content-wrapper, .main-footer, .skin-blue .main-sidebar,
+.login-page, .login-box-body, .main-center {
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
+}
+.content-wrapper > .content {
+  max-width: 1344px;
+  margin-inline: auto;
+  padding: var(--base-size-24) var(--gbp-gutter);
+}
+.content-wrapper .container { width: 100%; padding-inline: 0; }
+.content-wrapper :is(.col-md-9, .col-md-3) { min-width: 0; }
+.skin-blue .main-header :is(.logo, .navbar), .skin-blue .main-header .logo:hover {
+  background: var(--bgColor-muted);
+  color: var(--fgColor-default);
+  min-height: var(--gbp-header);
+  border-bottom: var(--border-default);
+}
+.main-header .logo {
+  font: 600 18px/var(--gbp-header) var(--fontStack-sansSerif);
+  height: var(--gbp-header);
+}
+.main-header .logo .header-title { color: inherit; }
+.main-header .logo img {
+  width: 30px;
+  height: 30px;
+  object-position: -100px 0;
+  background: currentColor;
+  mask: url(/assets/common/images/gitbucket.svg) center / contain no-repeat;
+}
+.skin-blue .main-header .navbar :is(.nav > li > a, .sidebar-toggle) {
+  color: var(--fgColor-default);
+  padding: 0 12px;
+  line-height: calc(var(--gbp-header) - 1px);
+}
+.skin-blue .main-header .navbar :is(.nav > li > a, .sidebar-toggle):is(:hover,:focus),
+.skin-blue .main-header .navbar .nav .open > a {
+  color: var(--fgColor-default);
+  background: var(--control-transparent-bgColor-hover);
+}
+.main-header .navbar .octicon { color: inherit !important; /* inline black */ }
+.main-header .navbar-form { margin-block: calc((var(--gbp-header) - var(--control-medium-size)) / 2); }
+.main-header #navbar-search-input.form-control {
+  width: clamp(156px, 21vw, 320px);
+  background: transparent;
+  border: 1px solid var(--borderColor-emphasis);
+  color: var(--fgColor-default);
+}
+.main-header #navbar-search-input.form-control::placeholder { color: var(--fgColor-muted); }
+.main-header #navbar-search-input.form-control:focus { background: var(--bgColor-default); }
+.skin-blue .main-sidebar {
+  padding-top: var(--gbp-header);
+  border-right: var(--border-default);
+}
+.main-sidebar .sidebar-menu { padding: 12px 8px; }
+.skin-blue .main-sidebar .sidebar-menu > li > a {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  min-height: var(--control-medium-size);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--borderRadius-default);
+  color: var(--fgColor-default);
+  line-height: 20px;
+}
+.skin-blue .sidebar-menu > li:hover > a { background: var(--control-transparent-bgColor-hover); }
+.skin-blue .sidebar-menu > li.active > a {
+  background: var(--control-transparent-bgColor-selected);
+  font-weight: 600;
+}
+.main-sidebar .sidebar-menu > li.active::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px -8px;
+  width: 4px;
+  background: var(--bgColor-accent-emphasis);
+  border-radius: var(--borderRadius-full);
+}
+.main-sidebar .sidebar-menu .menu-icon {
+  width: 16px;
+  font-size: 16px;
+  text-align: center;
+  color: var(--fgColor-muted);
+}
+.main-sidebar .sidebar-menu .pull-right-container {
+  position: static;
+  margin: 0 0 0 auto;
+}
+@media (min-width: 768px) {
+  .sidebar-mini.sidebar-collapse .sidebar-menu { padding-inline: 0; }
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a { justify-content: center; }
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span {
+    background: var(--overlay-bgColor);
+    color: var(--fgColor-default);
+  }
+}
+div.head {
+  height: auto !important; /* GitBucket toolbar has an inline 24px height */
+  margin-bottom: var(--base-size-16);
+  color: var(--fgColor-muted);
+  overflow-wrap: anywhere;
+}
+div.head::after { display: table; content: ""; clear: both; }
+div.head > :is(.pull-right,.pull-left) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-8);
+}
+.headbar div.head { font-size: 20px; line-height: 32px; }
+.headbar div.head > a { color: var(--fgColor-default); }
+.headbar div.head > a:last-of-type { font-weight: 600; }
+.headbar .octicon-repo { vertical-align: -1px; color: var(--fgColor-muted); }
+.btn .octicon, .btn .muted { color: inherit; }
+.avatar-mini, .avatar { border-radius: 50%; }
+
+/* Opt in only known decorative glyphs. Other Octicons 4 and Font Awesome
+   controls retain their original glyphs, text, handlers and accessible names. */
+.octicon-code { --icon: url(../vendor/primer/code-16.svg); }
+.octicon-repo { --icon: url(../vendor/primer/repo-16.svg); }
+.octicon-file-directory { --icon: url(../vendor/primer/file-directory-fill-16.svg); }
+.octicon-file-text { --icon: url(../vendor/primer/file-16.svg); }
+.octicon-git-branch { --icon: url(../vendor/primer/git-branch-16.svg); }
+.octicon-tag { --icon: url(../vendor/primer/tag-16.svg); }
+.octicon-gear { --icon: url(../vendor/primer/gear-16.svg); }
+.octicon-book { --icon: url(../vendor/primer/book-16.svg); }
+.octicon-issue-opened { --icon: url(../vendor/primer/issue-opened-16.svg); }
+.octicon-git-pull-request { --icon: url(../vendor/primer/git-pull-request-16.svg); }
+.octicon-clippy { --icon: url(../vendor/primer/copy-16.svg); }
+:is(.menu-icon,.file-icon i,.head .octicon-clippy,.head .octicon-repo):is(
+  .octicon-code,.octicon-repo,.octicon-file-directory,.octicon-file-text,.octicon-git-branch,
+  .octicon-tag,.octicon-gear,.octicon-book,.octicon-issue-opened,.octicon-git-pull-request,.octicon-clippy
+)::before {
+  display: inline-block;
+  content: "";
+  width: 16px;
+  height: 16px;
+  vertical-align: -2px;
+  mask: var(--icon) center / contain no-repeat;
+  background: currentColor;
+}
