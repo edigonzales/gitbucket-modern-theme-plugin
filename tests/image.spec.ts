@@ -430,3 +430,83 @@ test('admin settings cannot override the packaged import', async ({ page }) => {
     expect(await (await page.request.get('/user.css')).text()).toBe(css);
   }
 });
+
+for (const locale of ['de', 'en', 'fr', 'it']) {
+  test.describe('Primer viewer ' + locale, () => {
+    test.use({ locale });
+    test('keeps actions, filters and catalogue accessible across widths and modes', async ({ page, browserName }) => {
+      // Default macOS WebKit uses Option-Tab to include checkboxes and buttons.
+      const nextControl = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+      test.skip(!primer);
+      await page.goto(model + '#diagram');
+      const host = page.locator('interlis-viewer');
+      await expect(host.locator('.interlis-title').first()).toBeVisible({ timeout: 30000 });
+      await host.locator('[data-action=tree]').click();
+      await host.locator('.ili-tree').getByRole('button', { name: 'Baum', exact: true }).click();
+      await expect(host.locator('.ili-detail h3')).toHaveText('Baum');
+      await checkOcticon(host.locator('.ili-scope'), 'focus-center');
+      await checkOcticon(host.locator('.ili-status .ili-success'), 'check-circle');
+      await checkOcticon(host.locator('.ili-search'), 'search');
+      await checkOcticon(host.locator('[data-action=close]'), 'x');
+      for (const [action, icon] of [['in', 'plus'], ['out', 'dash'], ['fit', 'focus-center']]) {
+        await checkOcticon(host.locator('[data-action=' + action + ']'), icon);
+      }
+      const view = host.locator('.ili-view');
+      const more = host.locator('.ili-more');
+      for (const scheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme: scheme });
+        await checkMode(page, scheme);
+        for (const width of [1024, 390, 320]) {
+          await page.setViewportSize({ width, height: 844 });
+          await expect.poll(() => host.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+          await expect(host.locator('.ili-tools')).toHaveCSS('height', '48px');
+        }
+        await view.press('Enter');
+        await expect(host.locator('.ili-attrs')).toBeFocused();
+        await page.keyboard.press(nextControl);
+        await expect(host.locator('.ili-types')).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(view).toBeFocused();
+        await checkOcticon(more, 'kebab-horizontal');
+        await more.press('Enter');
+        await expect(host.locator('[data-action=share]')).toBeFocused();
+        await page.keyboard.press(nextControl);
+        await page.keyboard.press('Enter');
+        await expect(host.locator('dialog [name=format]')).toBeFocused();
+        await checkOcticon(host.locator('.ili-dismiss'), 'x');
+        await host.locator('.ili-dismiss').press('Enter');
+        await expect(more).toBeFocused();
+        await host.locator('.ili-head a[href="#catalog"]').click();
+        await expect(view).toBeHidden();
+        const table = host.locator('.ili-table').first();
+        await expect(table).toBeVisible();
+        for (const width of [320, 390, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          await expect.poll(() => table.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        }
+        await host.locator('.ili-head a[href="#source"]').click();
+        await expect(host.locator('#L5 :is(.ili-keyword,.ili-type,.ili-number)')).toHaveText(['MANDATORY', 'TEXT', '80']);
+        await host.locator('.ili-head a[href="#diagram"]').click();
+        await expect(host.locator('.interlis-title').first()).toBeVisible();
+      }
+      await page.goto(repo + '/blob/main/model/parcels.ili#diagram');
+      const diagnostic = host.locator('.ili-diagnostics button').first();
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await expect(diagnostic).toBeVisible();
+        await expect(host.locator('.ili-stage')).toHaveCSS('min-height', '0px');
+        await checkOcticon(diagnostic, (await diagnostic.getAttribute('class'))!.includes('danger') ? 'x-circle' : 'alert');
+      }
+      await diagnostic.click();
+      await expect(host.locator('.ili-mark').first()).toBeVisible();
+      await login(page, true);
+      await page.goto('/admin/interlis');
+      await expect(page.locator('interlis-admin')).toHaveAttribute('lang', locale);
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await expect(page.locator('interlis-admin [name=parallel]')).toBeVisible();
+        await checkMode(page, colorScheme);
+      }
+    });
+  });
+}

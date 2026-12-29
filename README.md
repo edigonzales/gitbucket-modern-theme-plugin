@@ -22,6 +22,10 @@ Open [GitBucket](http://localhost:8080/). The [Dockerfile](../gitbucket-infra/Do
 
 Each folder is independent and uses relative URLs. GitBucket serves the selected entry at `/assets/theme/theme.css`. The fixed Java system property takes priority over native admin CSS. See the [infra README](../gitbucket-infra/README.md) before editing saved settings.
 
+## INTERLIS viewer
+
+The [viewer plugin](../gitbucket-interlis-plugin/README.md) supplies the responsive controls, localised labels and catalogue markup. Install the matching JAR on the target instance when updating those features. The Primer image supplies the [scoped component rules](src/theme/primer/components/plugins.css) and local SVG masks. The tree highlights the inspected element and identifies the current diagram scope with a focus icon. Link targets inside the inspector retain their link colour.
+
 ## Validation
 
 For browser tests install Node 22, run `npm ci`, `npm run test:install` and optionally `npx playwright install webkit`. Use a seeded local instance with the [INTERLIS viewer and model fixtures](docs/PRIMER.md#viewer-in-der-lokalen-demo).

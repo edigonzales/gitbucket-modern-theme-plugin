@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 INTERLIS viewer controls, 2026-12-29
+
+The retained GitBucket 4.48.0 demo used the updated viewer `1ed494f`, infra `52b2b05` and changes based on theme `3d8160a`. The original service on 8081 was left in place. The plugin JAR and settings were backed up before installation. The running JAR matched the build and the settings checksum stayed unchanged.
+
+- `tests/verify.sh` passed in the viewer checkout, including compiler integration and the standalone viewer. `npm run primer:check`, Compose validation and the image rebuild passed. The server returned the exact icons and viewer adapter CSS from the checkout. All 35 checks in `./scripts/smoke-test.sh --primer` passed.
+- `npm run test:image` passed 15 Chromium tests. The disposable-only system settings write was skipped. Viewer checks covered both modes, de/en/fr/it, keyboard interaction and focus return, Octicon masks, source, catalogue widths at 320, 390 and 1440 px, compiler diagnostics, line navigation and read-only admin form access.
+- The four new viewer tests also passed in Firefox and WebKit with `npm run test:image -- --browser=firefox --grep "Primer viewer"` and the WebKit equivalent. macOS WebKit uses Option-Tab for navigating all controls. The initial Tab-only test skipped checkboxes, so the test now follows the same keyboard convention as the existing navigation checks.
+- Chromium captures covered the selected class, catalogue, export dialog, mobile menus and compilation failure in both modes. Additional touch emulation in WebKit and Chromium checked the compact Italian toolbar at 320 px, preserving filters across resize, full screen, Escape and export dialog dismissal. No physical touch device was used.
+
 ## P3 Octicons and INTERLIS navigation, 2026-12-29
 
 Tested changes based on theme `ab701b5` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.

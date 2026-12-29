@@ -96,3 +96,159 @@ interlis-viewer .ili-tree .ili-results button[aria-pressed="true"] {
   box-shadow: none;
   font-weight: 600;
 }
+
+/* Scope controls the visible model, selection identifies the inspected object. */
+interlis-viewer .ili-tree .ili-results button {
+  color: var(--fgColor-default);
+  padding-block: 6px;
+  border-radius: var(--borderRadius-default);
+  font-size: 14px;
+  line-height: 20px;
+}
+interlis-viewer .ili-stage .ili-kind,
+interlis-viewer .ili-stage .ili-detail-head .ili-kind,
+interlis-viewer .ili-tree .ili-scope {
+  color: var(--fgColor-muted);
+}
+interlis-viewer .ili-tree .ili-scope {
+  margin-left: auto;
+  flex: none;
+}
+interlis-viewer .ili-tree .ili-results button:has(.ili-scope) {
+  background: transparent;
+}
+interlis-viewer .ili-tree .ili-results button:hover,
+interlis-viewer .ili-tools .btn:not(:disabled):hover {
+  background: var(--control-transparent-bgColor-hover);
+}
+interlis-viewer .ili-tree .ili-results button[aria-pressed="true"]:not(:has(.ili-scope)),
+interlis-viewer .ili-tools .btn[aria-expanded="true"] {
+  background: var(--control-transparent-bgColor-selected);
+}
+interlis-viewer .ili-tools .btn[aria-expanded="true"] {
+  border-color: transparent;
+}
+interlis-viewer .ili-tree .ili-search input.form-control:not(:focus),
+interlis-viewer .ili-tools select.ili-attrs.form-control:not(:focus) {
+  border-color: var(--borderColor-default);
+  box-shadow: none;
+}
+@media (pointer: fine) {
+  interlis-viewer .ili-tree .ili-search input.form-control {
+    min-height: var(--control-medium-size);
+    height: var(--control-medium-size);
+  }
+  interlis-viewer dialog[open] { --ili-field-height: var(--control-medium-size); }
+}
+interlis-viewer .ili-tree .ili-search button { color: var(--fgColor-muted); }
+interlis-viewer .ili-tools button:is([data-action="share"], [data-action="full"]):not(:hover) {
+  background: transparent;
+  border-color: transparent;
+}
+interlis-viewer .ili-tools .ili-more-actions .btn:not([data-action="export"]):enabled:hover {
+  border-color: transparent;
+}
+@container (max-width: 940px) {
+  interlis-viewer .ili-tools div:is(.ili-options,.ili-more-actions) {
+    background: var(--overlay-bgColor);
+    border-radius: var(--borderRadius-large);
+  }
+  interlis-viewer .ili-tools .ili-more-actions .btn:enabled {
+    border-color: transparent;
+  }
+  interlis-viewer .ili-tools .ili-more-actions .btn:enabled:not(:hover) {
+    background: transparent;
+  }
+  interlis-viewer .ili-tools .ili-more { padding-inline: 6px; }
+}
+interlis-viewer .ili-stage .ili-detail .ili-detail-head {
+  border-bottom: var(--border-default);
+  padding-bottom: var(--base-size-12);
+}
+interlis-viewer .ili-stage .ili-detail .ili-detail-head button {
+  border-radius: var(--borderRadius-default);
+}
+interlis-viewer .ili-stage :is(.ili-detail,.ili-catalog) section p,
+interlis-viewer .ili-stage .ili-detail .ili-detail-head ~ p {
+  font-size: 14px;
+}
+interlis-viewer .ili-stage .ili-detail .ili-detail-head ~ h4 {
+  font-weight: 600;
+  color: var(--fgColor-default);
+}
+interlis-viewer .ili-catalog .ili-table {
+  border: var(--border-default);
+  border-radius: var(--borderRadius-default);
+}
+interlis-viewer .ili-catalog .ili-table table.table {
+  box-shadow: none;
+  border: 0;
+  margin: 0;
+}
+interlis-viewer .ili-catalog .ili-table table.table tbody + tbody {
+  border-top-width: 0;
+}
+interlis-viewer .ili-catalog .ili-table table.table tbody:last-child tr:last-child > :is(th,td) {
+  border-bottom: 0;
+}
+interlis-viewer dialog[open] {
+  background: var(--overlay-bgColor);
+  border-radius: var(--borderRadius-large);
+  box-shadow: var(--shadow-floating-large);
+}
+interlis-viewer dialog[open]::backdrop { background: var(--overlay-backdrop-bgColor); }
+interlis-viewer dialog[open] .ili-actions {
+  border-top: var(--border-default);
+  padding: var(--base-size-12) var(--ili-inset) 0;
+  margin-inline: calc(-1 * var(--ili-inset));
+  justify-content: flex-end;
+}
+interlis-viewer .ili-status .ili-success { color: var(--fgColor-success); }
+interlis-viewer .ili-status .ili-warning,
+interlis-viewer .ili-diagnostics .alert-warning::before { color: var(--fgColor-attention); }
+interlis-viewer .ili-status .ili-failure,
+interlis-viewer .ili-diagnostics .alert-danger::before,
+interlis-viewer div.ili-error::before { color: var(--fgColor-danger); }
+interlis-viewer .ili-diagnostics .alert,
+interlis-viewer div.ili-error {
+  display: flex;
+  align-items: baseline;
+  gap: var(--base-size-8);
+  padding: var(--base-size-12);
+  margin-block: var(--base-size-8);
+}
+interlis-viewer .ili-diagnostics .alert::before,
+interlis-viewer div.ili-error::before { flex: none; align-self: flex-start; margin-top: 2px; }
+interlis-viewer .ili-diagnostics button:enabled:hover { text-decoration: underline; }
+@supports (mask: none) {
+  interlis-viewer .ili-tree .ili-search input.form-control { padding-left: var(--base-size-32); }
+  interlis-viewer .ili-search::before {
+    position: absolute;
+    top: 50%;
+    left: var(--base-size-8);
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--fgColor-muted);
+  }
+  interlis-viewer .ili-zoom button[data-action] {
+    width: var(--ili-tool-height);
+    padding: 0;
+    box-shadow: none;
+  }
+  interlis-viewer .ili-zoom button > span,
+  interlis-viewer .ili-tools .ili-more > span,
+  interlis-viewer .ili-status [aria-hidden] > span,
+  interlis-viewer .ili-search button > span,
+  interlis-viewer dialog .ili-dismiss > span,
+  interlis-viewer .ili-detail-head button svg { display: none; }
+}
+
+/* A failed compilation has no canvas. Keep diagnostics near the toolbar. */
+interlis-viewer:has(.ili-status .ili-failure) .ili-stage {
+  min-height: 0;
+  height: auto;
+}
+interlis-viewer:has(.ili-status .ili-failure) .ili-stage .ili-catalog {
+  height: auto;
+  padding-block: var(--base-size-12);
+}
