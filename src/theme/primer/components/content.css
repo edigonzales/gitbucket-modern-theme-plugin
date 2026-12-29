@@ -61,7 +61,7 @@ table.table-issues { clear: both; }
 .table-issues .octicon-issue-opened { color: var(--fgColor-success); }
 .table-issues .octicon-issue-closed { color: var(--fgColor-done); }
 .table-issues .small.muted { margin-left: 20px !important; /* align with title */ }
-.table-issues .label-color, .issue-label, a.issue-priority {
+.table-issues .label-color.small, .issue-label, a.issue-priority {
   display: inline-block;
   padding: 2px 8px;
   font-size: var(--text-body-size-small);
@@ -117,7 +117,16 @@ pre, div.markdown-body pre, div.markdown-body pre.plain, pre.prettyprint {
 }
 pre.prettyprint.linenums, ol.linenums li { background: var(--bgColor-default); color: var(--fgColor-muted); }
 pre.prettyprint.linenums { white-space: pre; word-break: normal; overflow-wrap: normal; }
-pre.prettyprint li:target, pre.prettyprint li.highlight { background: var(--bgColor-attention-muted); }
+/* Prettify sets li[value] on the first line of each search excerpt. Keep
+   native list numbering so the following lines continue from that value. */
+@counter-style gbp-line-number {
+  system: extends decimal;
+  suffix: "\00a0";
+}
+pre.prettyprint ol.linenums > li { list-style-type: gbp-line-number; }
+pre.prettyprint ol.linenums > li::marker { color: var(--fgColor-muted); }
+pre.prettyprint span.highlight { background: var(--bgColor-attention-muted); color: var(--fgColor-default); }
+pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--bgColor-attention-muted); }
 :is(pre.prettyprint, table.diff) .pln { color: var(--fgColor-default); }
 :is(pre.prettyprint, table.diff) :is(.kwd,.tag) { color: var(--prettylights-syntax-keyword); }
 :is(pre.prettyprint, table.diff) :is(.typ,.fun,.atn) { color: var(--prettylights-syntax-entity); }

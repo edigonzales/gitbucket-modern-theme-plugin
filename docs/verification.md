@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer menus, active navigation and source numbering, 2026-12-29
+
+Tested changes based on theme `5c75c1f` and infra `52b2b05` with Node 22.23.1 and Playwright 1.66.1.
+
+- `npm run primer:check` verified four assets. In infra, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` passed with 35 runtime checks. All five changed component stylesheets on port 8080 matched the sources byte for byte.
+- `npm run test:image -- --browser=all --workers=3` passed 21 cases in Chromium, Firefox and WebKit. Three admin writes were skipped on the retained demo. The tests cover the 800-weight wordmark on hover, active navigation, line ranges, search offsets and all six issue filter menus at 1440, 1024, 768, 390 and 320 px. Each width loads the page independently. Separate live resize checks in Firefox and WebKit opened the author menu after switching from 768 to 390 px.
+- Visual checks covered light and dark menus, 14 px colour swatches including white, and SQL, Java and INTERLIS sources. Additional checks covered branch and tag switching, native search selection, profile actions, bulk editing and single-issue labels. The browser and operating system control the native option popup. No manual screen reader audit was performed.
+
 ## P3 Primer navigation and repository lists, 2026-12-29
 
 Tested the changes based on theme `9a5b0a4` and infra `52b2b05` with Node 22.23.1 and Playwright 1.66.1. The following commands exited with 0 on the final run.

@@ -85,6 +85,7 @@ test(theme + ' keeps the same selected, zoomed and panned diagram', async ({ pag
     await checkMode(page, scheme);
     await expect(graph).toHaveCSS('background-color', primer && scheme === 'dark' ? 'rgb(13, 17, 23)' : light);
     await expect(item).toHaveAttribute('aria-pressed', 'true');
+    if (primer) await expect(item).toHaveCSS('box-shadow', 'none');
     await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
     expect(await original!.evaluate(el => el.isConnected)).toBe(true);
     expect(await view()).toBe(saved);
@@ -101,7 +102,9 @@ test('Primer keeps the repository header and collapsed counts stable', async ({ 
   const icon = branch.locator('.menu-icon');
   await toggle.hover();
   await expect(toggle).toHaveCSS('text-decoration-line', 'none');
-  await expect(page.locator('.header-title')).toHaveCSS('font-weight', '700');
+  await page.locator('.main-header .logo').hover();
+  await expect(page.locator('.main-header .logo')).toHaveCSS('text-decoration-line', 'none');
+  await expect(page.locator('.header-title')).toHaveCSS('font-weight', '800');
   await expect(page.locator('.main-header')).toHaveCSS('height', '64px');
   await expect(count).toHaveCSS('height', '18px');
   const border = await page.locator('#repository-url-copy').evaluate(el => getComputedStyle(el).borderColor);
@@ -146,6 +149,60 @@ test('Primer uses a single divider and rounds empty repository lists', async ({ 
       await expect(head).toHaveCSS('border-bottom-right-radius', '6px');
     }
   }
+});
+
+test('Primer keeps issue filters inside the viewport and preserves filtering', async ({ page }) => {
+  test.skip(!primer);
+  const filters = page.locator('#table-issues-control');
+  const toggles = filters.locator('.dropdown-toggle');
+  const menu = filters.locator('.open > .dropdown-menu');
+
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: width === 1024 || width === 320 ? 'dark' : 'light' });
+    await page.goto(repo + '/issues');
+    await expect(toggles).toHaveCount(6);
+    await expect(page.locator('.nav-pills > li.active > a').first()).toHaveCSS('box-shadow', 'none');
+    expect(await page.locator('.sidebar-menu > li.active').first().evaluate(el =>
+      getComputedStyle(el, '::before').content)).toBe('none');
+    for (const trigger of await toggles.all()) {
+      await trigger.click();
+      await expect(menu).toBeVisible();
+      const box = (await menu.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      const dot = menu.locator('.label-color').first();
+      if (await dot.count()) {
+        await expect(dot).toHaveCSS('width', '14px');
+        await expect(dot).toHaveCSS('height', '14px');
+        await expect(dot).toHaveCSS('border-radius', '50%');
+      }
+      await page.keyboard.press('Escape');
+      await expect(menu).toBeHidden();
+    }
+  }
+  await toggles.filter({ hasText: 'Label' }).press('Enter');
+  const search = menu.locator('input');
+  await search.pressSequentially('bug');
+  await expect(menu.locator('a:visible')).toHaveText(['bug']);
+  await menu.locator('a:visible').click();
+  await expect(page).toHaveURL(/labels=bug/);
+});
+
+test('Primer preserves source ranges and search offsets without decimal punctuation', async ({ page }) => {
+  test.skip(!primer);
+  const sql = '/mira/sql-katas/blob/main/queries/running_totals.sql';
+  const lines = page.locator('pre.prettyprint ol.linenums > li');
+  for (const path of [sql, model.replace('/blob/', '/blame/')]) {
+    await page.goto(path + '#L2-L4');
+    await expect(lines.first()).toHaveCSS('list-style-type', 'gbp-line-number');
+    await expect(page.locator('ol.linenums > li:is(.highlight,.highlight-dark)')).toHaveCount(3);
+  }
+  await page.goto(repo + '/search?type=code&q=parcel');
+  await expect(lines.first()).toHaveCSS('list-style-type', 'gbp-line-number');
+  await expect(page.locator('ol.linenums > li[value]:not([value="1"])').first()).toBeVisible();
+  await page.goto(model + '#L2-L4');
+  await expect(page.locator('.ili-source .ili-mark > a')).toHaveText(['2', '3', '4']);
 });
 
 test('admin settings cannot override the packaged import', async ({ page }) => {

@@ -25,3 +25,8 @@
 /* Adjacent source line links need independent 24px targets. SVG rows
    keep their own geometry and the other skins keep their native rhythm. */
 interlis-viewer .ili-source { --gbm-code-height: var(--base-size-24); }
+/* Match the repository navigation when selecting a model tree entry. */
+interlis-viewer .ili-tree .ili-results button[aria-pressed="true"] {
+  box-shadow: none;
+  font-weight: 600;
+}

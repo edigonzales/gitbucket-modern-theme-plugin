@@ -29,8 +29,9 @@
 .main-header .logo {
   font: 600 18px/var(--gbp-header-inner) var(--fontStack-sansSerif);
   height: var(--gbp-header-inner);
+  text-decoration: none;
 }
-.main-header .logo .header-title { color: inherit; font-weight: 700; }
+.main-header .logo .header-title { color: inherit; font-weight: 800; }
 .main-header .logo img {
   width: 30px;
   height: 30px;
@@ -80,14 +81,6 @@
   background: var(--control-transparent-bgColor-selected);
   font-weight: 600;
 }
-.main-sidebar .sidebar-menu > li.active::before {
-  content: "";
-  position: absolute;
-  inset: 4px auto 4px -8px;
-  width: 4px;
-  background: var(--bgColor-accent-emphasis);
-  border-radius: var(--borderRadius-full);
-}
 .main-sidebar .sidebar-menu .menu-icon {
   width: 16px;
   font-size: 16px;
@@ -103,7 +96,6 @@
     padding-inline: 0;
     overflow: visible;
   }
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li.active::before { left: 0; }
   .skin-blue.sidebar-mini.sidebar-collapse .sidebar-menu > li > a {
     justify-content: center;
     flex-wrap: wrap;

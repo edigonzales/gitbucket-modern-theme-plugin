@@ -23,6 +23,28 @@
   .table:has(td.file-icon) { display: block; overflow-x: auto; }
   .table:has(td.file-icon) > tbody { display: table; min-width: 660px; width: 100%; }
 }
+/* Open filters towards the inside of their row, including wrapped rows. */
+@media (min-width: 992px) {
+  .table-issues th .btn-group:nth-last-of-type(-n+3) > .dropdown-menu { left: auto; right: 0; }
+}
+@media (max-width: 991px) {
+  #table-issues-control, #table-issues-batchedit {
+    display: inline-grid;
+    width: calc(100% - 28px);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 4px;
+    vertical-align: top;
+  }
+  .table-issues th .btn-group > .dropdown-toggle { width: 100%; padding-inline: 4px; }
+}
+@media (min-width: 440px) and (max-width: 991px) {
+  .table-issues th .btn-group:nth-of-type(3n+2) > .dropdown-menu { left: 50%; transform: translateX(-50%); }
+  .table-issues th .btn-group:nth-of-type(3n) > .dropdown-menu { left: auto; right: 0; }
+}
+@media (max-width: 439px) {
+  #table-issues-control, #table-issues-batchedit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .table-issues th .btn-group:nth-of-type(even) > .dropdown-menu { left: auto; right: 0; }
+}
 @media (max-width: 767px) {
   :root { --gbp-header: 52px; }
   .main-header { display: flex; align-items: center; }
@@ -37,9 +59,13 @@
   .nav-tabs > li > a { padding-inline: 6px; }
   .tabbable .nav-tabs .navbar-nav { margin-left: 0; }
   .tabbable .nav-tabs .navbar-btn { padding-inline: 6px; }
+  form.form-inline:has(> select[name="type"]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  form.form-inline:has(> select[name="type"]) input[name="q"] { flex: 1; min-width: 0; }
   .table-issues th .btn { padding-inline: 6px; }
-  .table-issues .dropdown-menu { min-width: min(230px, 80vw); }
-  .table-issues th .btn-group:nth-last-child(-n+2) .dropdown-menu { left: auto; right: 0; }
   .btn, .btn.btn-sm { padding-inline: var(--base-size-8); }
   .form-control, textarea.form-control { font-size: 1rem; }
   div.markdown-body h1 { font-size: 1.5em; }
@@ -49,7 +75,10 @@
   }
 }
 @media (pointer: coarse) {
-  .btn, .btn.btn-sm, .form-control, .nav-tabs > li > a { min-height: var(--control-minTarget-coarse); }
+  .btn, .btn.btn-sm, .form-control, .nav-tabs > li > a,
+  ul.dropdown-menu > li > a, .main-header .dropdown-menu .menu > li > a {
+    min-height: var(--control-minTarget-coarse);
+  }
 }
 @media (max-width: 767px) {
   .main-header { background: var(--bgColor-muted); }

@@ -22,7 +22,8 @@ strong, b, .strong, label { font-weight: 600; }
   color: var(--fgColor-default);
   border-color: var(--borderColor-emphasis);
 }
-.btn-default:is(:active,.active), .open > .btn-default.dropdown-toggle {
+.btn-default:is(:active,.active), .open > .btn-default.dropdown-toggle,
+.open > .btn-default.dropdown-toggle:is(:hover,:focus,:active) {
   background: var(--button-default-bgColor-active);
   color: var(--fgColor-default);
   border-color: var(--borderColor-emphasis);
@@ -51,7 +52,8 @@ strong, b, .strong, label { font-weight: 600; }
   border-color: var(--borderColor-disabled);
   cursor: not-allowed;
 }
-.form-control, .form-control.input-sm, .input-group-addon, .navbar #navbar-search-input {
+.form-control, .form-control.input-sm, .input-group-addon, .navbar #navbar-search-input,
+select:not([multiple],[size]) {
   min-height: var(--control-medium-size);
   height: auto;
   max-width: 100%;
@@ -62,6 +64,11 @@ strong, b, .strong, label { font-weight: 600; }
   font: 400 var(--text-body-size-medium)/20px var(--fontStack-sansSerif);
   padding: 5px 12px;
   box-shadow: var(--shadow-inset);
+}
+select:not([multiple],[size]) {
+  padding-inline: 10px 24px;
+  height: var(--control-medium-size);
+  text-overflow: ellipsis;
 }
 textarea.form-control { line-height: 1.5; min-height: 100px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--bgColor-accent-emphasis); }
@@ -109,7 +116,6 @@ span.error, .has-error .help-block, .text-danger, .has-error label { color: var(
 .nav-pills > li.active > a, .nav-pills > li.active > a:is(:hover,:focus) {
   background: var(--control-transparent-bgColor-selected);
   color: var(--fgColor-default);
-  box-shadow: inset 3px 0 var(--bgColor-accent-emphasis);
   font-weight: 600;
 }
 /* AdminLTE sets important white-on-colour defaults for statuses and counts. */
@@ -150,17 +156,68 @@ span.error, .has-error .help-block, .text-danger, .has-error label { color: var(
   box-shadow: var(--shadow-floating-small);
   max-width: calc(100vw - 24px);
 }
-.dropdown-menu { padding: 6px; }
-.dropdown-menu > li > a, .dropdown-menu > li > a:focus {
+/* GitBucket gives ul.dropdown-menu its own spacing and per-item borders.
+   Header actions are nested in a second list, unlike repository menus. */
+ul.dropdown-menu, .main-header .navbar-custom-menu .navbar-nav > li > ul.dropdown-menu {
+  padding: 8px;
+  max-height: min(480px, 70vh);
+  background: var(--overlay-bgColor);
+  border: var(--border-default);
+  border-radius: var(--borderRadius-large);
+}
+ul.dropdown-menu li { border-bottom: 0; }
+.table-issues th ul.dropdown-menu:not(:has(.dropdown-filter-input)) {
+  width: max-content;
+  max-width: min(320px, 100vw - 56px);
+}
+ul.dropdown-menu:has(.dropdown-filter-input) { width: min(320px, 100vw - 56px); }
+ul.dropdown-menu .dropdown-filter-input {
+  width: 100%;
+  margin: 0 0 8px;
+}
+ul.dropdown-menu > li > .nav-tabs { margin-bottom: 8px; }
+ul.dropdown-menu .nav-tabs > li:has(#branch-control-close) { float: right; }
+#branch-control-close { color: var(--fgColor-muted); min-width: 32px; min-height: 32px; }
+ul.dropdown-menu > li > a, .main-header .navbar-nav .notifications-menu .dropdown-menu .menu > li > a {
+  display: block;
+  min-height: var(--control-medium-size);
   background: transparent;
   color: var(--fgColor-default);
-  padding: 6px 10px;
+  padding: 6px 8px;
+  border: 0;
   border-radius: var(--borderRadius-default);
+  line-height: 20px;
   white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
-.dropdown-menu > li > a:hover, .dropdown-menu > .active > a {
+ul.dropdown-menu > li > a:is(:hover,:focus), ul.dropdown-menu > .active > a,
+.main-header .navbar-nav .notifications-menu .dropdown-menu .menu > li > a:is(:hover,:focus) {
   color: var(--fgColor-default);
   background: var(--control-transparent-bgColor-hover);
+}
+ul.dropdown-menu a:focus-visible { outline-offset: -2px; }
+/* Filters use .label-color, edit and bulk menus use empty .label spans. */
+ul.dropdown-menu > li > a:has(> .label-color),
+ul.dropdown-menu > li > a:is(.toggle-label,.toggle-priority,.priority) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+ul.dropdown-menu > li > a > .label-color,
+ul.dropdown-menu > li > a:is(.toggle-label,.toggle-priority,.priority) > .label {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  font-size: 0;
+  border-radius: 50%;
+  border: var(--border-translucent);
+}
+ul.dropdown-menu > li > a > i.octicon:first-child {
+  display: inline-block;
+  flex: none;
+  width: 16px;
 }
 .dropdown-menu .divider { background: var(--borderColor-default); }
 .modal-header, .modal-footer, hr { border-color: var(--borderColor-default); }
