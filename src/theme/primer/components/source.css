@@ -1,7 +1,12 @@
-/* Both viewers use the same gutter and an opaque backing for scrolling code. */
+/* Match GitHub's file view. Keep adjacent line links taller for touch. */
 interlis-viewer .ili-source, pre.gbp-source {
-  --gbp-gutter: 65px;
-  --gbp-code-gap: 20px;
+  --gbp-source-size: var(--base-size-12);
+  --gbp-source-height: var(--base-size-20);
+  --gbp-gutter: 61px;
+  --gbp-code-gap: var(--base-size-16);
+}
+@media (any-pointer: coarse) {
+  interlis-viewer .ili-source, pre.gbp-source { --gbp-source-height: var(--base-size-24); }
 }
 interlis-viewer .ili-source .ili-lines > .ili-mark,
 pre.gbp-source li:is(:target, .highlight, .highlight-dark) {
@@ -36,7 +41,7 @@ pre.gbp-source li:is(:target, .highlight, .highlight-dark) > a.gbp-line {
 interlis-viewer .ili-source pre .ili-lines > span > a:is(:hover, :focus-visible),
 pre.gbp-source a.gbp-line:is(:hover, :focus-visible) { color: var(--fgColor-default); }
 @container (max-width: 550px) {
-  interlis-viewer .ili-source, pre.gbp-source { --gbp-gutter: 48px; --gbp-code-gap: 10px; }
+  interlis-viewer .ili-source, pre.gbp-source { --gbp-gutter: 52px; }
 }
 
 /* Only replace Prettify's markers and mouse overlay once real links exist.
@@ -46,7 +51,8 @@ pre.gbp-source a.gbp-line:is(:hover, :focus-visible) { color: var(--fgColor-defa
   padding: 0;
 }
 .box-content-bottom:not(.blame-container) > pre.gbp-source {
-  line-height: var(--base-size-24);
+  font-size: var(--gbp-source-size);
+  line-height: var(--gbp-source-height);
   padding: var(--base-size-12) 0;
   margin: 0;
 }

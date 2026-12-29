@@ -386,6 +386,7 @@ div.attachable div.clickable {
 div.markdown-body code { font: 0.875em var(--fontStack-monospace); }
 div.markdown-body table { background: var(--bgColor-default); }
 a.selected, .blame .blame-commit-title { color: var(--fgColor-default); }
+.box-header > a:is(.commit-message, .username) { color: var(--fgColor-default); }
 a.commit-message:hover, a.username:hover { color: var(--fgColor-link); }
 div.markdown-body table thead tr th { background-color: var(--bgColor-muted); }
 div.markdown-body table tbody tr td { background-color: transparent; }

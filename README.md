@@ -22,7 +22,9 @@ Open [GitBucket](http://localhost:8080/). The [Dockerfile](../gitbucket-infra/Do
 
 Each folder is independent and uses relative URLs. GitBucket serves the selected entry at `/assets/theme/theme.css`. The fixed Java system property takes priority over native admin CSS. See the [infra README](../gitbucket-infra/README.md) before editing saved settings.
 
-## Regular source files
+## Source files
+
+Primer uses the same 12 px monospace text, 20 px line height and 16 px gap after line numbers for regular files and INTERLIS. When a coarse pointer is available, both views keep 24 px line targets, including on touch laptops. Diff and Blame retain their own row heights.
 
 On the [SQL fixture](http://localhost:8080/mira/sql-katas/blob/main/queries/running_totals.sql#L3-L5) click a line number or focus it and press Enter. Shift-click another line to select a range in either direction. Copy link uses GitBucket’s own commit URL and preserves the selected range, as does the native `y` shortcut. Without clipboard access the button displays the URL for manual copying.
 

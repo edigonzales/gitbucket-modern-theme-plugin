@@ -24,7 +24,8 @@
   --gbm-shadow-floating: var(--shadow-floating-medium);
 }
 interlis-viewer .ili-source {
-  --gbm-code-height: var(--base-size-24);
+  --gbm-code-size: var(--gbp-source-size);
+  --gbm-code-height: var(--gbp-source-height);
   --gbp-digits: var(--ili-digits);
 }
 interlis-viewer .ili-source pre:has(.ili-lines) { padding-block: var(--base-size-12); }
@@ -38,7 +39,8 @@ interlis-viewer .ili-source .ili-lines > .ili-source-error {
 interlis-viewer .ili-source pre .ili-lines > .ili-source-error > a:any-link { color: var(--fgColor-danger); }
 interlis-viewer .ili-source .ili-source-error > a::before {
   position: absolute;
-  top: 4px;
+  top: 50%;
+  transform: translateY(-50%);
   left: 2px;
 }
 interlis-viewer .ili-head .ili-source-copy.btn {

@@ -5,6 +5,7 @@ import { login, model, repo } from './primer/support';
 const theme = process.env.EXPECT_THEME ?? 'primer';
 if (!['primer', 'modern'].includes(theme)) throw Error('Expected primer or modern');
 const primer = theme === 'primer';
+const sqlFile = '/mira/sql-katas/blob/main/queries/running_totals.sql';
 const css = '@import url(/assets/theme/theme.css);';
 test.use({ locale: 'en-US', reducedMotion: 'reduce', actionTimeout: 15_000 });
 
@@ -56,6 +57,9 @@ for (const scheme of ['light', 'dark'] as const) {
     const check = (selector: string, property: string, value: string) =>
       expect(page.locator(selector).first()).toHaveCSS(property, value);
 
+    await page.goto(sqlFile);
+    await check('.box-header > a.username', 'color', text);
+    await check('.box-header > a.commit-message', 'color', text);
     await page.goto('/signin');
     await check('.signin-form .list-group-item', 'background-color', dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
     await login(page);
@@ -651,6 +655,29 @@ test('Primer catalogue adapts each table and links the current entry to source a
   await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
 });
 
+async function checkSourceLine(link: Locator, height: number, width: number) {
+  await expect(link).toHaveCSS('font-size', '12px');
+  await expect(link).toHaveCSS('padding-right', '16px');
+  await expect(link).toHaveCSS('width', width + 'px');
+  await expect(link).toHaveCSS('height', height + 'px');
+  await expect(link.locator('..')).toHaveCSS('height', height + 'px');
+}
+
+test.describe('Primer touch source', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test('keeps taller line links in both viewers', async ({ page }) => {
+    test.skip(!primer);
+    for (const url of [sqlFile, model + '#source']) {
+      await page.goto(url);
+      const link = page.locator('pre #L3 > a');
+      await checkSourceLine(link, 24, 52);
+      await link.tap();
+      await expect(page).toHaveURL(/#L3$/);
+    }
+  });
+});
+
 test('Primer source selects stable lines, copies a revision and distinguishes errors', async ({ page }) => {
   test.skip(!primer);
   const host = page.locator('interlis-viewer');
@@ -660,7 +687,8 @@ test('Primer source selects stable lines, copies a revision and distinguishes er
   await page.goto(model + '#source');
   await expect(pre).toHaveCSS('padding-top', '12px');
   await expect(pre.locator('.ili-keyword').first()).toHaveCSS('font-weight', '400');
-  await expect(line(8)).toHaveCSS('line-height', '24px');
+  await checkSourceLine(line(8), 20, 61);
+  await expect(pre.locator('.ili-keyword').first()).toHaveCSS('font-size', '12px');
   await expect(line(8)).toHaveCSS('border-right-width', '0px');
   await expect(line(8)).toHaveText('8');
   await checkOcticon(copy, 'link');
@@ -727,7 +755,7 @@ test('Primer source selects stable lines, copies a revision and distinguishes er
 
 test('Primer regular source uses sticky links and shares the selected commit range', async ({ page }) => {
   test.skip(!primer);
-  const path = '/mira/sql-katas/blob/main/queries/running_totals.sql';
+  const path = sqlFile;
   await page.goto(path);
   const code = page.locator('pre.gbp-source');
   const line = (n: number) => code.locator('#L' + n + ' > a.gbp-line');
@@ -738,9 +766,8 @@ test('Primer regular source uses sticky links and shares the selected commit ran
   await checkOcticon(copy, 'link');
   await expect(code.locator('#L3 .str')).toHaveText("'2026-01'");
   await expect(code.locator('#L3')).toHaveCSS('border-left-width', '0px');
-  await expect(line(3)).toHaveCSS('line-height', '24px');
-  await expect(line(3)).toHaveCSS('font-size', '13px');
-  await expect(line(3)).toHaveCSS('width', '65px');
+  await checkSourceLine(line(3), 20, 61);
+  await expect(code.locator('#L3 .str')).toHaveCSS('font-size', '12px');
   await expect(line(3)).toHaveText('3');
   await line(9).press('Enter');
   await expect(page).toHaveURL(/#L9$/);
@@ -765,7 +792,7 @@ test('Primer regular source uses sticky links and shares the selected commit ran
     await page.setViewportSize({ width: 320, height: 844 });
     await code.evaluate(el => { el.scrollLeft = el.scrollWidth; });
     expect(await code.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-    await expect(line(4)).toHaveCSS('width', '48px');
+    await checkSourceLine(line(4), 20, 52);
     await expect(line(4)).toHaveCSS('position', 'sticky');
     await expect(code.locator('#L4')).toHaveCSS('background-color', colorScheme === 'light'
       ? 'rgb(255, 251, 220)' : /rgba?\(187, 128, 9/);
