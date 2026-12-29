@@ -57,7 +57,7 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         expect(
           new Set(await tokens.evaluateAll((els) => els.map((e) => getComputedStyle(e).color))).size,
         ).toBe(3);
-        await expect(tokens.first()).toHaveCSS('font-weight', '700');
+        await expect(tokens.first()).toHaveCSS('font-weight', '400');
         await host.locator('#L12 a').press('Enter');
         await expect(host.locator('#L12')).toHaveClass(/ili-mark/);
         await host.locator('.ili-head [data-action=catalog]').press('Enter');

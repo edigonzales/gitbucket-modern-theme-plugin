@@ -70,11 +70,11 @@ Der Frame kann vor seinem load-Ereignis kurz Neutral zeigen. Bei defektem Primer
 | Papier, Panel, Schrift, Kanten | surface, surface-subtle, text, text-secondary, border-subtle | bgColor, fgColor, borderColor |
 | Auswahl und Fokus | selection-fg, selection-bg, focus-ring | accent, focus-outline-color |
 | Diagnose | warning-fg, error-fg | attention, danger |
-| Quelltext | code-keyword, code-type, code-string, code-comment | prettylights keyword, entity, constant, comment |
+| Quelltext | code-keyword, code-type, code-string, code-number, code-comment | prettylights keyword, entity, string, constant, comment |
 
 SVG übernimmt seine Werte über die Diagrammvariablen. Die Quelle erhält in Primer 24 px hohe Zeilen für direkt benachbarte Zeilenlinks. Der Viewer besitzt die Geometrie, Selektion, Diagnose und Druckpalette. Neue Komponenten auch ohne Host und mit wechselnder Ladereihenfolge testen. Neutral folgt weiterhin [dem bisherigen Vertrag](DESIGN_SYSTEM_GITBUCKET.md).
 
-Die drei INTERLIS-Ansichten behalten ihre Fragmentlinks und `aria-current`. [plugins.css](../src/theme/primer/components/plugins.css) setzt die aktive Linie auf die Trennlinie. Bis 480 px **Viewerbreite** entfallen die drei Tab-Symbole gemeinsam. Bis 400 px dürfen die Beschriftungen innerhalb der Spalten umbrechen. Die Vollbild- und Kopiersymbole sitzen am Button, weil der Viewer beim Umschalten dessen Text und Kindelemente ersetzt.
+Die drei INTERLIS-Ansichten behalten ihre Fragmentlinks und `aria-current`. [plugins.css](../src/theme/primer/components/plugins.css) setzt die aktive Linie auf die Trennlinie. Bis 480 px **Viewerbreite** entfallen die drei Tab-Symbole gemeinsam und die Beschriftungen dürfen innerhalb der Spalten umbrechen. In der Quellcodeansicht entfallen die Tab-Symbole bereits bis 550 px. Der Kopierknopf zeigt bis 760 px nur das Symbol und behält seine zugängliche Beschriftung. Die Vollbild- und Kopiersymbole sitzen am Button, weil der Viewer beim Umschalten dessen Text und Kindelemente ersetzt.
 
 ## Assets, Update und Prüfung
 

@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 INTERLIS source, 2026-12-29
+
+Checked Primer based on `a6b91bb` with viewer `e906b68` and infra `52b2b05` on the retained demo at port 8080. Backed up the installed JAR and settings before replacement. After rebuilding `gitbucket-p3:4.48.0-java25`, the installed JAR and both served stylesheets matched the local build and the settings checksum was unchanged. Port 8081 was left untouched.
+
+- Viewer `tests/verify.sh` passed, including a standalone test of imported source paths, CRLF offsets and the manual copy fallback. Compose validation, `npm run primer:check` and all 35 Primer runtime checks passed.
+- `npm run test:image` passed 18 Chromium tests (exit 0). The disposable-only admin write was skipped. `npm run test:image -- --browser=all --workers=3 --grep "Primer source"` passed in Chromium, Firefox and WebKit. It captures the clipboard payload with a test double, opens the commit URL, checks range selection in both directions and verifies the sticky gutter, palettes and compiler error jump.
+- Reviewed light and dark Chromium captures of Baum.ili and the parcels.ili error on line 8. Checked the source header at 18 viewport widths from 320 to 1440 px in all three engines for de, en, fr and it. No clipping or overlap was detected. Phone widths were emulated.
+
 ## P3 INTERLIS object catalogue, 2026-12-29
 
 Tested the Primer changes based on `8279eed` with viewer `e685dc6` and infra `52b2b05` in the retained 8080 demo. The installed JAR and settings were backed up first. The running JAR matched the build, the settings checksum stayed unchanged and the served plugin and Octicon styles matched the checkout. The original service on 8081 remained untouched.

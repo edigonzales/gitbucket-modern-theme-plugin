@@ -53,7 +53,7 @@ addIcon('comment', '.table-issues .octicon-comment');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', '.dropdown-menu .octicon-check');
+addIcon('check', ['.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');
@@ -68,7 +68,7 @@ addIcon('flowchart', [tab('diagram'), detail('graph')]);
 addIcon('arrow-down-right', 'interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]');
 addIcon('book', ['.menu-icon.octicon-book', tab('catalog'), detail('book')]);
 addIcon('list-unordered', 'interlis-viewer .ili-tools .octicon-list-unordered');
-addIcon('link', 'interlis-viewer .ili-tools button[data-action="share"]');
+addIcon('link', ['interlis-viewer .ili-tools button[data-action="share"]', 'interlis-viewer .ili-source-copy:not(.ili-copied)']);
 addIcon('screen-full', 'interlis-viewer .ili-tools button[data-action="full"]');
 addIcon('screen-normal', 'interlis-viewer.ili-full .ili-tools button[data-action="full"]');
 const viewer = selector => 'interlis-viewer ' + selector;
@@ -79,7 +79,7 @@ addIcon('focus-center', [viewer('.ili-zoom [data-action="fit"]'), viewer('.ili-s
 addIcon('kebab-horizontal', viewer('.ili-tools .ili-more'));
 addIcon('check-circle', viewer('.ili-status .ili-success'));
 addIcon('alert', [viewer('.ili-status .ili-warning'), viewer('.ili-diagnostics .alert-warning')]);
-addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error')]);
+addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error'), viewer('.ili-source-error > a')]);
 icons.push(selectors.join(',\n') + ` {
   display: inline-block;
   content: "";

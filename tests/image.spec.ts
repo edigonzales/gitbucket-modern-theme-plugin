@@ -486,6 +486,16 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         }
         await host.locator('.ili-head a[href="#source"]').click();
         await expect(host.locator('#L5 :is(.ili-keyword,.ili-type,.ili-number)')).toHaveText(['MANDATORY', 'TEXT', '80']);
+        for (const width of [320, 390, 1440]) {
+          await page.setViewportSize({ width, height: 900 });
+          const header = host.locator('.ili-head');
+          await expect(header.locator('.ili-source-copy')).toBeVisible();
+          expect(await header.evaluate(el => {
+            const end = el.getBoundingClientRect().bottom;
+            return el.scrollWidth <= el.clientWidth && Array.from(el.querySelectorAll('a')).every(a =>
+              a.scrollWidth <= a.clientWidth + 1 && Math.abs(a.getBoundingClientRect().bottom - end) < 1);
+          })).toBe(true);
+        }
         await host.locator('.ili-head a[href="#diagram"]').click();
         await expect(host.locator('.interlis-title').first()).toBeVisible();
       }
@@ -620,4 +630,78 @@ test('Primer catalogue adapts each table and links the current entry to source a
   await page.locator('.ili-head a[href="#catalog"]').click();
   await heading.locator('[data-action=diagram]').click();
   await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
+});
+
+test('Primer source selects stable lines, copies a revision and distinguishes errors', async ({ page }) => {
+  test.skip(!primer);
+  const host = page.locator('interlis-viewer');
+  const pre = host.locator('.ili-source pre');
+  const copy = host.locator('.ili-source-copy');
+  const line = (n: number) => pre.locator('#L' + n + ' > a');
+  await page.goto(model + '#source');
+  await expect(pre).toHaveCSS('padding-top', '12px');
+  await expect(pre.locator('.ili-keyword').first()).toHaveCSS('font-weight', '400');
+  await expect(line(8)).toHaveCSS('line-height', '24px');
+  await expect(line(8)).toHaveCSS('border-right-width', '0px');
+  await expect(line(8)).toHaveText('8');
+  await checkOcticon(copy, 'link');
+  const revision = await host.getAttribute('data-rev');
+  expect(revision).toMatch(/^[a-f0-9]{40}$/);
+  const url = new URL(model.replace('/main/', '/' + revision + '/'), page.url());
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => { document.body.dataset.link = text; } },
+  }));
+  await copy.click();
+  await expect(page.locator('body')).toHaveAttribute('data-link', url.href + '#source');
+  const row = await line(8).elementHandle();
+  await line(12).press('Enter');
+  await expect(page).toHaveURL(/#L12$/);
+  await line(9).click({ modifiers: ['Shift'] });
+  await expect(page).toHaveURL(/#L9-L12$/);
+  await line(8).click({ modifiers: ['Shift'] });
+  await expect(page).toHaveURL(/#L8-L12$/);
+  expect(await row!.evaluate(el => el.isConnected)).toBe(true);
+  await expect(pre.locator('.ili-mark')).toHaveCount(5);
+  await expect(line(8)).toHaveAccessibleName('Line 8 · selected');
+  await expect(copy).toHaveAccessibleName('Copy link L8–L12');
+  await copy.click();
+  await checkOcticon(copy, 'check');
+  const copied = await page.locator('body').getAttribute('data-link');
+  expect(copied).toBe(url.href + '#L8-L12');
+  await page.goto(copied!);
+  await expect(pre.locator('.ili-mark')).toHaveCount(5);
+  await page.setViewportSize({ width: 320, height: 840 });
+  await pre.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  expect(await pre.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const dark = colorScheme === 'dark';
+    await expect(pre.locator('#L2 .ili-string').first()).toHaveCSS('color',
+      dark ? 'rgb(165, 214, 255)' : 'rgb(10, 48, 105)');
+    await expect(pre.locator('#L5 .ili-number')).toHaveCSS('color',
+      dark ? 'rgb(121, 192, 255)' : 'rgb(5, 80, 174)');
+    await expect(pre.locator('#L8')).toHaveCSS('background-color',
+      dark ? /rgba?\(187, 128, 9/ : 'rgb(255, 248, 197)');
+    expect(Math.abs((await line(8).boundingBox())!.x - (await pre.boundingBox())!.x)).toBeLessThan(1);
+    expect((await pre.locator('#L8').boundingBox())!.width).toBeGreaterThanOrEqual(
+      await pre.evaluate(el => el.scrollWidth - 1));
+    await line(8).hover();
+    await expect(line(8)).toHaveCSS('text-decoration-line', 'none');
+  }
+  await line(9).click();
+  await line(11).click({ modifiers: ['Shift'] });
+  await expect(page).toHaveURL(/#L9-L11$/);
+  expect(await pre.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.goto(repo + '/blob/main/model/parcels.ili#diagram');
+  await expect(copy).toBeHidden();
+  const diagnostic = host.locator('.ili-diagnostics button').first();
+  await diagnostic.click();
+  await expect(page).toHaveURL(/#L8$/);
+  await expect(diagnostic).toContainText('Line 8 ·');
+  await checkOcticon(line(8), 'x-circle');
+  await expect(pre.locator('#L8')).toHaveClass(/ili-source-error/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(pre.locator('#L8')).toHaveCSS('background-color', 'rgb(255, 235, 233)');
+  await line(10).click();
+  await expect(pre.locator('.ili-source-error')).toHaveCount(0);
 });
