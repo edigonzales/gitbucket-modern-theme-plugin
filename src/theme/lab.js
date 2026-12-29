@@ -69,7 +69,7 @@ function inspect(doc) {
     const next = doc.createElement('link');
     link = next;
     next.rel = 'stylesheet';
-    next.href = '/__theme/primer.css';
+    next.href = '/__theme/primer/theme.css';
     next.onload = next.onerror = event => {
       if (doc !== frame.contentDocument || link !== next) return;
       const css = doc.defaultView.getComputedStyle(root);

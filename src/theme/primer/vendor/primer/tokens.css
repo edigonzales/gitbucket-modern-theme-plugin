@@ -3099,6 +3099,7 @@
   --button-outline-borderColor-active: var(--button-outline-borderColor-hover);
 }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-color-mode]),
   [data-color-mode][data-color-mode="auto"][data-dark-theme="dark"] {
     --ansi-cyan: #39c5cf; /** ANSI cyan for terminal text */
     --ansi-cyanBright: #56d4dd; /** ANSI bright cyan for highlighted terminal text */

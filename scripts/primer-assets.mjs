@@ -3,12 +3,19 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)));
-const dest = 'src/theme/vendor/primer';
+const dest = 'src/theme/primer/vendor/primer';
 const read = path => readFileSync('node_modules/@primer/' + path, 'utf8');
 const css = file => read('primitives/dist/css/' + file + '.css');
 const light = css('functional/themes/light');
 const selector = '[data-color-mode="light"][data-light-theme="light"]';
 if (!light.includes(selector)) throw Error('Review Primer mode selectors before updating');
+
+// GitBucket does not set data-color-mode. Extend only Primer's dark media
+// branch so explicitly selected modes in the development lab still win.
+const dark = css('functional/themes/dark');
+const autoDark = '[data-color-mode][data-color-mode="auto"][data-dark-theme="dark"]';
+const media = dark.indexOf('@media (prefers-color-scheme: dark)');
+if (media < 0 || dark.indexOf(autoDark) < media) throw Error('Review Primer dark mode selectors');
 
 const assets = {
   'primitives-LICENSE.txt': read('primitives/LICENSE'),
@@ -20,7 +27,7 @@ const assets = {
       'functional/typography/typography'].map(css),
     // Native GitBucket user CSS has no way to set root attributes.
     light.replace(selector, ':root:not([data-color-mode]),\n' + selector),
-    css('functional/themes/dark'),
+    dark.replace(autoDark, ':root:not([data-color-mode]),\n  ' + autoDark),
   ].join('\n'),
 };
 // Keep each mask with its glyph replacement. If the CSS is unavailable,

@@ -34,7 +34,7 @@ export async function select(page: Page, variant: Variant, systemDark = false) {
         return [
           s.getPropertyValue('--bgColor-default').trim(),
           s.getPropertyValue('--gbm-text').trim(),
-          document.querySelectorAll('link[href="/__theme/primer.css"]').length,
+          document.querySelectorAll('link[href="/__theme/primer/theme.css"]').length,
         ];
       }),
     )

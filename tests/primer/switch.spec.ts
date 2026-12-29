@@ -135,12 +135,12 @@ test('manual and system modes survive reloads and live changes on the same SVG',
 });
 
 test('fails visibly with native styles intact on missing assets or custom user CSS', async ({ page }) => {
-  await page.route('**/primer.css', (route) => route.abort());
+  await page.route('**/primer/theme.css', (route) => route.abort());
   const frame = await lab(page, 'repo');
   await page.selectOption('#theme', 'Primer');
   await expect(page.locator('output')).toContainText('failed');
   await expect(frame.locator('body')).toHaveCSS('font-family', /Inter Variable/);
-  await page.unroute('**/primer.css');
+  await page.unroute('**/primer/theme.css');
   await page.route('**/user.css', (route) =>
     route.fulfill({
       contentType: 'text/css',
@@ -184,14 +184,14 @@ test('keyboard, corrupt preferences, blocked storage and untrusted URLs', async 
   await expect(page.locator('#theme')).toHaveValue('Neutral');
 });
 
-for (const file of ['primer/controls.css', 'vendor/primer/icons.css']) {
+for (const file of ['components/controls.css', 'vendor/primer/icons.css']) {
   test('retains the native page if unavailable ' + file, async ({ page }) => {
     await page.route('**/' + file, (route) => route.abort());
     const frame = await lab(page, 'repo');
     await page.selectOption('#theme', 'Primer');
     await expect(page.locator('output')).toContainText('failed');
     await expect(frame.locator('body')).toHaveCSS('font-family', /Inter Variable/);
-    await expect(frame.locator('link[href="/__theme/primer.css"]')).toHaveCount(0);
+    await expect(frame.locator('link[href="/__theme/primer/theme.css"]')).toHaveCount(0);
   });
 }
 

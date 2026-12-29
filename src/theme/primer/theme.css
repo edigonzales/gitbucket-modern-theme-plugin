@@ -1,10 +1,10 @@
 @import url(./vendor/primer/tokens.css);
 @import url(./vendor/primer/icons.css);
-@import url(./primer/shell.css);
-@import url(./primer/controls.css);
-@import url(./primer/content.css);
-@import url(./primer/compact.css);
-@import url(./primer/plugins.css);
+@import url(./components/shell.css);
+@import url(./components/controls.css);
+@import url(./components/content.css);
+@import url(./components/compact.css);
+@import url(./components/plugins.css);
 
 :root {
   font-size: 100%;
@@ -12,6 +12,7 @@
 }
 :root[data-color-mode="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {
+  :root:not([data-color-mode]),
   :root[data-color-mode="auto"] { color-scheme: dark; }
 }
 body {
