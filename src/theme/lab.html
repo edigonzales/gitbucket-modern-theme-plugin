@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="frame-src 'self'; script-src 'self'; base-uri 'none'">
+<title>GitBucket · Theme preview</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif }
+  body { margin: 0; display: flex; flex-direction: column; height: 100dvh }
+  header, label { display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+  header { padding: 5px 12px; border-bottom: 1px solid GrayText; gap: 6px 16px }
+  select, button { font: inherit; min-height: 30px; border: 1px solid GrayText; border-radius: 6px; padding-inline: 8px }
+  button { cursor: pointer }
+  #toggle { margin-left: auto }
+  iframe { flex: 1; border: none; width: 100%; min-height: 0 }
+  [hidden], header.collapsed > :not(#toggle,output) { display: none }
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px }
+</style>
+<header>
+  <label>Theme <select id="theme">
+    <option>Original</option><option selected>Neutral</option><option>Primer</option>
+  </select></label>
+  <label hidden>Mode <select id="mode">
+    <option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option>
+  </select></label>
+  <button id="reset">Reset</button>
+  <a href="/" target="_blank" rel="noopener" id="direct">Open directly</a>
+  <output role="alert"></output>
+  <button id="toggle" aria-expanded="true">Hide controls</button>
+</header>
+<iframe title="GitBucket"></iframe>
+<script type="module" src="lab.js"></script>
+</html>

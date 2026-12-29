@@ -8,7 +8,8 @@
     "test:theme": "playwright test",
     "test:install": "playwright install chromium",
     "primer:assets": "node scripts/primer-assets.mjs",
-    "primer:check": "node scripts/primer-assets.mjs --check"
+    "primer:check": "node scripts/primer-assets.mjs --check",
+    "test:primer": "playwright test tests/primer"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
