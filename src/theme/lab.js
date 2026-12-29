@@ -37,9 +37,10 @@ function inspect(doc) {
   const sheets = [...doc.styleSheets].filter(sheet => sheet.href
     ? sheet.href === location.origin + '/user.css'
     : sheet.ownerNode.textContent.includes('/__theme/modern.css'));
-  if (sheets.length !== 2 || !sheets.every(sheet => {
+  if (sheets.length !== 2 || sheets.filter(s => s.href).length !== 1 || !sheets.every(sheet => {
     const [rule] = sheet.cssRules;
     return sheet.cssRules.length === 1 && rule.type === CSSRule.IMPORT_RULE &&
+      !rule.media.length && rule.layerName == null && !rule.supportsText &&
       new URL(rule.href, doc.baseURI).href === location.origin + '/__theme/modern.css';
   })) throw Error('Preview requires the standard Neutral import. Native CSS retained.');
   const root = doc.documentElement;
@@ -69,10 +70,10 @@ function inspect(doc) {
     link = next;
     next.rel = 'stylesheet';
     next.href = '/__theme/primer.css';
-    next.onload = next.onerror = () => {
+    next.onload = next.onerror = event => {
       if (doc !== frame.contentDocument || link !== next) return;
       const css = doc.defaultView.getComputedStyle(root);
-      if (!css.getPropertyValue('--bgColor-default') ||
+      if (event.type === 'error' || !next.sheet || !css.getPropertyValue('--bgColor-default') ||
           [...next.sheet.cssRules].some(rule => rule.type === CSSRule.IMPORT_RULE && !rule.styleSheet?.cssRules.length)) {
         restore();
         message.value = 'Primer failed to load. Neutral restored.';
@@ -105,6 +106,14 @@ $('#toggle').onclick = event => {
   event.target.textContent = hidden ? 'Show controls' : 'Hide controls';
 };
 
+// Viewer tabs and source ranges can update the fragment without a load.
+const direct = $('#direct');
+function currentLink() {
+  const doc = frame.contentDocument;
+  direct.href = doc?.location.origin === location.origin ? doc.location.href : '/';
+}
+direct.onfocus = direct.onpointerdown = direct.onclick = currentLink;
+
 controls();
 if (window === top) {
   frame.onload = () => {
@@ -112,7 +121,7 @@ if (window === top) {
     try {
       const doc = frame.contentDocument;
       if (!doc || doc.location.origin !== location.origin) throw Error('Preview limited to this server.');
-      $('#direct').href = doc.location.href;
+      currentLink();
       apply = inspect(doc);
       apply();
     } catch (error) {
