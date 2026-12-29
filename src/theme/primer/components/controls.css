@@ -70,11 +70,26 @@ select:not([multiple],[size]) {
   height: var(--control-medium-size);
   text-overflow: ellipsis;
 }
+/* Keep list boxes and forced colours native. The arrow is part of the
+   select itself, including in the stacked viewer toolbar and export dialog. */
+@media (forced-colors: none) {
+  select:not([multiple]):not([size]:not([size="0"], [size="1"])) {
+    appearance: none;
+    padding-inline-end: var(--base-size-32);
+    background-image: var(--gbp-select-chevron);
+    background-position: var(--gbp-chevron-side, right) var(--base-size-8) center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+  }
+  select:dir(rtl) { --gbp-chevron-side: left; }
+  /* The bundled Snippets editor sets padding: 0 inline. */
+  select.form-control[id^="wrap-"] { padding-inline: 10px var(--base-size-32) !important; }
+}
 textarea.form-control { line-height: 1.5; min-height: 100px; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--bgColor-accent-emphasis); }
 .form-control:is([disabled],[readonly]), fieldset[disabled] .form-control {
   color: var(--fgColor-muted);
-  background: var(--bgColor-disabled);
+  background-color: var(--bgColor-disabled);
 }
 #repository-url[readonly]:not(:focus) {
   border-color: var(--borderColor-default);

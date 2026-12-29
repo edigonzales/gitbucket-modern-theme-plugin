@@ -212,10 +212,17 @@ div.head > :is(.pull-right,.pull-left) {
   background: transparent;
   white-space: normal;
 }
-.skin-blue .sidebar-form, .skin-blue .sidebar-form input[type="text"] {
+.skin-blue .sidebar-form {
+  border: 0;
+  border-radius: var(--borderRadius-default);
+}
+.skin-blue .sidebar-form #filter-box {
+  height: var(--control-medium-size);
   color: var(--fgColor-default);
   background: var(--bgColor-default);
-  border-color: var(--borderColor-emphasis);
+  border-radius: inherit;
+  box-shadow: none;
 }
+.skin-blue .sidebar-form #filter-box:not(:focus) { border-color: var(--borderColor-default); }
 .skin-blue .sidebar-form input[type="text"]::placeholder { color: var(--fgColor-muted); }
 div.block { border-color: var(--borderColor-muted); }

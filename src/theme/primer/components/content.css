@@ -235,32 +235,106 @@ pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--gb
 
 table.diff-outside { table-layout: fixed; width: 100%; }
 table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; vertical-align: middle; }
-.diffText { width: 100%; overflow-x: auto; }
-.diffText > table.diff, #diffText > table.diff {
+/* GitBucket uses #diffText for editor previews and .diffText in reviews. */
+:is(.diffText, #diffText) {
+  --gbp-diff-gutter: var(--base-size-48);
   width: 100%;
-  min-width: max-content;
+  overflow-x: auto;
+}
+:is(.diffText, #diffText) > table.diff {
+  width: 100%;
   background: var(--bgColor-default);
   border: 0;
-  border-collapse: collapse;
+  border-spacing: 0;
+  border-collapse: separate;
   white-space: pre;
+
+  /* Inline review forms use their own layout and typography. */
+  & > tbody > tr:not(.not-diff) > :is(td,th) {
+    font: 400 var(--text-codeBlock-size)/var(--base-size-24) var(--fontStack-monospace);
+    border: 0;
+    color: var(--fgColor-default);
+    background: var(--bgColor-default);
+    padding: 0 var(--base-size-8);
+    vertical-align: top;
+  }
+  & > tbody > tr > th:not(.skip) {
+    box-sizing: border-box;
+    width: var(--gbp-diff-gutter);
+    min-width: var(--gbp-diff-gutter);
+    text-align: right;
+    user-select: none;
+    color: var(--fgColor-muted);
+  }
+  & th.line-num:not([line-number]) { pointer-events: none; }
+  & th.line-num[line-number]:hover { color: var(--fgColor-default); }
+  & > tbody > tr > td.body {
+    width: auto;
+    padding-inline-start: var(--base-size-24);
+  }
+  & td.body::before {
+    position: absolute;
+    inset-inline-start: var(--base-size-8);
+    user-select: none;
+  }
+  & td.body.insert::before { content: "+"; }
+  & td.body.delete::before { content: "−"; }
+  & td.body.insert { background: var(--diffBlob-additionLine-bgColor); }
+  & td.body.delete { background: var(--diffBlob-deletionLine-bgColor); }
+  & td.body.insert ins { background: var(--diffBlob-additionWord-bgColor); }
+  & td.body.delete del { background: var(--diffBlob-deletionWord-bgColor); }
+  & td.body .add-comment {
+    left: 0;
+    z-index: auto;
+    background: var(--bgColor-accent-emphasis);
+    color: var(--fgColor-onEmphasis);
+    border: 0;
+    padding: 0;
+    width: var(--base-size-24);
+    line-height: var(--base-size-24);
+    text-align: center;
+  }
+  & th.insert { --gbp-num-bg: var(--diffBlob-additionNum-bgColor); }
+  & th.delete { --gbp-num-bg: var(--diffBlob-deletionNum-bgColor); }
+  & > tbody > tr > th:is(.insert,.delete) {
+    color: var(--fgColor-default);
+    /* Dark number tokens need opaque backing when scrolled over code. */
+    background: linear-gradient(var(--gbp-num-bg), var(--gbp-num-bg)), var(--bgColor-default);
+  }
+  & > tbody > tr > td.skip { background: var(--diffBlob-hunkLine-bgColor); }
+  & > tbody > tr > th.skip { background: var(--diffBlob-hunkNum-bgColor-rest); }
+
+  /* Keep both Unified gutters together, including empty replacement cells. */
+  &.inlinediff tr > th:not(.skip) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  &.inlinediff tr > th:nth-child(2) { left: var(--gbp-diff-gutter); }
+  &.inlinediff th.skip { width: calc(2 * var(--gbp-diff-gutter)); }
+
+  /* Split can start with a spanning skip row. Let the browser reserve the
+     gutters first and divide the remaining space evenly between both sides. */
+  &:not(.inlinediff) {
+    min-width: 40rem;
+    & td.body {
+      width: 50%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    & tr > th.newline { border-left: var(--border-default); }
+    & th.line-num:not([line-number]),
+    & th.line-num:not([line-number]) + td { background: var(--diffBlob-emptyLine-bgColor); }
+    & th:not([line-number]) + td.body::before { content: none; }
+  }
+  & > tbody > tr.highlight > :is(td.body,th.line-num,th.insert,th.delete) {
+    background: linear-gradient(var(--gbp-line-highlight), var(--gbp-line-highlight)), var(--bgColor-default);
+  }
+  & tr.highlight > th.line-num[line-number] {
+    color: var(--fgColor-default);
+    font-weight: 600;
+  }
 }
-table.diff:not(.inlinediff) { min-width: 40rem; table-layout: fixed; }
-table.diff:not(.inlinediff) td.body { white-space: pre-wrap; overflow-wrap: anywhere; }
-.diffText table.diff tr > :is(td,th) {
-  font: 400 var(--text-body-size-small)/20px var(--fontStack-monospace);
-  border: 0;
-  color: var(--fgColor-default);
-  background: var(--bgColor-default);
-  padding: 0 8px;
-}
-.diffText table.diff th.line-num { color: var(--fgColor-muted); width: 48px; text-align: right; }
-.diffText table.diff td.body.insert { background: var(--diffBlob-additionLine-bgColor); }
-.diffText table.diff td.body.delete { background: var(--diffBlob-deletionLine-bgColor); }
-.diffText table.diff th.insert { background: var(--diffBlob-additionNum-bgColor); color: var(--diffBlob-additionNum-fgColor); }
-.diffText table.diff th.delete { background: var(--diffBlob-deletionNum-bgColor); color: var(--diffBlob-deletionNum-fgColor); }
-.diffText table.diff tr > .skip { background: var(--diffBlob-hunkLine-bgColor); }
-.diffText table.diff th.skip { background: var(--diffBlob-hunkNum-bgColor-rest); }
-.diffText table.diff tr.highlight > :is(td,th) { background: var(--gbp-line-highlight); }
 div.attachable textarea {
   border-radius: var(--borderRadius-default) var(--borderRadius-default) 0 0;
   border-bottom-color: var(--borderColor-default);
@@ -297,11 +371,6 @@ div.attachable div.clickable {
 .table-issues .issue-comment-count { color: var(--fgColor-muted); }
 div.markdown-body code { font: 0.875em var(--fontStack-monospace); }
 div.markdown-body table { background: var(--bgColor-default); }
-.diffText td.body.insert::before { content: "+ "; }
-.diffText td.body.delete::before { content: "− "; }
-.diffText td.body.equal::before { content: "  "; }
-.diffText td.body::before { user-select: none; }
-a.commit-message, a.commit-id, a.username, a.issue-comment-count, a.milestone-title,
 a.selected, .blame .blame-commit-title { color: var(--fgColor-default); }
 a.commit-message:hover, a.username:hover { color: var(--fgColor-link); }
 div.markdown-body table thead tr th { background-color: var(--bgColor-muted); }

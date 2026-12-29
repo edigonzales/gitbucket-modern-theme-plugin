@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 native selects, dashboard filter and diffs, 2026-12-29
+
+Verified Primer based on `b4e0c19` with infra `350342a` and viewer `e906b68`. The shared inline Octicon replaces the previous Attributes-only mask. Checked the rendered search, preferences, merge, branch, webhook, custom field, editor, snippet, admin and INTERLIS toolbar/export selects. All reserved 32 px for the arrow. The previous-tag select was inspected in the upstream template only because the demo repositories had no tags. The dashboard form now has no border and the input has a single 1 px border and a visible focus outline.
+
+- `npm run primer:check`, Compose validation and rebuild and `./scripts/smoke-test.sh --primer` passed (36 checks). The five served stylesheets matched the checkout.
+- Playwright 1.66.1, `npm run test:image` passed 22 tests (exit 0) with the disposable-only admin write skipped. `npm run test:image -- --browser=all --workers=3 --grep 'Primer select|Primer diff|Primer viewer en|Primer repository and profile colours in dark' --output=/tmp/gbq-three` passed 12 cases in Chromium, Firefox and WebKit (exit 0). Coverage includes keyboard selection, the native fallback where forced colours are emulated, and layout at 1440, 1024, 390 and 320 px. Phone widths were emulated.
+- Reviewed both schemes on the retained demo. Verified filtering, opened a review comment form and checked word-level insertions and deletions in an unsaved SQL preview. At 1440 px the first Split diff changed from four 286 px columns to two 48 px gutters and two 524 px code cells. Unified line numbers remained visible after horizontal scrolling at 390 px. No review comment or file change was submitted.
+
 ## P3 INTERLIS Attributes chevron, 2026-12-29
 
 Verified the Primer change based on `d0b32df` with viewer `e906b68`. The 16 px chevron sits 8 px inside the select with 32 px reserved for the icon and spacing. The native select remains the click target. Chromium used its native arrow under emulated forced colours. Clicking the arrow opened the menu and keyboard type-ahead selected None and Own in both modes.

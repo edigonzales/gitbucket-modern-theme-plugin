@@ -20,6 +20,15 @@ async function checkOcticon(target: Locator, name: string) {
   expect(decodeURIComponent(icon.mask)).toContain(svg);
 }
 
+async function checkSelect(field: Locator) {
+  await expect(field).toHaveCSS('appearance', 'none');
+  await expect(field).toHaveCSS('padding-inline-end', '32px');
+  await expect(field).toHaveCSS('background-position', /8px.*50%/);
+  const image = await field.evaluate(el => getComputedStyle(el).backgroundImage);
+  const svg = readFileSync('node_modules/@primer/octicons/build/svg/chevron-down-16.svg', 'utf8');
+  expect(decodeURIComponent(image)).toContain(svg.split('</svg>')[0]);
+}
+
 async function checkMode(page: Page, scheme: 'light' | 'dark') {
   const dark = primer && scheme === 'dark';
   await expect(page.locator('html')).toHaveCSS('color-scheme', dark ? 'dark' : 'light');
@@ -50,6 +59,11 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/signin');
     await check('.signin-form .list-group-item', 'background-color', dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
     await login(page);
+    await check('.sidebar-form', 'border-top-width', '0px');
+    await check('#filter-box', 'border-top', '1px solid ' + border);
+    await check('#filter-box', 'border-radius', '6px');
+    await page.locator('#filter-box').focus();
+    await check('#filter-box', 'outline-width', '2px');
     await page.goto('/mira');
     await check('.user-panel .info', 'color', text);
     await check('.user-panel + div p', 'color', muted);
@@ -466,14 +480,7 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         await view.press('Enter');
         const attrs = host.locator('.ili-attrs');
         await expect(attrs).toBeFocused();
-        await expect(attrs).toHaveCSS('appearance', 'none');
-        await expect(attrs).toHaveCSS('padding-inline-end', '32px');
-        const label = host.locator('label:has(> select.ili-attrs)');
-        await checkOcticon(label, 'chevron-down');
-        expect(await label.evaluate(el => {
-          const icon = getComputedStyle(el, '::before');
-          return [icon.marginInlineEnd, icon.pointerEvents];
-        })).toEqual(['8px', 'none']);
+        await checkSelect(attrs);
         await page.keyboard.press(nextControl);
         await expect(host.locator('.ili-types')).toBeFocused();
         await page.keyboard.press('Escape');
@@ -484,6 +491,7 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         await page.keyboard.press(nextControl);
         await page.keyboard.press('Enter');
         await expect(host.locator('dialog [name=format]')).toBeFocused();
+        for (const field of await host.locator('dialog select:visible').all()) await checkSelect(field);
         await checkOcticon(host.locator('.ili-dismiss'), 'x');
         await host.locator('.ili-dismiss').press('Enter');
         await expect(more).toBeFocused();
@@ -822,4 +830,52 @@ test('Primer status centres INTERLIS icons, text and revision', async ({ page })
       })).toBe(true);
     }
   }
+});
+
+test('Primer select chevrons leave room for the text and preserve keyboard selection', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/search?type=pulls&q=parcel');
+  const field = page.locator('select[name=type]');
+  await checkSelect(field);
+  await field.focus();
+  await page.keyboard.press('i');
+  await expect(field).toHaveValue('issues');
+  await page.emulateMedia({ forcedColors: 'active' });
+  if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
+    await expect(field).not.toHaveCSS('appearance', 'none');
+    await expect(field).toHaveCSS('background-image', 'none');
+  }
+});
+
+test('Primer diff keeps Unified gutters visible and Split columns balanced', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/pull/3/files');
+  const diff = page.locator('.diffText').first();
+  await expect(diff.locator('td.insert').first()).toBeVisible();
+  await page.locator('#btn-unified').click();
+  const row = diff.locator('table.inlinediff tr:has(td.insert)').first();
+  await expect(row.locator('td.body')).toHaveCSS('line-height', '24px');
+  const line = row.locator('th.newline');
+  await line.click();
+  await expect(row).toHaveClass(/highlight/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const left = await line.evaluate(el => el.getBoundingClientRect().left);
+  await diff.evaluate(el => { el.scrollLeft = 120; });
+  await expect.poll(() => diff.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await line.evaluate(el => el.getBoundingClientRect().left)).toBeCloseTo(left, 0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator('#btn-split').click();
+  const split = page.locator('.diffText table.diff:not(.inlinediff)');
+  await expect(split.first()).toBeVisible();
+  for (const table of await split.all()) {
+    const cells = table.locator('tr:has(td.insert)').first().locator('td.body');
+    if (await cells.count() === 0) continue;
+    const [oldWidth, newWidth] = await cells.evaluateAll(els => els.map(el => el.clientWidth));
+    expect(Math.abs(oldWidth - newWidth)).toBeLessThanOrEqual(2);
+  }
+  const empty = split.locator('th.oldline:not([line-number]) + td.insert').first();
+  await expect(empty).toBeVisible();
+  expect(await empty.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
+  expect(await empty.evaluate(el => getComputedStyle(el).backgroundColor))
+    .not.toBe(await empty.evaluate(el => getComputedStyle(el.nextElementSibling!.nextElementSibling!).backgroundColor));
 });

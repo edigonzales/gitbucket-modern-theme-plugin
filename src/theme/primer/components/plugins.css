@@ -184,37 +184,6 @@ interlis-viewer .ili-tools select.ili-attrs.form-control:not(:focus) {
   border-color: var(--borderColor-default);
   box-shadow: none;
 }
-/* Share a grid cell so the chevron follows the select when the label stacks. */
-@supports (mask: none) {
-  @media (forced-colors: none) {
-    interlis-viewer .ili-tools label:has(> select.ili-attrs) {
-      display: grid;
-      grid-template-areas: ". field";
-    }
-    interlis-viewer .ili-tools select.ili-attrs {
-      grid-area: field;
-      appearance: none;
-      min-width: 0;
-      padding-inline-end: var(--base-size-32);
-    }
-    interlis-viewer .ili-tools label:has(> select.ili-attrs)::before {
-      grid-area: field;
-      place-self: center end;
-      margin-inline-end: var(--base-size-8);
-      pointer-events: none;
-      z-index: 1;
-    }
-    @container (max-width: 940px) {
-      interlis-viewer .ili-tools label:has(> select.ili-attrs) {
-        grid-template-areas: "." "field";
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-  }
-}
-@media (forced-colors: active) {
-  interlis-viewer .ili-tools label:has(> select.ili-attrs)::before { display: none; }
-}
 @media (pointer: fine) {
   interlis-viewer .ili-tree .ili-search input.form-control {
     min-height: var(--control-medium-size);
