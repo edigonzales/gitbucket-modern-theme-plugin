@@ -9,6 +9,8 @@
 :root {
   font-size: 100%;
   color-scheme: light;
+  /* GitHub's light line selection, sampled in sRGB. Keep alerts independent. */
+  --gbp-line-highlight: light-dark(#fffbdc, var(--bgColor-attention-muted));
 }
 :root[data-color-mode="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: dark) {

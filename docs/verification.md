@@ -1,5 +1,12 @@
 # Theme verification record
 
+## P3 source line highlight, 2026-12-29
+
+Checked the Primer change based on `a0dc3f8` with viewer `e906b68`. Converted the supplied display-profile screenshot to sRGB. The reference selection measured `#fffbdc`, the previous selection `#fff8c5`. Observed the new value in both running_totals.sql and Baum.ili in Chromium at 1440 × 900, and the unchanged dark selection in both. Diff row highlights use the same variable. Search matches and warning backgrounds keep their existing token.
+
+- `npm run primer:check`, Compose validation, rebuild and all 35 runtime checks passed on port 8080. The three served stylesheets matched the checkout.
+- Playwright 1.66.1, `npm run test:image` passed 18 Chromium tests with the disposable-only admin write skipped (exit 0). `npm run test:image -- --browser=all --workers=3 --grep "Primer source|source ranges"` passed all six cases in Chromium, Firefox and WebKit (exit 0). The tests include the light line colour in regular source and Blame, and both modes for INTERLIS at 320 px.
+
 ## P3 INTERLIS source, 2026-12-29
 
 Checked Primer based on `a6b91bb` with viewer `e906b68` and infra `52b2b05` on the retained demo at port 8080. Backed up the installed JAR and settings before replacement. After rebuilding `gitbucket-p3:4.48.0-java25`, the installed JAR and both served stylesheets matched the local build and the settings checksum was unchanged. Port 8081 was left untouched.

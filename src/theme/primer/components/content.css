@@ -225,7 +225,7 @@ pre.prettyprint ol.linenums > li {
 }
 pre.prettyprint ol.linenums > li::marker { color: var(--fgColor-muted); }
 pre.prettyprint span.highlight { background: var(--bgColor-attention-muted); color: var(--fgColor-default); }
-pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--bgColor-attention-muted); }
+pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--gbp-line-highlight); }
 :is(pre.prettyprint, table.diff) .pln { color: var(--fgColor-default); }
 :is(pre.prettyprint, table.diff) :is(.kwd,.tag) { color: var(--prettylights-syntax-keyword); }
 :is(pre.prettyprint, table.diff) :is(.typ,.fun,.atn) { color: var(--prettylights-syntax-entity); }
@@ -260,7 +260,7 @@ table.diff:not(.inlinediff) td.body { white-space: pre-wrap; overflow-wrap: anyw
 .diffText table.diff th.delete { background: var(--diffBlob-deletionNum-bgColor); color: var(--diffBlob-deletionNum-fgColor); }
 .diffText table.diff tr > .skip { background: var(--diffBlob-hunkLine-bgColor); }
 .diffText table.diff th.skip { background: var(--diffBlob-hunkNum-bgColor-rest); }
-.diffText table.diff tr.highlight > :is(td,th) { background: var(--bgColor-attention-muted); }
+.diffText table.diff tr.highlight > :is(td,th) { background: var(--gbp-line-highlight); }
 div.attachable textarea {
   border-radius: var(--borderRadius-default) var(--borderRadius-default) 0 0;
   border-bottom-color: var(--borderColor-default);

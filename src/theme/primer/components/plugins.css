@@ -33,7 +33,7 @@ interlis-viewer .ili-source {
 interlis-viewer .ili-source pre:has(.ili-lines) { padding-block: var(--base-size-12); }
 interlis-viewer .ili-source .ili-lines .ili-keyword { font-weight: 400; }
 interlis-viewer .ili-source .ili-lines > .ili-mark {
-  --ili-highlight: var(--bgColor-attention-muted);
+  --ili-highlight: var(--gbp-line-highlight);
   background: var(--ili-highlight);
 }
 interlis-viewer .ili-source .ili-lines > .ili-source-error {

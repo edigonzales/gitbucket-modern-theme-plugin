@@ -398,12 +398,14 @@ test('Primer preserves bulk actions and pull request tab positions', async ({ pa
 
 test('Primer preserves source ranges and search offsets without decimal punctuation', async ({ page }) => {
   test.skip(!primer);
+  await page.emulateMedia({ colorScheme: 'light' });
   const sql = '/mira/sql-katas/blob/main/queries/running_totals.sql';
   const lines = page.locator('pre.prettyprint ol.linenums > li');
   for (const path of [sql, model.replace('/blob/', '/blame/')]) {
     await page.goto(path + '#L2-L4');
     await expect(lines.first()).toHaveCSS('list-style-type', 'gbp-line-number');
     await expect(page.locator('ol.linenums > li:is(.highlight,.highlight-dark)')).toHaveCount(3);
+    await expect(lines.nth(2)).toHaveCSS('background-color', 'rgb(255, 251, 220)');
   }
   await page.goto(repo + '/search?type=code&q=parcel');
   await expect(lines.first()).toHaveCSS('list-style-type', 'gbp-line-number');
@@ -681,7 +683,7 @@ test('Primer source selects stable lines, copies a revision and distinguishes er
     await expect(pre.locator('#L5 .ili-number')).toHaveCSS('color',
       dark ? 'rgb(121, 192, 255)' : 'rgb(5, 80, 174)');
     await expect(pre.locator('#L8')).toHaveCSS('background-color',
-      dark ? /rgba?\(187, 128, 9/ : 'rgb(255, 248, 197)');
+      dark ? /rgba?\(187, 128, 9/ : 'rgb(255, 251, 220)');
     expect(Math.abs((await line(8).boundingBox())!.x - (await pre.boundingBox())!.x)).toBeLessThan(1);
     expect((await pre.locator('#L8').boundingBox())!.width).toBeGreaterThanOrEqual(
       await pre.evaluate(el => el.scrollWidth - 1));
