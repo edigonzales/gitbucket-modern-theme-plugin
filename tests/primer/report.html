@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitBucket · Ansichten vergleichen</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.5 system-ui, sans-serif }
+  body { margin: 24px auto; padding-inline: 2vw }
+  h1 { font-size: 22px; margin: 0 0 4px }
+  p { margin-top: 0 }
+  main, nav { display: flex; align-items: center; gap: 16px }
+  nav { flex-wrap: wrap; border-block: 1px solid GrayText; padding-block: 16px }
+  section { flex: 1; min-width: 0; align-self: start; padding-top: 16px }
+  select,button { font: inherit; border-radius: 6px; padding: 6px 12px; max-width: 100% }
+  label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+  img { display: block; width: 100%; margin: 12px 0; outline: 1px solid GrayText; cursor: zoom-in }
+  a { text-underline-offset: 3px }
+  dialog { max-width: 96vw; max-height: 94vh; padding: 0; border: none }
+  dialog img { width: auto; margin: 0; cursor: zoom-out }
+  dialog button { position: sticky; left: 0; top: 0 }
+  @media(max-width:700px){main{display:block}}
+</style>
+<h1>GitBucket · Ansichten vergleichen</h1>
+<p>1440 × 900 · Chromium · 100 % · Lokale Demodaten. Ein Klick ins Bild öffnet die Originalgrösse.</p>
+<nav>
+  <label>Ansicht <select id="view"></select></label>
+  <button id="swap">Seiten tauschen</button>
+  <a id="reference" target="_blank" rel="noopener">Referenz öffnen</a>
+</nav>
+<main>
+  <section><label>Links <select></select></label><a href="#"><img alt=""></a></section>
+  <section><label>Rechts <select></select></label><a href="#"><img alt=""></a></section>
+</main>
+<p id="caption"></p>
+<dialog><button>Schliessen</button><img alt=""></dialog>
+<script>
+const views = /*VIEWS*/;
+const variants = /*VARIANTS*/;
+const menu = document.querySelector('#view');
+const sides = [...document.querySelectorAll('section select')];
+const zoom = document.querySelector('dialog');
+for (const [key, name] of views) menu.add(new Option(name,key));
+for (const side of sides) for (const [key, name] of variants) side.add(new Option(name,key));
+sides[0].value = 'Neutral';
+sides[1].value = 'Light';
+function render() {
+  const [key, name, url, note] = views[menu.selectedIndex];
+  document.querySelector('#reference').href = url;
+  document.querySelector('#caption').textContent = note;
+  for (const side of sides) {
+    const link = side.closest('section').querySelector('a');
+    link.href = key + '-' + side.value + '.png';
+    link.firstChild.src = link.href;
+    link.firstChild.alt = name + ' · ' + side.selectedOptions[0].text;
+    link.onclick = event => {
+      event.preventDefault();
+      zoom.lastChild.src = link.href;
+      zoom.lastChild.alt = link.firstChild.alt;
+      zoom.showModal();
+      zoom.scrollTo(0,0);
+    };
+  }
+}
+document.querySelector('#swap').onclick = () => {
+  const left = sides[0].value;
+  sides[0].value = sides[1].value;
+  sides[1].value = left;
+  render();
+};
+zoom.onclick = () => zoom.close();
+document.onchange = render;
+render();
+</script>
+</html>

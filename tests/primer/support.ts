@@ -13,6 +13,7 @@ export async function login(page: Page, admin = false) {
 }
 
 export async function lab(page: Page, view: string) {
+  if (page.url().includes("/__theme/lab.html")) await page.goto("about:blank");
   await page.goto('/__theme/lab.html#' + view);
   await expect(page.locator('output')).toBeEmpty();
   const frame = page.frames()[1];
