@@ -34,7 +34,7 @@ In [Blame](http://localhost:8080/datenwerkstatt/civic-data/blame/main/README.md)
 
 ## Commit history
 
-The P3 Primer plugin loads [history.js](src/theme/primer/source-links/history.js) on [repository](http://localhost:8080/datenwerkstatt/civic-data/commits/main) and [file](http://localhost:8080/datenwerkstatt/civic-data/commits/main/README.md) history pages. It uses the existing day groups and links in the GitBucket 4.48 table. Without the script or when the expected table structure is missing, GitBucket keeps its original view. Pull request tabs are outside the hook.
+The P3 Primer plugin loads [history.js](src/theme/primer/source-links/history.js) on [repository](http://localhost:8080/datenwerkstatt/civic-data/commits/main), [file](http://localhost:8080/datenwerkstatt/civic-data/commits/main/README.md) and [pull request](http://localhost:8080/datenwerkstatt/civic-data/pull/3/commits) history pages. It uses the existing day groups and links in the GitBucket 4.48 table. Without the script or when the expected table structure is missing, GitBucket keeps its original view. Only the Commits tab loads the history script within a pull request. It keeps the existing diff links, commit order, authors and check summaries. On narrow screens the three tabs scroll horizontally when needed.
 
 Open the diff via the title or abbreviated SHA. The copy button copies the full SHA with a manual fallback. The code icon opens the tree at that revision. Expand a longer description with the ellipsis button. The [timeline styles](src/theme/primer/components/history.css) move actions below the message and hide the timeline rail up to 767 px. Rebuild with the matching sibling Dockerfile that includes both script resources in the plugin.
 

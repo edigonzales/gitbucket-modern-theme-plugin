@@ -61,6 +61,15 @@
   h1.body-title { font-size: 20px; line-height: 1.4; }
   .headbar .head > .pull-right { justify-content: start; }
   .nav-tabs > li > a { padding-inline: 6px; }
+  #pullreq-tab { display: flex; overflow-x: auto; white-space: nowrap; scroll-padding-inline: 25%; }
+  #pullreq-tab > li { flex: none; margin-bottom: 0; }
+  #pullreq-tab > li > a { gap: 4px; padding-inline: 5px; margin: 0; }
+  #pullreq-tab > li > a:focus-visible { outline-offset: -2px; }
+  /* Start at the right edge on Files Changed. Keep the three tabs in their
+     original visual and keyboard order, left-aligned whenever they fit. */
+  #pullreq-tab:has(> li:last-child.active) { flex-direction: row-reverse; }
+  #pullreq-tab:has(> li:last-child.active) > li:first-child { order: 1; }
+  #pullreq-tab > li:last-child.active { order: -1; margin-right: auto; }
   .tabbable .nav-tabs .navbar-nav { margin-left: 0; }
   .tabbable .nav-tabs .navbar-btn { padding-inline: 6px; }
   form.form-inline:has(> select[name="type"]) {

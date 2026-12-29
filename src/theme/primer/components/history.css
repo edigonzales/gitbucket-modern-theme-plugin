@@ -1,5 +1,4 @@
-/* Repository and path history. The branch control, breadcrumbs and pagination
-   stay in GitBucket's template outside the timeline. */
+/* Shared commit timeline. Navigation stays in the original GitBucket templates. */
 .gbp-day { position: relative; padding-left: 40px; }
 .gbp-day + .gbp-day { margin-top: 12px; }
 .gbp-day::before {

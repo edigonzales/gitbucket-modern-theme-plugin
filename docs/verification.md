@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer pull request history, 2026-12-30
+
+Rebuilt the P3 image with the PR timeline change on theme base `58e189d` and infra `b875918`. Checked the [desktop view](screenshots/primer/history-pr-light.png), [mobile view](screenshots/primer/history-pr-mobile-dark.png) and [hover corners at 3×](screenshots/primer/history-pr-hover.png). Inspected light and dark screenshots at 1440, 1024, 390 and 320 CSS pixels. Mobile screens were emulated. The 320 px tab strip scrolls independently of the page.
+
+- `npm run primer:check`, Compose config and rebuild, and `./scripts/smoke-test.sh --primer` passed (37 runtime checks).
+- Playwright 1.66.1, `npm run test:image` passed 32 tests. The disposable admin write was skipped. `npm run test:image -- --browser=all --workers=3 --grep 'Primer PR |Primer history'` passed 12 cases in Chromium, Firefox and WebKit (both runs exited 0).
+- Used the live single-commit PR for navigation, keyboard focus, copy feedback and hover. The copy test intercepted clipboard writes. A browser response variation added a second row to check grouped corners, separate author and committer, status and expandable body without changing the repository.
+
 ## P3 Primer commit history, 2026-12-29
 
 Built the theme from `d9d07cb` plus the history change with infra `b875918`. The P3 image includes the history script as a private plugin resource. Checked the [desktop repository](screenshots/primer/history-repository-light.png) and [mobile file history](screenshots/primer/history-file-dark.png) against the seeded local instance. The same pages were captured in both modes. Phone widths were emulated.

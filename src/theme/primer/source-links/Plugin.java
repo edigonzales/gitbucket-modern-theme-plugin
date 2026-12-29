@@ -20,7 +20,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
     @Override public Seq<Tuple2<String, String>> javaScripts() {
         return CollectionConverters.asScala(java.util.List.of(
             new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
-            new Tuple2<>("/[^/]+/[^/]+/commits/.+", script("history.js"))
+            new Tuple2<>("/[^/]+/[^/]+/(?:commits/.+|pull/[0-9]+/commits/?)", script("history.js"))
         )).toList();
     }
 

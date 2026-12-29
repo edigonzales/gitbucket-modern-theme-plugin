@@ -1,7 +1,7 @@
-// Repository and file history share the same 4.48 template. Validate the
+// Repository, file and pull request history use similar 4.48 tables. Validate the
 // complete table before moving any links, tooltips or status widgets.
 (() => {
-  const table = document.querySelector('.head + table.table-bordered');
+  const table = document.querySelector('.head + table.table-bordered, #pullreq-tab + .tab-content > table.table-bordered');
   if (!table?.rows.length) return;
   const entries = [];
   for (const row of table.rows) {
@@ -38,7 +38,8 @@
     const item = document.createElement('li');
     const summary = document.createElement('div');
     summary.className = 'gbp-summary';
-    // GitBucket already links references such as #42. Only link plain text.
+    // PR summaries already link to the diff. Keep their target and any issue
+    // references, and only create new links for plain text.
     const separator = message.querySelector(':scope > br');
     while (message.firstChild !== separator) {
       const node = message.firstChild;
@@ -49,6 +50,10 @@
         link.append(node);
         summary.append(link);
       } else {
+        if (node.matches?.('a.commit-message') && node.href === sha.href) {
+          node.classList.replace('commit-message', 'gbp-subject');
+          node.classList.remove('strong');
+        }
         summary.append(node);
       }
     }

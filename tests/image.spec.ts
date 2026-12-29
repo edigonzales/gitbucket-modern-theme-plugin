@@ -1031,10 +1031,10 @@ test('Primer INTERLIS stage owns its outer edges and export fields use a single 
   }
 });
 
-test('Primer history shares repository and file actions across modes and widths', async ({ page }) => {
+test('Primer history shares repository, file and PR actions across modes and widths', async ({ page }) => {
   test.skip(!primer);
-  for (const path of ['', '/README.md']) {
-    await page.goto(repo + '/commits/main' + path);
+  for (const path of ['/commits/main', '/commits/main/README.md', '/pull/3/commits']) {
+    await page.goto(repo + path);
     const item = page.locator('.gbp-day li').first();
     const sha = item.locator('.gbp-sha');
     const commit = await sha.getAttribute('href');
@@ -1043,8 +1043,9 @@ test('Primer history shares repository and file actions across modes and widths'
     await expect(sha).toHaveText(id.slice(0, 7));
     await expect(item.locator('.gbp-subject').first()).toHaveJSProperty('href', new URL(commit!, page.url()).href);
     await expect(item.locator('.gbp-byline img')).toHaveCSS('width', '16px');
+    // PRs use native tooltips. The repository template initializes Bootstrap.
     await expect(item.locator('.gbp-byline [data-toggle=tooltip]').last()).toHaveAttribute(
-      'data-original-title', /\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/);
+      path.startsWith('/pull/') ? 'title' : 'data-original-title', /\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/);
     const browse = item.getByRole('link', { name: 'Browse files at this commit' });
     await checkOcticon(browse, 'code');
     await expect(browse).toHaveAttribute('href', repo + '/tree/' + id);
@@ -1115,4 +1116,92 @@ test('Primer history groups adjacent commits and preserves references and descri
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expand.press('Enter');
   await expect(day.locator('pre')).toBeHidden();
+});
+
+test('Primer PR tabs stay in one scrollable row and keyboard navigation reveals each tab', async ({ page, browserName }) => {
+  test.skip(!primer);
+  const pr = repo + '/pull/3';
+  const nav = page.locator('#pullreq-tab');
+  const links = nav.locator('a');
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const suffix of ['', '/commits', '/files']) {
+      await page.goto(pr + suffix);
+      await expect(page.locator('.gbp-history')).toHaveCount(suffix === '/commits' ? 1 : 0);
+      await expect(nav.locator('.active a')).toBeInViewport({ ratio: 0.99 });
+      const layout = await nav.evaluate(el => {
+        const boxes = Array.from(el.querySelectorAll('a'), a => a.getBoundingClientRect());
+        return {
+          overflow: el.scrollWidth > el.clientWidth,
+          aligned: boxes.every((box, i) => box.top === boxes[0].top && (!i || box.left >= boxes[i - 1].right)),
+        };
+      });
+      expect(layout).toEqual({ aligned: true, overflow: width === 320 });
+    }
+  }
+  await links.last().focus();
+  // macOS WebKit uses Option+Tab to include links in keyboard navigation.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press('Shift+' + tab);
+  await page.keyboard.press('Shift+' + tab);
+  await expect(links.first()).toBeFocused();
+  await expect(links.first()).toBeInViewport({ ratio: 0.99 });
+  await page.keyboard.press(tab);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(pr + '/commits');
+  const title = page.locator('.gbp-subject').first();
+  const href = await title.getAttribute('href');
+  await title.press('Enter');
+  await expect(page).toHaveURL(href!);
+  await expect(page.locator('.diff-outside').first()).toBeVisible();
+});
+
+test('Primer PR history rounds the outer hover corners for single and grouped commits', async ({ page }) => {
+  test.skip(!primer);
+  const url = repo + '/pull/3/commits';
+  const group = page.locator('.gbp-day > ol').first();
+  const items = group.locator(':scope > li');
+  for (const count of [1, 2]) {
+    if (count === 2) {
+      // Reuse the seed's PR row in the response only. Include a separate author,
+      // status and body as in GitBucket's optional commit template branches.
+      await page.route(url, async route => {
+        const response = await route.fetch();
+        const body = (await response.text()).replace(
+          /(<th rowspan="1" width="100">[^<]+<\/th>)\s*(<td>[\s\S]*?<\/td>)\s*<\/tr>/,
+          (_, heading, cell) => {
+            const second = cell
+              .replace(/feat: add municipality totals for parcel reporting<\/a>\s*<br>/,
+                'Review totals</a><a class="omit">...</a><br>' +
+                '<pre class="commit-description" id="extra" style="display:none">Details</pre>')
+              .replace('<span class="muted">committed', '<span class="muted">authored yesterday</span>' +
+                '<a class="username" href="/mira">Mira</a><span class="muted">committed')
+              .replace('class="username">Alex Beispiel</a>', 'class="username">Alex Beispiel</a><span class="text-success">1 check</span>');
+            return heading.replace('rowspan="1"', 'rowspan="2"') + cell + '</tr><tr>' + second + '</tr>';
+          });
+        await route.fulfill({ response, body });
+      });
+    }
+    await page.goto(url);
+    await expect(items).toHaveCount(count);
+    await expect(group).toHaveCSS('border-radius', '6px');
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      for (let i = 0; i < count; i++) {
+        const row = items.nth(i);
+        await row.hover({ position: { x: 8, y: 8 } });
+        await expect(row).toHaveCSS('background-color',
+          colorScheme === 'light' ? 'rgb(246, 248, 250)' : 'rgb(21, 27, 35)');
+        for (const side of ['left', 'right']) {
+          await expect(row).toHaveCSS('border-top-' + side + '-radius', i === 0 ? '5px' : '0px');
+          await expect(row).toHaveCSS('border-bottom-' + side + '-radius', i === count - 1 ? '5px' : '0px');
+        }
+      }
+    }
+  }
+  await expect(items.last().locator('.gbp-subject')).toHaveText('Review totals');
+  await expect(items.last().locator('.gbp-byline .username')).toHaveText(['Alex Beispiel', 'Mira']);
+  await expect(items.last().locator('.text-success')).toHaveText('1 check');
+  await items.last().locator('.gbp-expand').press('Space');
+  await expect(items.last().locator('.commit-description')).toBeVisible();
 });
