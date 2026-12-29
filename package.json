@@ -10,7 +10,8 @@
     "primer:assets": "node scripts/primer-assets.mjs",
     "primer:check": "node scripts/primer-assets.mjs --check",
     "test:primer": "playwright test tests/primer --grep-invert \"local comparison\"",
-    "primer:report": "playwright test tests/primer/report.spec.ts"
+    "primer:report": "playwright test tests/primer/report.spec.ts",
+    "test:image": "playwright test tests/image.spec.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

@@ -43,6 +43,8 @@ export async function signIn(page: Page, username: string, password: string): Pr
 }
 
 export async function setThemeCss(adminPage: Page, value: string): Promise<void> {
+  const lab = await adminPage.request.get(urlFor('/__theme/lab.html'));
+  expect(lab.status(), 'Legacy write tests require a disposable P2 lab. Use test:image for P3.').toBe(200);
   await adminPage.goto(urlFor('/admin/system'), { waitUntil: 'load' });
   await adminPage.locator('#userDefinedCss').fill(value);
   await Promise.all([

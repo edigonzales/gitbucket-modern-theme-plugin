@@ -11,6 +11,9 @@ if (mode !== 'on' && mode !== 'off') {
   process.exit(2);
 }
 
+// The image owns P3 CSS. Never submit the legacy admin form to it.
+assert.equal((await fetch(new URL('/__theme/lab.html', baseUrl))).status, 200,
+  'Set GITBUCKET_URL to a disposable P2 lab before running this helper.');
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 try {
