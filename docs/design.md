@@ -78,7 +78,7 @@ Cards do not receive shadows. The sidebar, header, panels, tables, file lists an
 
 ### Syntax and diff roles
 
-Code uses the semantic syntax tokens `--gbm-code-keyword`, `--gbm-code-type`, `--gbm-code-string`, `--gbm-code-number`, `--gbm-code-comment` and `--gbm-code-punctuation`; these deliberately reuse the muted blue/green/amber family. The existing Google Code Prettify classes (`.kwd`, `.typ`, `.str`, `.com`, `.pun`, …) are mapped to them for both source and diff views.
+Source files, highlighted Markdown blocks and diffs use the INTERLIS syntax palette via `--gbm-code-*` tokens. Prettify keywords (`.kwd`) use OpenMono Bold (700) in blue `#005cb8`, types use green `#007342`, and strings and numbers use dark orange `#a34200`. Comments and punctuation stay grey (`#5b6673`).
 
 Diff roles are `--gbm-diff-add-bg`, `--gbm-diff-add-line`, `--gbm-diff-del-bg`, `--gbm-diff-del-line` and `--gbm-diff-context-bg`. Added code additionally gets an inset green line, deleted code an inset red line; old/new line numbers remain available. Diffs scroll inside their own `.diffText` container rather than widening the page.
 
@@ -277,3 +277,11 @@ Separate page tabs and their content by 16 px. Use 16 px around the issue, Wiki 
 Up to 991 px, keep Blame annotations beside a separately scrollable code column. GitBucket calculates row offsets from the code, so the shared container provides the positioning context. Short annotations scroll within their line span and expand on hover or keyboard focus. Keep issue, pull request and commit actions above the title and leave 8 px before the next row. Limit milestone and webhook controls to the available width and keep the native 500 px maximum. On desktop, use 16 px above and below the metadata dividers in discussions.
 
 The mobile file list uses a scroll-driven gradient at the right edge. It fades over the last tenth of the horizontal scroll range. Browsers without scroll-driven animations retain the scrollable table without the cue.
+
+## File header
+
+File views use the same 13 px metadata and 12 px inner inset as the repository list. The commit subject stays at 14 px and the size badge at 12 px. Flex alignment accommodates both plain author text and profile links. Actions wrap as a group at narrow widths.
+
+## Source line numbers
+
+File views use the secondary text colour for right-aligned decimal line numbers. A single character space separates the digits from the vertical rule. The browser's list counter supplies the number without a trailing period. The INTERLIS viewer uses the same spacing with clickable line anchors.

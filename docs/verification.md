@@ -450,3 +450,17 @@ Reference 1d6cc89, Node 22.23.1, Playwright 1.66.1, Chromium 161.0.8219.4. The t
 - `npm run test:theme -- tests/theme.spec.ts -g 'loads local fonts|light grey header|keeps control type|distinguishes active navigation|centres commit actions|keeps annotations aligned' --output=/tmp/gb-ds-live` passed 6 targeted tests against the running application (exit 0).
 
 Inspected desktop and mobile examples. This run did not cover the complete live suite, other engines, physical phones or screen readers. The standalone dialog uses native HTML and cannot establish keyboard support in Facebox.
+
+## File header — 2026-12-28
+
+Local changes on 5e09280, Chromium 161.0.8219.4, Playwright 1.66.1. The infra smoke check passed 23 checks. `npm run test:theme -- -g 'aligns file metadata'` exited 0 (one signed-in README test). Also checked anonymous Baum.ili and README.md at 1440×900, 1024×768 and 390×844 via Playwright. No page overflow in those views. Header crops in screenshots/after/file-header-* show the desktop plain author and mobile linked author. Full suite and other browsers not run for this change.
+
+## Source gutter, 2026-12-28
+
+On 5e09280 with local changes, `npx playwright test -g 'renders and navigates the core repository'` passed (exit 0, Playwright 1.66.1, Chromium). Additional live checks at 1440×900, 1024×768 and 390×844 found the same 86 px offset to the first code character in SQL and INTERLIS, grey numbers and no page overflow. See the desktop crops for [SQL](screenshots/after/source-gutter-sql.png) and [INTERLIS](screenshots/after/source-gutter-interlis.png). Other browsers and the full theme suite were not run for this change.
+
+## Syntax colours, 2026-12-28
+
+On 5e09280 with local changes, `npm run test:theme -- -g 'loads local fonts|highlights Java|renders and navigates|both diff modes'` passed 4/4 (exit 0, Playwright 1.66.1, Chromium 161.0.8219.4). Checked keyword weight and syntax colours in [Java source](screenshots/after/syntax-java.png), the unsaved Markdown issue preview and the pull request diff. The lowest calculated contrast for the new colours was 5.34:1 on the addition background. Deletion contrast was checked via tokens.
+
+Additional source and diff checks at 1440×900, 1024×768 and 390×844 found no page-level horizontal overflow. Reviewed desktop source and mobile source and diff screenshots. The full suite and other browsers were not run for this change.

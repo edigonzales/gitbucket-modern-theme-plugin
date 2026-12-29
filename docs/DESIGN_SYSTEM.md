@@ -172,8 +172,8 @@ Inline-Code bleibt rahmenlos. Längere Codeblöcke verwenden OpenMono 13/20 px, 
 | Rolle | Wert |
 |---|---|
 | Codefläche / Kontext | `#f7f9fb` / `#ffffff` |
-| Schlüsselwort / Typ | `#245c83` / `#276749` |
-| Zeichenfolge und Zahl / Kommentar und Satzzeichen | `#8a5700` / `#5b6673` |
+| Schlüsselwort (700) / Typ | `#005cb8` / `#007342` |
+| Zeichenfolge und Zahl / Kommentar und Satzzeichen | `#a34200` / `#5b6673` |
 | Hinzugefügt / Zeilennummer | `#ebf5ef` / `#d8ebdf` |
 | Entfernt / Zeilennummer | `#fef3f2` / `#f6ddda` |
 

@@ -144,10 +144,10 @@ table{border-collapse:collapse;width:100%;text-align:left}
 
   /* Syntax and diff roles */
   --gbm-code-bg: #f7f9fb;
-  --gbm-code-keyword: #245c83;
-  --gbm-code-type: #276749;
-  --gbm-code-string: #8a5700;
-  --gbm-code-number: #8a5700;
+  --gbm-code-keyword: #005cb8;
+  --gbm-code-type: #007342;
+  --gbm-code-string: #a34200;
+  --gbm-code-number: #a34200;
   --gbm-code-comment: #5b6673;
   --gbm-code-punctuation: #5b6673;
   --gbm-diff-add-bg: #ebf5ef;
@@ -3240,6 +3240,32 @@ label.radio > :is(.octicon-git-commit, .octicon-git-pull-request) {
   color: var(--gbm-text);
 }
 
+/* Blob headers also contain unlinked author names as plain text. */
+div.box-header:has(> a.commit-message) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-1);
+  padding-inline: var(--gbm-space-3);
+  font-size: var(--gbm-meta-size);
+  line-height: 1.5 !important; /* GitBucket sets 28px inline. */
+  overflow-wrap: anywhere;
+}
+
+/* AdminLTE clearfix pseudo-elements would consume two extra flex gaps. */
+div.box-header:has(> a.commit-message)::before,
+div.box-header:has(> a.commit-message)::after {
+  content: none;
+}
+
+div.box-header:has(> a.commit-message) > a:has(> .avatar-mini) {
+  display: flex;
+}
+
+div.box-header:has(> a.commit-message) > .btn-group {
+  margin-left: auto;
+}
+
 table.table th.box-header {
   background-color: var(--gbm-surface-subtle);
 }
@@ -3513,8 +3539,13 @@ pre.prettyprint ol.linenums > li {
   color: var(--gbm-text);
 }
 
+pre.prettyprint.blob ol.linenums > li::marker {
+  content: counter(list-item) "\00a0";
+  color: var(--gbm-text-secondary);
+}
+
 pre.prettyprint .pln { color: var(--gbm-code-comment); }
-pre.prettyprint .kwd { color: var(--gbm-code-keyword); }
+pre.prettyprint .kwd { color: var(--gbm-code-keyword); font-weight: var(--gbm-weight-strong); }
 pre.prettyprint .typ { color: var(--gbm-code-type); }
 pre.prettyprint .str { color: var(--gbm-code-string); }
 pre.prettyprint .lit,
@@ -3778,7 +3809,7 @@ table.diff td.body.delete {
 }
 
 table.diff .pln { color: var(--gbm-code-comment); }
-table.diff .kwd { color: var(--gbm-code-keyword); }
+table.diff .kwd { color: var(--gbm-code-keyword); font-weight: var(--gbm-weight-strong); }
 table.diff .typ { color: var(--gbm-code-type); }
 table.diff .str { color: var(--gbm-code-string); }
 table.diff .lit,
@@ -5095,10 +5126,10 @@ dialog::backdrop{background:#25313c66}dialog p{font-size:14px}
 <tr><td><code>--gbm-danger-subtle-hover</code></td><td>#fef3f2</td><td>Status</td><td>131</td></tr>
 <tr><td><code>--gbm-danger-subtle-pressed</code></td><td>#fee4e2</td><td>Status</td><td>132</td></tr>
 <tr><td><code>--gbm-code-bg</code></td><td>#f7f9fb</td><td>Code und Diff</td><td>135</td></tr>
-<tr><td><code>--gbm-code-keyword</code></td><td>#245c83</td><td>Code und Diff</td><td>136</td></tr>
-<tr><td><code>--gbm-code-type</code></td><td>#276749</td><td>Code und Diff</td><td>137</td></tr>
-<tr><td><code>--gbm-code-string</code></td><td>#8a5700</td><td>Code und Diff</td><td>138</td></tr>
-<tr><td><code>--gbm-code-number</code></td><td>#8a5700</td><td>Code und Diff</td><td>139</td></tr>
+<tr><td><code>--gbm-code-keyword</code></td><td>#005cb8</td><td>Code und Diff</td><td>136</td></tr>
+<tr><td><code>--gbm-code-type</code></td><td>#007342</td><td>Code und Diff</td><td>137</td></tr>
+<tr><td><code>--gbm-code-string</code></td><td>#a34200</td><td>Code und Diff</td><td>138</td></tr>
+<tr><td><code>--gbm-code-number</code></td><td>#a34200</td><td>Code und Diff</td><td>139</td></tr>
 <tr><td><code>--gbm-code-comment</code></td><td>#5b6673</td><td>Code und Diff</td><td>140</td></tr>
 <tr><td><code>--gbm-code-punctuation</code></td><td>#5b6673</td><td>Code und Diff</td><td>141</td></tr>
 <tr><td><code>--gbm-diff-add-bg</code></td><td>#ebf5ef</td><td>Code und Diff</td><td>142</td></tr>
@@ -5134,13 +5165,13 @@ dialog::backdrop{background:#25313c66}dialog p{font-size:14px}
 <tr><td><code>--gbm-shadow-none</code></td><td>none</td><td>Layout</td><td>178</td></tr>
 <tr><td><code>--gbm-bg</code></td><td>#f3f5f7</td><td>Kompatibilität</td><td>181</td></tr>
 <tr><td><code>--gbm-column-inset</code></td><td>0px</td><td>.content-wrapper · ≤ 991 px</td><td>414</td></tr>
-<tr><td><code>--gbm-blame-width</code></td><td>min(36vw, 200px)</td><td>.blame-container · ≤ 991 px</td><td>3901</td></tr>
-<tr><td><code>--gbm-input-size</code></td><td>1rem</td><td>:root · ≤ 767 px</td><td>4486</td></tr>
-<tr><td><code>--gbm-page-gutter</code></td><td>var(--gbm-space-4)</td><td>.content-wrapper · ≤ 767 px</td><td>4672</td></tr>
-<tr><td><code>--gbm-page-gutter</code></td><td>var(--gbm-space-5)</td><td>.content-wrapper · 768–991 px</td><td>4815</td></tr>
-<tr><td><code>--gbm-choice-size</code></td><td>var(--gbm-space-5)</td><td>:root · grober Zeiger</td><td>4829</td></tr></tbody></table></div></section>
+<tr><td><code>--gbm-blame-width</code></td><td>min(36vw, 200px)</td><td>.blame-container · ≤ 991 px</td><td>3932</td></tr>
+<tr><td><code>--gbm-input-size</code></td><td>1rem</td><td>:root · ≤ 767 px</td><td>4517</td></tr>
+<tr><td><code>--gbm-page-gutter</code></td><td>var(--gbm-space-4)</td><td>.content-wrapper · ≤ 767 px</td><td>4703</td></tr>
+<tr><td><code>--gbm-page-gutter</code></td><td>var(--gbm-space-5)</td><td>.content-wrapper · 768–991 px</td><td>4846</td></tr>
+<tr><td><code>--gbm-choice-size</code></td><td>var(--gbm-space-5)</td><td>:root · grober Zeiger</td><td>4860</td></tr></tbody></table></div></section>
 <section id="quellen"><h2>Quellen und Lizenzen</h2>
-<p>GitBucket Modern Theme · <code>src/theme/modern.css</code> · SHA-256 <code>bca6c4386dac…</code></p>
+<p>GitBucket Modern Theme · <code>src/theme/modern.css</code> · SHA-256 <code>e53cc69ef160…</code></p>
 <p>Eigenständige Referenz mit eingebettetem Theme, vereinfachtem Grundlayout und lokalen SVG-Symbolen. Dialoge und Formulare simulieren die Interaktion im Browser. Das vollständige Verhalten wird in GitBucket geprüft.</p>
 <details><summary>Inter · SIL Open Font License</summary><pre>Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
 

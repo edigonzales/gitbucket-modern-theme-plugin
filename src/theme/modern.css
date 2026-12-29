@@ -133,10 +133,10 @@
 
   /* Syntax and diff roles */
   --gbm-code-bg: #f7f9fb;
-  --gbm-code-keyword: #245c83;
-  --gbm-code-type: #276749;
-  --gbm-code-string: #8a5700;
-  --gbm-code-number: #8a5700;
+  --gbm-code-keyword: #005cb8;
+  --gbm-code-type: #007342;
+  --gbm-code-string: #a34200;
+  --gbm-code-number: #a34200;
   --gbm-code-comment: #5b6673;
   --gbm-code-punctuation: #5b6673;
   --gbm-diff-add-bg: #ebf5ef;
@@ -3229,6 +3229,32 @@ label.radio > :is(.octicon-git-commit, .octicon-git-pull-request) {
   color: var(--gbm-text);
 }
 
+/* Blob headers also contain unlinked author names as plain text. */
+div.box-header:has(> a.commit-message) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gbm-space-1);
+  padding-inline: var(--gbm-space-3);
+  font-size: var(--gbm-meta-size);
+  line-height: 1.5 !important; /* GitBucket sets 28px inline. */
+  overflow-wrap: anywhere;
+}
+
+/* AdminLTE clearfix pseudo-elements would consume two extra flex gaps. */
+div.box-header:has(> a.commit-message)::before,
+div.box-header:has(> a.commit-message)::after {
+  content: none;
+}
+
+div.box-header:has(> a.commit-message) > a:has(> .avatar-mini) {
+  display: flex;
+}
+
+div.box-header:has(> a.commit-message) > .btn-group {
+  margin-left: auto;
+}
+
 table.table th.box-header {
   background-color: var(--gbm-surface-subtle);
 }
@@ -3502,8 +3528,13 @@ pre.prettyprint ol.linenums > li {
   color: var(--gbm-text);
 }
 
+pre.prettyprint.blob ol.linenums > li::marker {
+  content: counter(list-item) "\00a0";
+  color: var(--gbm-text-secondary);
+}
+
 pre.prettyprint .pln { color: var(--gbm-code-comment); }
-pre.prettyprint .kwd { color: var(--gbm-code-keyword); }
+pre.prettyprint .kwd { color: var(--gbm-code-keyword); font-weight: var(--gbm-weight-strong); }
 pre.prettyprint .typ { color: var(--gbm-code-type); }
 pre.prettyprint .str { color: var(--gbm-code-string); }
 pre.prettyprint .lit,
@@ -3767,7 +3798,7 @@ table.diff td.body.delete {
 }
 
 table.diff .pln { color: var(--gbm-code-comment); }
-table.diff .kwd { color: var(--gbm-code-keyword); }
+table.diff .kwd { color: var(--gbm-code-keyword); font-weight: var(--gbm-weight-strong); }
 table.diff .typ { color: var(--gbm-code-type); }
 table.diff .str { color: var(--gbm-code-string); }
 table.diff .lit,

@@ -129,7 +129,7 @@ Die Tabelle zeigt deklarierte Werte einschliesslich Aliasen. `var(--gbm-input-si
 
 <!-- auto:start -->
 
-CSS-SHA-256 `bca6c4386dac8cf994d7683944b3d2f2805cdcc390128d53ef94c5da79a6e278`.
+CSS-SHA-256 `e53cc69ef160d0872cca1c638158a727d5a56a2f8404ac337ea2c143834a1be0`.
 
 109 globale Namen auf `:root`, 2 lokale Namen, 115 Deklarationen mit Überschreibungen. Die Zeilen verweisen auf die lokale CSS-Datei. Bei einem Export den Git-Stand mitliefern.
 
@@ -206,10 +206,10 @@ CSS-SHA-256 `bca6c4386dac8cf994d7683944b3d2f2805cdcc390128d53ef94c5da79a6e278`.
 | Status | `--gbm-danger-subtle-hover` | `#fef3f2` | [L131](../src/theme/modern.css#L131) |
 | Status | `--gbm-danger-subtle-pressed` | `#fee4e2` | [L132](../src/theme/modern.css#L132) |
 | Code und Diff | `--gbm-code-bg` | `#f7f9fb` | [L135](../src/theme/modern.css#L135) |
-| Code und Diff | `--gbm-code-keyword` | `#245c83` | [L136](../src/theme/modern.css#L136) |
-| Code und Diff | `--gbm-code-type` | `#276749` | [L137](../src/theme/modern.css#L137) |
-| Code und Diff | `--gbm-code-string` | `#8a5700` | [L138](../src/theme/modern.css#L138) |
-| Code und Diff | `--gbm-code-number` | `#8a5700` | [L139](../src/theme/modern.css#L139) |
+| Code und Diff | `--gbm-code-keyword` | `#005cb8` | [L136](../src/theme/modern.css#L136) |
+| Code und Diff | `--gbm-code-type` | `#007342` | [L137](../src/theme/modern.css#L137) |
+| Code und Diff | `--gbm-code-string` | `#a34200` | [L138](../src/theme/modern.css#L138) |
+| Code und Diff | `--gbm-code-number` | `#a34200` | [L139](../src/theme/modern.css#L139) |
 | Code und Diff | `--gbm-code-comment` | `#5b6673` | [L140](../src/theme/modern.css#L140) |
 | Code und Diff | `--gbm-code-punctuation` | `#5b6673` | [L141](../src/theme/modern.css#L141) |
 | Code und Diff | `--gbm-diff-add-bg` | `#ebf5ef` | [L142](../src/theme/modern.css#L142) |
@@ -245,11 +245,11 @@ CSS-SHA-256 `bca6c4386dac8cf994d7683944b3d2f2805cdcc390128d53ef94c5da79a6e278`.
 | Layout | `--gbm-shadow-none` | `none` | [L178](../src/theme/modern.css#L178) |
 | Kompatibilität | `--gbm-bg` | `#f3f5f7` | [L181](../src/theme/modern.css#L181) |
 | .content-wrapper · ≤ 991 px | `--gbm-column-inset` | `0px` | [L414](../src/theme/modern.css#L414) |
-| .blame-container · ≤ 991 px | `--gbm-blame-width` | `min(36vw, 200px)` | [L3901](../src/theme/modern.css#L3901) |
-| :root · ≤ 767 px | `--gbm-input-size` | `1rem` | [L4486](../src/theme/modern.css#L4486) |
-| .content-wrapper · ≤ 767 px | `--gbm-page-gutter` | `var(--gbm-space-4)` | [L4672](../src/theme/modern.css#L4672) |
-| .content-wrapper · 768–991 px | `--gbm-page-gutter` | `var(--gbm-space-5)` | [L4815](../src/theme/modern.css#L4815) |
-| :root · grober Zeiger | `--gbm-choice-size` | `var(--gbm-space-5)` | [L4829](../src/theme/modern.css#L4829) |
+| .blame-container · ≤ 991 px | `--gbm-blame-width` | `min(36vw, 200px)` | [L3932](../src/theme/modern.css#L3932) |
+| :root · ≤ 767 px | `--gbm-input-size` | `1rem` | [L4517](../src/theme/modern.css#L4517) |
+| .content-wrapper · ≤ 767 px | `--gbm-page-gutter` | `var(--gbm-space-4)` | [L4703](../src/theme/modern.css#L4703) |
+| .content-wrapper · 768–991 px | `--gbm-page-gutter` | `var(--gbm-space-5)` | [L4846](../src/theme/modern.css#L4846) |
+| :root · grober Zeiger | `--gbm-choice-size` | `var(--gbm-space-5)` | [L4860](../src/theme/modern.css#L4860) |
 
 <!-- auto:end -->
 

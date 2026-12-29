@@ -33,6 +33,11 @@ const TOKEN_NAMES = [
   '--gbm-warning-bg',
   '--gbm-error-fg',
   '--gbm-error-bg',
+  '--gbm-code-keyword',
+  '--gbm-code-type',
+  '--gbm-code-string',
+  '--gbm-code-number',
+  '--gbm-code-bg',
   '--gbm-diff-add-bg',
   '--gbm-diff-del-bg',
   '--gbm-radius-control',
@@ -183,6 +188,11 @@ test('loads local fonts and tokens without external requests', async ({ browser 
       ['--gbm-header-input-placeholder', '--gbm-header-input-bg', 4.5, 'header search placeholder'],
       ['--gbm-selection-fg', '--gbm-surface', 3, 'sidebar marker'],
     ];
+    for (const role of ['keyword', 'type', 'string', 'number']) {
+      for (const background of ['surface', 'code-bg', 'diff-add-bg', 'diff-del-bg']) {
+        textPairs.push([`--gbm-code-${role}`, `--gbm-${background}`, 4.5, 'syntax']);
+      }
+    }
     for (const [foreground, background, minimum, label] of textPairs) {
       const ratio = contrast(tokens[foreground], tokens[background]);
       expect(ratio, `${label}: ${foreground} on ${background} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(minimum);
@@ -856,6 +866,25 @@ test('centres commit actions and uses OpenMono in both diff modes', async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
+async function expectSyntax(code: import('@playwright/test').Locator) {
+  const keyword = code.locator('.kwd').first();
+  await expect(keyword).toHaveCSS('color', 'rgb(0, 92, 184)');
+  await expect(keyword).toHaveCSS('font-weight', '700');
+  await expect(code.locator('.typ').first()).toHaveCSS('color', 'rgb(0, 115, 66)');
+  await expect(code.locator('.str').first()).toHaveCSS('color', 'rgb(163, 66, 0)');
+  await expect(code.locator('.pun').first()).toHaveCSS('color', 'rgb(91, 102, 115)');
+}
+
+test('highlights Java in the Markdown preview', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/datenwerkstatt/civic-data/issues/new');
+  await page.locator('textarea[name="content"]').fill('```java\nString name = "Test"; int n = 42;\n```');
+  await page.getByText('Preview', { exact: true }).click();
+  const code = page.locator('pre.prettyprint.lang-java');
+  await expectSyntax(code);
+  await expect(code.locator('.lit')).toHaveCSS('color', 'rgb(163, 66, 0)');
+});
+
 test('renders and navigates the core repository, issue and pull-request views', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
@@ -894,9 +923,15 @@ test('renders and navigates the core repository, issue and pull-request views', 
     await expect(page.locator('div.box-header:has(+ .box-content-bottom)')).toHaveCSS('border-bottom-width', '1px');
     await expect(page.locator('div.box-header + .box-content-bottom')).toHaveCSS('border-top-width', '0px');
     await expect(page.locator('pre.prettyprint ol.linenums > li')).toHaveCount(20);
-    expect(
-      await page.locator('pre.prettyprint .kwd').first().evaluate((element) => getComputedStyle(element).color),
-    ).toBe('rgb(36, 92, 131)');
+    const marker = await page.locator('pre.prettyprint.blob ol.linenums > li').first().evaluate(el => {
+      const style = getComputedStyle(el, '::marker');
+      return [style.color, style.content.trim()];
+    });
+    expect(marker[0]).toBe('rgb(91, 102, 115)');
+    expect(marker[1]).toContain('counter(list-item)');
+    expect(marker[1]).not.toContain('.');
+    await expectSyntax(page.locator('pre.prettyprint'));
+    await expect(page.locator('pre.prettyprint .lit').first()).toHaveCSS('color', 'rgb(163, 66, 0)');
     await expect(page.locator('body')).toContainText('ParcelSummary.java');
 
     await waitForPage(page, '/datenwerkstatt/civic-data/commits/main');
@@ -933,6 +968,7 @@ test('renders and navigates the core repository, issue and pull-request views', 
     await expect(page.locator('table.diff-outside')).toHaveCount(3);
     await expect(page.locator('table.diff td.body.insert').first()).toBeVisible();
     await expect(page.locator('table.diff td.body.insert').first()).toHaveCSS('background-color', 'rgb(235, 245, 239)');
+    await expectSyntax(page.locator('table.diff'));
     await expect(page.getByText('Showing 3 changed files')).toBeVisible();
   } finally {
     await context.close();
@@ -1479,6 +1515,32 @@ test('keeps annotations aligned, fields inside panels and actions clear of title
         el.getBoundingClientRect().top >= document.querySelector('#edit')!.getBoundingClientRect().bottom)).toBe(true);
     } else if (width >= 992) {
       await expect(page.locator('.col-md-3 hr').first()).toHaveCSS('margin-top', '16px');
+    }
+  }
+});
+
+test('aligns file metadata and keeps file actions inside the header', async ({ page }) => {
+  await prepareViewerPage(page);
+  await waitForPage(page, '/mira/sql-katas/blob/main/README.md');
+  const header = page.locator('div.box-header:has(> a.commit-message)');
+  await expect(header.locator('.username')).toHaveCSS('font-size', '13px');
+  await expect(header.locator('.muted')).toHaveCSS('font-size', '13px');
+  await expect(header.locator('.label')).toHaveCSS('font-size', '12px');
+  await expect(header.locator('.commit-message')).toHaveCSS('font-size', '14px');
+  await expect(header.locator('.btn').first()).toHaveCSS('height', '32px');
+
+  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const bounds = await header.boundingBox();
+    const avatar = await header.locator('.avatar-mini').boundingBox();
+    expect(avatar!.x - bounds!.x - await header.evaluate(el => el.clientLeft)).toBe(12);
+    for (const item of await header.locator('.avatar-mini, .username, .muted, .label, .commit-message, .btn:visible').all()) {
+      const box = (await item.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(bounds!.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds!.x + bounds!.width);
+      if (width === 1440) {
+        expect(Math.abs(box.y + box.height / 2 - bounds!.y - bounds!.height / 2)).toBeLessThan(1);
+      }
     }
   }
 });
