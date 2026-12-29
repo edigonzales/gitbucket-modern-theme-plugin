@@ -1,0 +1,223 @@
+/* Issue pages share these templates. Keep the layout local to Conversation. */
+#pullreq-tab + .tab-content:has(> .col-md-9 > #comment-list) {
+  --inner-radius: calc(var(--borderRadius-default) - 1px);
+
+  & #comment-list {
+    position: relative;
+    isolation: isolate;
+    margin-bottom: 24px;
+    overflow-wrap: anywhere;
+  }
+  & #comment-list::before {
+    content: "";
+    position: absolute;
+    inset: 10px auto 10px 16px;
+    width: 2px;
+    background: var(--borderColor-muted);
+    z-index: -1;
+  }
+  & #comment-list > .panel {
+    position: relative;
+    margin: 0;
+
+    & > .panel-heading {
+      padding: 9px 16px;
+      min-height: 40px;
+      border-radius: var(--inner-radius) var(--inner-radius) 0 0;
+      line-height: 20px;
+    }
+    & .panel-heading .pull-right { margin-top: -2px; }
+    & .panel-heading .muted a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    & .panel-heading a:is([data-issue-id],[data-comment-id]) {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--borderRadius-default);
+    }
+    & .panel-heading a:is([data-issue-id],[data-comment-id]):hover {
+      background: var(--control-transparent-bgColor-hover);
+      text-decoration: none;
+    }
+    & > .panel-body { border-radius: 0 0 var(--inner-radius) var(--inner-radius); }
+    & > .markdown-body > :first-child { margin-top: 0; }
+    & > .markdown-body h2 {
+      font-size: 18px;
+      line-height: 1.3;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+  }
+  /* GitBucket sets the avatar dimensions inline. */
+  & .panel-heading img.avatar-mini, & .col-md-3 > a > img.avatar-mini {
+    width: 24px !important;
+    height: 24px !important;
+    margin-right: 4px;
+    border-radius: 50%;
+  }
+  & #comment-list > .panel + .panel { margin-top: 24px; }
+  & .discussion-item { margin: 0; padding: 24px 0 24px 40px; }
+  & .discussion-item-header { padding: 0; line-height: 24px; }
+  & .discussion-item-header a.username { color: var(--fgColor-default); }
+  & .discussion-item-header .avatar-mini { border-radius: 50%; }
+  & .discussion-item-header > [data-toggle="tooltip"] { white-space: nowrap; }
+  & .discussion-item-icon {
+    position: absolute;
+    top: 0;
+    left: 1px;
+    margin: 20px 0 0;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+  }
+  & .discussion-item-icon .octicon { font-size: 16px; }
+  & code.gbp-event-label {
+    display: inline-block;
+    padding: 0 7px;
+    font: var(--text-body-shorthand-small);
+    font-weight: 500;
+    line-height: 20px;
+    border-radius: var(--borderRadius-full);
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  & > .col-md-3 {
+    & > hr { margin: 16px 0 12px; }
+    & > div:has(> span.strong) {
+      line-height: 28px;
+      margin-bottom: 4px !important; /* Inline space for GitBucket's larger Edit button. */
+    }
+    & .dropdown-toggle, & .issue-notification {
+      font-size: 12px;
+      min-height: 28px;
+      padding: 0 8px;
+    }
+    & .dropdown-toggle {
+      color: var(--fgColor-muted);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    & .dropdown-toggle .strong { font-weight: 500; }
+    & .dropdown-toggle:is(:hover,:focus), & .open > .dropdown-toggle {
+      background: var(--control-transparent-bgColor-hover);
+      color: var(--fgColor-default);
+    }
+  }
+
+  /* Merge guide uses inline status borders and padding. Round the individual
+     surfaces so the strategy dropdown can extend beyond the card. */
+  & .check-conflict .issue-comment-box > .box-content {
+    border-radius: var(--borderRadius-default);
+    border-color: var(--borderColor-default) !important;
+  }
+  & #merge-pull-request > div {
+    border-radius: var(--inner-radius);
+    padding: 12px 16px !important;
+  }
+  & #merge-pull-request > div:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  & #merge-pull-request > div:not(:first-child) { border-top-left-radius: 0; border-top-right-radius: 0; }
+  & #merge-pull-request > div:has(> .merge-indicator) {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    column-gap: 10px;
+    line-height: 24px;
+    & > :not(.merge-indicator) { grid-column: 2; }
+  }
+  & .merge-indicator {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    margin: 0;
+  }
+  & #merge-pull-request > div:has(> .show-command-line) {
+    color: var(--fgColor-muted);
+    font-size: 13px;
+  }
+
+  /* Keep the submit dropup outside the single editor frame. */
+  & > .col-md-9 > form > .issue-comment-box {
+    border: 0;
+    & > .panel-body { padding: 0; }
+    & .tabbable {
+      border: 1px solid var(--borderColor-default);
+      border-radius: var(--borderRadius-default);
+    }
+    & .nav-tabs {
+      background: var(--bgColor-muted);
+      padding: 4px 8px;
+      border-radius: var(--inner-radius) var(--inner-radius) 0 0;
+      margin: 0;
+    }
+    & .navbar-btn {
+      margin-block: 2px !important; /* Inline toolbar margins. */
+      padding: 6px;
+      line-height: 16px;
+    }
+    & .tab-content {
+      margin-top: 0;
+      padding: 0;
+      border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+    }
+    & .tab-pane { margin-top: 0; }
+    & .tab-pane > .markdown-body {
+      background: transparent;
+      padding: 16px;
+      overflow-wrap: anywhere;
+      & > :first-child { margin-top: 0; }
+      & > :last-child { margin-bottom: 0; }
+    }
+    & .attachable, & .attachable .clickable {
+      border: 0;
+      margin: 0;
+      border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+    }
+    & .attachable .clickable { border-top: 1px dashed var(--borderColor-default); }
+    & .attachable textarea { border: 0; box-shadow: none; border-radius: 0; }
+    & .panel-body > .text-right { padding-top: 10px; }
+  }
+
+  @media (min-width: 768px) {
+    & > .col-md-9 { padding-left: 56px; }
+    & #comment-list > .panel > .panel-heading {
+      & > a:first-child:has(> img.avatar-mini) {
+        position: absolute;
+        left: -57px;
+        top: 0;
+      }
+      & img.avatar-mini { width: 40px !important; height: 40px !important; display: block; }
+      &::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        top: 14px;
+        width: 11px;
+        height: 11px;
+        background: var(--bgColor-muted);
+        border: 1px solid var(--borderColor-default);
+        border-width: 0 0 1px 1px;
+        transform: rotate(45deg);
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    & #comment-list > .panel > .panel-heading { padding: 8px 12px; }
+    & #comment-list > .panel > .panel-body { padding: 12px; }
+    & .discussion-item { padding-block: 16px; }
+    & .discussion-item-icon { margin-top: 12px; }
+    & .discussion-item-header { font-size: 13px; }
+    & #merge-pull-request > div:has(> .show-command-line) > .btn-group {
+      display: flex;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+    & > .col-md-9 > form .tabbable .navbar-nav { flex-basis: 100%; }
+  }
+}

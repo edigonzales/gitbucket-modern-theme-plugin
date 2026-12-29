@@ -1205,3 +1205,73 @@ test('Primer PR history rounds the outer hover corners for single and grouped co
   await items.last().locator('.gbp-expand').press('Space');
   await expect(items.last().locator('.commit-description')).toBeVisible();
 });
+
+test('Primer PR conversation keeps guest permissions and matches sidebar labels', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/pull/3');
+  const guide = page.locator('#merge-pull-request');
+  await expect(guide.locator('.small')).toBeVisible();
+  await expect(guide.locator('.small')).toContainText('write access');
+  await expect(guide.locator('#merge-pull-request-button')).toHaveCount(0);
+  const event = page.locator('#comment-list .discussion-item-add-label').first();
+  const badge = event.locator('code');
+  const label = page.locator('.col-md-3 .label-list .issue-label').first();
+  await expect(badge).toHaveText(await label.innerText());
+  await expect(badge).toHaveCSS('background-color', await label.evaluate(el => getComputedStyle(el).backgroundColor));
+  await checkOcticon(event.locator('.octicon-tag'), 'tag');
+  // Simulate the sidebar refresh in the browser only. Never edit server data.
+  await label.evaluate(el => el.closest('li')!.remove());
+  await expect(badge).not.toHaveClass(/gbp-event-label/);
+  await expect(badge).toHaveText('enhancement');
+});
+
+test('Primer PR conversation adapts its timeline, controls and editor without submitting', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/pull/3');
+  const guide = page.locator('#merge-pull-request');
+  await expect(guide.locator('.merge-indicator-success')).toBeVisible();
+  await expect(guide.getByText('Merging can be performed automatically.', { exact: true }).filter({ visible: true })).toHaveCount(1);
+  const editor = page.locator('.col-md-9 > form .tabbable');
+  const buttons = editor.locator('.navbar-btn i');
+  const icons = ['bold', 'italic', 'code', 'link', 'heading', 'quote', 'list-unordered', 'list-ordered', 'tasklist'];
+  for (const [i, icon] of icons.entries()) await checkOcticon(buttons.nth(i), icon);
+  const card = page.locator('#comment-list > .panel').first();
+  const avatar = card.locator('.panel-heading img').first();
+  const author = page.locator('#comment-list .discussion-item-header a.username').first();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(author).toHaveCSS('color', await page.locator('body').evaluate(el => getComputedStyle(el).color));
+    await expect(card.locator('.panel-body')).toHaveCSS('border-bottom-left-radius', '5px');
+    await expect(editor.locator('.tab-content')).toHaveCSS('border-bottom-right-radius', '5px');
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(avatar).toHaveCSS('width', width >= 768 ? '40px' : '24px');
+      const image = (await avatar.boundingBox())!;
+      const panel = (await card.boundingBox())!;
+      expect(image.x + image.width < panel.x).toBe(width >= 768);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+  for (const selector of ['.col-md-3 button.dropdown-toggle', '#merge-strategy-btn', '.dropup button.dropdown-toggle']) {
+    const toggle = page.locator(selector).first();
+    await toggle.click();
+    const menu = page.locator('.dropdown-menu:visible').first();
+    await expect(menu).toBeVisible();
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    await toggle.click();
+    await expect(menu).toBeHidden();
+  }
+  const field = editor.locator('textarea');
+  await field.fill('**Unsaved preview**');
+  await expect(field).toHaveCSS('outline-width', '2px');
+  await editor.getByText('Preview', { exact: true }).click();
+  await expect(editor.locator('.markdown-body strong')).toHaveText('Unsaved preview');
+  await expect(editor.locator('.markdown-body')).toHaveCSS('padding-left', '16px');
+  await expect(editor.locator('.markdown-body')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await editor.getByText('Write', { exact: true }).click();
+  await expect(field).toHaveValue('**Unsaved preview**');
+  await field.fill('');
+});

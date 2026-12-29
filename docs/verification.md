@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer pull request conversation, 2026-12-30
+
+Rebuilt and started the Primer image with infra `a0a109d` and the conversation changes on theme base `f699da3`. Inspected the seeded civic-data PR #3 in [light](screenshots/primer/conversation-light.png), [dark](screenshots/primer/conversation-dark.png) and [mobile dark](screenshots/primer/conversation-mobile-dark.png). Checked the rounded preview surface separately. Mobile widths were emulated.
+
+- `npm run primer:check`, Compose config, build and health checks passed. The served conversation and icon styles matched the checkout. `./scripts/smoke-test.sh --primer` passed 38 checks.
+- The Chromium image suite passed 34 tests and skipped the disposable admin write before the final preview corner and toolbar scope adjustments. After those adjustments, `npm run test:image -- --browser=all --workers=3 --grep 'Primer PR conversation'` passed all six cases across Chromium, Firefox and WebKit.
+- Checked guest permission text, signed-in merge status, the sidebar and event label, all nine toolbar masks, focus and unsaved Markdown preview. Tested the timeline at 1440, 1024, 390 and 320 px in both schemes. Opened the sidebar, merge strategy and comment menus at 320 px. Simulated a label removal in the browser only. No merge or comment was submitted. A conflicted PR was not available in this fixture.
+
 ## P3 Primer pull request history, 2026-12-30
 
 Rebuilt the P3 image with the PR timeline change on theme base `58e189d` and infra `b875918`. Checked the [desktop view](screenshots/primer/history-pr-light.png), [mobile view](screenshots/primer/history-pr-mobile-dark.png) and [hover corners at 3×](screenshots/primer/history-pr-hover.png). Inspected light and dark screenshots at 1440, 1024, 390 and 320 CSS pixels. Mobile screens were emulated. The 320 px tab strip scrolls independently of the page.

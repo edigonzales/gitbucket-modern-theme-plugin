@@ -55,22 +55,32 @@ addIcon('ellipsis', '.gbp-expand');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', ['.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', '.gbp-copy-sha.gbp-copied']);
+addIcon('check', ['#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', '.gbp-copy-sha.gbp-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');
 addIcon('download', ['.btn .octicon-cloud-download', 'interlis-viewer .ili-tools .octicon-desktop-download']);
 addIcon('history', '.btn .octicon-history');
 
+const toolbar = glyph => '#pullreq-tab + .tab-content #comment-list ~ form .navbar-btn .fa-' + glyph;
+for (const [glyph, name] of Object.entries({
+  bold: 'bold', italic: 'italic', header: 'heading', 'quote-right': 'quote',
+  'list-ol': 'list-ordered', 'check-square-o': 'tasklist',
+})) addIcon(name, toolbar(glyph));
+for (const name of ['tag', 'person', 'milestone', 'git-merge', 'issue-closed', 'issue-reopened', 'cross-reference']) {
+  addIcon(name, '#pullreq-tab + .tab-content .discussion-item-icon .octicon-' + name);
+}
+addIcon('pencil', '#pullreq-tab + .tab-content .panel-heading .octicon-pencil');
+
 // Use the buttons themselves for actions whose textContent changes at runtime.
 const tab = action => 'interlis-viewer .ili-head a[data-action="' + action + '"]';
 const detail = glyph => 'interlis-viewer .ili-detail-links .octicon-' + glyph;
-addIcon('code', ['.menu-icon.octicon-code', tab('source'), detail('code'), '.gbp-browse']);
+addIcon('code', ['.menu-icon.octicon-code', tab('source'), detail('code'), '.gbp-browse', toolbar('code')]);
 addIcon('flowchart', [tab('diagram'), detail('graph')]);
 addIcon('arrow-down-right', 'interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]');
 addIcon('book', ['.menu-icon.octicon-book', tab('catalog'), detail('book')]);
-addIcon('list-unordered', 'interlis-viewer .ili-tools .octicon-list-unordered');
-addIcon('link', ['interlis-viewer .ili-tools button[data-action="share"]', 'interlis-viewer .ili-source-copy:not(.ili-copied)', '.gbp-copy-source:not(.gbp-copied)']);
+addIcon('list-unordered', ['interlis-viewer .ili-tools .octicon-list-unordered', toolbar('list-ul')]);
+addIcon('link', [toolbar('link'), 'interlis-viewer .ili-tools button[data-action="share"]', 'interlis-viewer .ili-source-copy:not(.ili-copied)', '.gbp-copy-source:not(.gbp-copied)']);
 addIcon('screen-full', 'interlis-viewer .ili-tools button[data-action="full"]');
 addIcon('screen-normal', 'interlis-viewer.ili-full .ili-tools button[data-action="full"]');
 const viewer = selector => 'interlis-viewer ' + selector;
