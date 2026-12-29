@@ -219,6 +219,7 @@ ul.dropdown-menu > li > a > i.octicon:first-child {
   flex: none;
   width: 16px;
 }
+.dropdown-menu .octicon-check { color: var(--fgColor-muted); }
 .dropdown-menu .divider { background: var(--borderColor-default); }
 .modal-header, .modal-footer, hr { border-color: var(--borderColor-default); }
 .close, .close:hover { color: var(--fgColor-default); text-shadow: none; opacity: 1; }

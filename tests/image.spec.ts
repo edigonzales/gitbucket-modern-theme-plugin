@@ -187,6 +187,12 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
   await expect(menu.locator('a:visible')).toHaveText(['bug']);
   await menu.locator('a:visible').click();
   await expect(page).toHaveURL(/labels=bug/);
+  await toggles.filter({ hasText: 'Label' }).click();
+  const check = menu.locator('a').filter({ hasText: 'bug' }).locator('.octicon-check');
+  await expect(check).toBeVisible();
+  await expect(check).toHaveCSS('color', 'rgb(145, 152, 161)');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(check).toHaveCSS('color', 'rgb(89, 99, 110)');
 });
 
 test('Primer preserves source ranges and search offsets without decimal punctuation', async ({ page }) => {

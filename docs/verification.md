@@ -1,5 +1,9 @@
 # Theme verification record
 
+## P3 Primer dropdown checkmarks, 2026-12-29
+
+After rebuilding the image from theme base `a296852`, all 35 runtime checks and 21 browser tests passed. Three admin writes were skipped on the retained demo. Chromium, Firefox and WebKit verified the selected label checkmark changes from `#9198a1` to `#59636e` when switching from dark to light with the menu open. In Chromium the colour swatch remained 41 px from the menu edge in both modes.
+
 ## P3 Primer menus, active navigation and source numbering, 2026-12-29
 
 Tested changes based on theme `5c75c1f` and infra `52b2b05` with Node 22.23.1 and Playwright 1.66.1.
