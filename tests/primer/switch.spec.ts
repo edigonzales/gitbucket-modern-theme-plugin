@@ -74,3 +74,59 @@ test('preserves the active model, viewport, search and tab without new analysis'
     }
   }
 });
+
+test('manual and system modes survive reloads and live changes on the same SVG', async ({page}) => {
+  await lab(page, 'baum');
+  for (const mode of ['Light','Dark','System'] as const) {
+    await page.emulateMedia({colorScheme:'light'});
+    await select(page,mode);
+    await page.reload();
+    const frame = page.frames()[1];
+    await expect(page.locator('#mode')).toHaveValue(mode === 'System' ? 'auto' : mode.toLowerCase());
+    const svg = frame.locator('svg.sprotty-graph');
+    await expect(frame.locator('.interlis-title').first()).toBeVisible();
+    const original = await svg.elementHandle();
+    for (const scheme of ['dark','light'] as const) {
+      await page.emulateMedia({colorScheme:scheme});
+      const dark = mode === 'Dark' || mode === 'System' && scheme === 'dark';
+      await expect(svg).toHaveCSS('background-color', dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+      await expect(frame.locator('html')).toHaveCSS('color-scheme',dark?'dark':'light');
+      expect(await original!.evaluate(e=>e.isConnected)).toBe(true);
+    }
+  }
+});
+
+test('fails visibly with native styles intact on missing assets or custom user CSS', async ({page}) => {
+  await page.route('**/primer.css', route => route.abort());
+  const frame = await lab(page,'repo');
+  await page.selectOption('#theme','Primer');
+  await expect(page.locator('output')).toContainText('failed');
+  await expect(frame.locator('body')).toHaveCSS('font-family',/Inter Variable/);
+  await page.unroute('**/primer.css');
+  await page.route('**/user.css', route => route.fulfill({contentType:'text/css',
+    body:'@import url(/__theme/modern.css); body { --keep-me: yes; }'}));
+  await page.reload();
+  await expect(page.locator('output')).toContainText('retained');
+  expect(await page.frames()[1].locator('body').evaluate(e=>getComputedStyle(e).getPropertyValue('--keep-me'))).toBe('yes');
+});
+
+test('keyboard, corrupt preferences, blocked storage and untrusted URLs', async ({page}) => {
+  await page.addInitScript(()=>localStorage.setItem('gitbucket.preview','{bad'));
+  await page.goto('/__theme/lab.html?url=https://example.invalid/');
+  expect(new URL(page.frames()[1].url()).pathname).toBe('/');
+  await expect(page.locator('#theme')).toHaveValue('Neutral');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#theme')).toBeFocused();
+  await page.keyboard.press('p');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#mode')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.locator('#theme')).toBeFocused();
+  await page.locator('#toggle').press('Space');
+  await expect(page.locator('#theme')).toBeHidden();
+  await page.locator('#toggle').press('Enter');
+  await page.evaluate(()=>Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}}));
+  await select(page,'Dark');
+  await page.click('#reset');
+  await expect(page.locator('#theme')).toHaveValue('Neutral');
+});

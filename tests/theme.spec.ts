@@ -1531,9 +1531,14 @@ test('aligns file metadata and keeps file actions inside the header', async ({ p
 
   for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
     await page.setViewportSize({ width, height });
+    // Measure the header and avatar in the same layout frame. AdminLTE
+    // animates the content margin when crossing the sidebar breakpoint.
+    const inset = await header.evaluate(el => el.querySelector('.avatar-mini')!.getBoundingClientRect().x
+      - el.getBoundingClientRect().x - el.clientLeft);
+    expect(inset).toBe(12);
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {}))));
     const bounds = await header.boundingBox();
-    const avatar = await header.locator('.avatar-mini').boundingBox();
-    expect(avatar!.x - bounds!.x - await header.evaluate(el => el.clientLeft)).toBe(12);
     for (const item of await header.locator('.avatar-mini, .username, .muted, .label, .commit-message, .btn:visible').all()) {
       const box = (await item.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(bounds!.x);
