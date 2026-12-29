@@ -21,6 +21,57 @@ async function checkMode(page: Page, scheme: 'light' | 'dark') {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
+  test('Primer repository and profile colours in ' + scheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme: scheme });
+    const dark = scheme === 'dark';
+    const text = dark ? 'rgb(240, 246, 252)' : 'rgb(31, 35, 40)';
+    const muted = dark ? 'rgb(145, 152, 161)' : 'rgb(89, 99, 110)';
+    const surface = dark ? 'rgb(21, 27, 35)' : 'rgb(246, 248, 250)';
+    const border = dark ? 'rgb(61, 68, 77)' : 'rgb(209, 217, 224)';
+    const accent = dark ? 'rgb(68, 147, 248)' : 'rgb(9, 105, 218)';
+    const done = dark ? 'rgb(137, 87, 229)' : 'rgb(130, 80, 223)';
+    const check = (selector: string, property: string, value: string) =>
+      expect(page.locator(selector).first()).toHaveCSS(property, value);
+
+    await page.goto('/signin');
+    await check('.signin-form .list-group-item', 'background-color', dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+    await login(page);
+    await page.goto('/mira');
+    await check('.user-panel .info', 'color', text);
+    await check('.user-panel + div p', 'color', muted);
+    await page.goto(repo);
+    await check('.file-icon .octicon-file-text', 'color', muted);
+    await check('.markdown-body table', 'border-top-color', border);
+    await page.goto(repo + '/branches');
+    await check('.branch-meta', 'color', muted);
+    await check('.branch-a-b-count .count-value', 'color', muted);
+    await page.goto(repo + '/commits/main');
+    await check('.commit-message .octicon-diff', 'color', muted);
+    await check('.pagination .disabled span', 'background-color', surface);
+    await page.locator('a.commit-message:has(.octicon-diff)').first().click();
+    await check('.box-header a.branch', 'color', accent);
+    await page.goto(repo + '/wiki');
+    await check('#pages-index .list-group-item', 'background-color', surface);
+    await page.goto(repo + '/compare/main...main');
+    await check('.pullreq-info', 'background-color', surface);
+    await check('.panel-default:has(h4)', 'background-color', surface);
+    await page.goto(repo + '/pull/3');
+    await check('#merge-pull-request div:has(> .show-command-line)', 'background-color', surface);
+    await page.goto(repo + '/issues/2');
+    await check('.issue-status.label-important', 'background-color', done);
+    await check('.discussion-item-close .discussion-item-icon', 'background-color', done);
+    await page.goto(repo + '/issues/priorities');
+    await check('.priority-default-selected .octicon', 'color', accent);
+    await page.goto(repo + '/new/main');
+    await check('label.radio input[name="newBranch"] ~ span strong[style]', 'color', accent);
+    await page.goto(model.replace('/blob/', '/blame/'));
+    await check('.blame-info.blame-last', 'background-color', surface);
+    await check('pre.prettyprint ol.linenums li', 'border-left-color', border);
+    await page.goto(model + '#catalog');
+    await check('.ili-catalog table tbody + tbody', 'border-top-color', border);
+  });
+
   test(theme + ' direct links, form and viewer in ' + scheme, async ({ page }, info) => {
     const failures: string[] = [];
     page.on('response', r => {

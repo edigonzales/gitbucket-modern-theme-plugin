@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer colour review, 2026-12-29
+
+Tested changes based on theme `fa780ef` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.
+
+- `npm run primer:check` verified four assets. In infra, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` passed with 35 runtime checks. The shell, controls and content stylesheets on port 8080 matched their source files.
+- `npm run test:image -- --browser=all --workers=3` passed 27 tests across Chromium, Firefox and WebKit. Three admin writes were skipped. New checks cover both colour modes for profile text, branches, commit details, wiki, comparison and merge surfaces, closed issues, icons, pagination, sign-in, the commit form, code separators and the INTERLIS catalogue.
+- Checked 35 views and states in Chromium for remaining fixed colours and captured 15 details in both modes from the packaged image. The sampled project label and priority colours, Blame age borders and Ace palette were unchanged. The closed issue and mergeable pull request were verified on the demo. Closed and merged pull request badge classes were checked against the templates and simulated in the browser on the open pull request. No pull requests were changed.
+
 ## P3 Primer dropdown checkmarks, 2026-12-29
 
 After rebuilding the image from theme base `a296852`, all 35 runtime checks and 21 browser tests passed. Three admin writes were skipped on the retained demo. Chromium, Firefox and WebKit verified the selected label checkmark changes from `#9198a1` to `#59636e` when switching from dark to light with the menu open. In Chromium the colour swatch remained 41 px from the menu edge in both modes.

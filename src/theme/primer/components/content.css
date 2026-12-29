@@ -41,6 +41,19 @@ table:is(.branches,.table-releases):not(:has(> tbody > tr)) > thead > tr > th {
 .table .ellipsis-cell > * { top: 50%; transform: translateY(-50%); }
 .table td.file-icon { width: 36px; padding-left: var(--base-size-16); }
 .file-icon .octicon-file-directory { color: var(--fgColor-accent); }
+.file-icon .octicon:not(.octicon-file-directory), .strong > .octicon-file,
+.branches .branch-meta, .branches .muted-link, .branches .branch-a-b-count,
+.blame-sha .muted-link, a.button-link { color: var(--fgColor-muted); }
+.branches .muted-link:hover, .blame-sha .muted-link:hover, a.button-link:hover {
+  color: var(--fgColor-link);
+}
+.branches .a-b-count-widget .count-half:last-child, fieldset.border-top {
+  border-color: var(--borderColor-default);
+}
+/* GitBucket sets the commit icon and the first ref colour inline. */
+a.commit-message .octicon-diff { color: var(--fgColor-muted) !important; }
+.box-header .muted a:is(.branch,.tag) { color: var(--fgColor-link) !important; }
+.box-header .muted .octicon { color: var(--fgColor-muted); }
 .table .ellipsis-cell a { color: inherit; }
 .table .file-icon + td a, .latest-commit .author a { color: var(--fgColor-default); }
 .table:has(td.file-icon) td:last-child { padding-right: var(--base-size-16); }
@@ -60,6 +73,19 @@ table.table-issues { clear: both; }
 }
 .table-issues .octicon-issue-opened { color: var(--fgColor-success); }
 .table-issues .octicon-issue-closed { color: var(--fgColor-done); }
+.priority-default .octicon, .octicon.priority-default { color: var(--fgColor-muted); }
+.priority-default-selected .octicon, .octicon.priority-default-selected { color: var(--fgColor-accent); }
+.priority-sort-handle .octicon, #show-pages-index .octicon, label.radio .octicon,
+a.markdown-anchor-link, a.markdown-anchor-link .octicon,
+a:is([data-comment-id],[data-issue-id]) > .octicon { color: var(--fgColor-muted); }
+a:is([data-comment-id],[data-issue-id],.markdown-anchor-link):is(:hover,:focus-visible) > .octicon {
+  color: var(--fgColor-link);
+}
+/* The file editor, upload and delete forms highlight the target branch inline. */
+label.radio > input[name="newBranch"] ~ span > strong[style] {
+  background-color: var(--bgColor-accent-muted) !important;
+  color: var(--fgColor-accent);
+}
 .table-issues .small.muted { margin-left: 20px !important; /* align with title */ }
 .table-issues .label-color.small, .issue-label, a.issue-priority {
   display: inline-block;
@@ -71,7 +97,7 @@ table.table-issues { clear: both; }
   overflow-wrap: anywhere;
 }
 .panel, .box, div.box-content, div.box-content-bottom, .well, .tab-content, .markdown-body,
-.issue-comment-box .attachable {
+.issue-comment-box .attachable, .signin-form .list-group-item {
   color: var(--fgColor-default);
   background: var(--bgColor-default);
   border-color: var(--borderColor-default);
@@ -88,6 +114,56 @@ div.box-content-bottom { border-radius: 0 0 var(--borderRadius-default) var(--bo
 .panel-heading a.username { color: var(--fgColor-default); }
 .issue-comment-box .panel-body { padding: var(--base-size-16); }
 .issue-comment-box .panel-body > :last-child { margin-bottom: 0; }
+.discussion-item-header, .discussion-item-icon { color: var(--fgColor-muted); }
+.discussion-item-icon {
+  background: var(--bgColor-muted);
+  border-color: var(--bgColor-default);
+}
+/* Closed issues are done. A pull request closed without merging stays red. */
+.issue-status.label-important, .discussion-item-close .discussion-item-icon,
+.discussion-item-merge .discussion-item-icon {
+  background: var(--bgColor-done-emphasis);
+  color: var(--fgColor-onEmphasis);
+}
+.issue-status.label-info, .branch-action .label-info {
+  background: var(--bgColor-done-emphasis) !important; /* AdminLTE Merged badge */
+}
+.branch-action .label-important,
+div:has(+ #pullreq-tab) > .issue-status.label-important,
+#pullreq-tab + .tab-content .discussion-item-close .discussion-item-icon {
+  background: var(--bgColor-danger-emphasis);
+  color: var(--fgColor-onEmphasis);
+}
+.branch-action .disabled .octicon { color: var(--fgColor-disabled); }
+.discussion-item-reopen .discussion-item-icon {
+  background: var(--bgColor-success-emphasis);
+  color: var(--fgColor-onEmphasis);
+}
+/* The compare and merge templates include inline surface and status colours. */
+div.pullreq-info, #merge-pull-request .build-statuses-list .build-status-item {
+  background: var(--bgColor-muted);
+  border-color: var(--borderColor-default);
+}
+.content-wrapper:has(.pullreq-info) > .panel[style*="background-color"],
+#merge-pull-request > div:has(> #command-line) {
+  background: var(--bgColor-muted) !important;
+  border-color: var(--borderColor-default) !important;
+}
+.check-conflict .issue-comment-box { background: var(--bgColor-default) !important; }
+.check-conflict .issue-comment-box > .box-content {
+  border-color: var(--borderColor-attention-muted) !important;
+}
+.check-conflict .box-content:has(.merge-indicator-success) {
+  border-color: var(--borderColor-success-muted) !important;
+}
+.merge-indicator-success { background: var(--bgColor-success-emphasis); }
+.merge-indicator-warning { background: var(--bgColor-attention-emphasis); }
+.merge-indicator-alert { background: var(--bgColor-neutral-emphasis); }
+.merge-indicator .octicon { color: var(--fgColor-onEmphasis); }
+.check-conflict > div > :is(.octicon-check,.octicon-check + .strong) { color: var(--fgColor-success) !important; }
+.check-conflict > .strong, .check-conflict > div > :is(.octicon-x,.octicon-x + .strong) {
+  color: var(--fgColor-danger) !important;
+}
 .tabbable .nav-tabs { display: flex; flex-wrap: wrap; align-items: center; }
 .tabbable .nav-tabs .navbar-nav { margin: 0 0 0 auto; min-height: 0; }
 .tabbable .nav-tabs .navbar-btn { padding: 4px 8px; border: none; background: transparent; }
@@ -103,6 +179,7 @@ div.markdown-body h2 { font-size: 1.5em; }
 .markdown-body p a { text-decoration: underline; }
 .markdown-body blockquote { border-color: var(--borderColor-default); color: var(--fgColor-muted); }
 .markdown-body table:not(.table) { display: block; overflow: auto; width: max-content; max-width: 100%; background: transparent; }
+div.markdown-body table, div.markdown-body table tbody + tbody,
 div.markdown-body table :is(td,th) { border-color: var(--borderColor-default); }
 div.markdown-body table tr { background: var(--bgColor-default); border-color: var(--borderColor-muted); }
 .markdown-body table tr:nth-child(2n) { background: var(--bgColor-muted); }
@@ -116,6 +193,7 @@ pre, div.markdown-body pre, div.markdown-body pre.plain, pre.prettyprint {
   overflow: auto;
 }
 pre.prettyprint.linenums, ol.linenums li { background: var(--bgColor-default); color: var(--fgColor-muted); }
+pre.prettyprint ol.linenums { color: var(--fgColor-muted); }
 pre.prettyprint.linenums { white-space: pre; word-break: normal; overflow-wrap: normal; }
 /* Prettify sets li[value] on the first line of each search excerpt. Keep
    native list numbering so the following lines continue from that value. */
@@ -123,7 +201,20 @@ pre.prettyprint.linenums { white-space: pre; word-break: normal; overflow-wrap: 
   system: extends decimal;
   suffix: "\00a0";
 }
-pre.prettyprint ol.linenums > li { list-style-type: gbp-line-number; }
+pre.prettyprint ol.linenums > li {
+  list-style-type: gbp-line-number;
+  border-left-color: var(--borderColor-default);
+}
+.blame-container pre.prettyprint ol.linenums li.blame-sep { border-top-color: var(--borderColor-default); }
+/* Leave the right border to GitBucket's commit age scale. */
+.blame .blame-info, .blame .blame-info.blame-last {
+  background: var(--bgColor-muted);
+  box-shadow: inset 0 0 0 1px var(--borderColor-default);
+}
+.blame .blame-info:hover {
+  background: var(--bgColor-default);
+  box-shadow: inset 0 0 0 1px var(--borderColor-emphasis);
+}
 pre.prettyprint ol.linenums > li::marker { color: var(--fgColor-muted); }
 pre.prettyprint span.highlight { background: var(--bgColor-attention-muted); color: var(--fgColor-default); }
 pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--bgColor-attention-muted); }
@@ -188,6 +279,11 @@ a.selected, .blame .blame-commit-title { color: var(--fgColor-default); }
 a.commit-message:hover, a.username:hover { color: var(--fgColor-link); }
 div.markdown-body table thead tr th { background-color: var(--bgColor-muted); }
 div.markdown-body table tbody tr td { background-color: transparent; }
+#pages-index .list-group-item {
+  background: var(--bgColor-muted);
+  border-color: var(--borderColor-default);
+}
+#pages-index .list-group-item:is(:hover,:focus-within) { background: var(--bgColor-neutral-muted); }
 div.wiki-sidebar, div.wiki-sidebar-dotted, .discussion-item-content-head,
 #merge-pull-request > div, ul.collaborator li, li.upload-file {
   background: var(--bgColor-default);
@@ -208,6 +304,9 @@ div.box-header > .btn-group.pull-right { margin-left: auto; }
   .content-wrapper :is(.content > div, form > .row-fluid) > .col-md-3 { padding-right: 0; }
 }
 .table-hover .simplified-path, table.diff-outside .diffstat { color: var(--fgColor-muted); }
+.diffstat-bar { color: var(--borderColor-default); }
+.diffstat-bar .text-diff-added { color: var(--fgColor-success); }
+.diffstat-bar .text-diff-deleted { color: var(--fgColor-danger); }
 .issue-comment-box .panel-heading a[data-comment-id] {
   display: inline-grid;
   place-items: center;

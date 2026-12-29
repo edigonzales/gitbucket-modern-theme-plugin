@@ -168,6 +168,14 @@ div.head > :is(.pull-right,.pull-left) {
 .btn .octicon, .btn .muted { color: inherit; }
 .avatar-mini, .avatar { border-radius: 50%; }
 
+.skin-blue .user-panel > .info { color: var(--fgColor-default); }
+.skin-blue .sidebar .user-panel + div a { color: var(--fgColor-link); }
+/* GitBucket sets the account description and join date inline. */
+.user-panel + div :is(p,span)[style*="color"] { color: var(--fgColor-muted) !important; }
+.user-panel + div .octicon, .repository-icon .mega-octicon, .block-header .octicon,
+.sidebar-menu .repo-link .octicon, .table :is(.octicon-mail,.octicon-home) {
+  color: var(--fgColor-muted);
+}
 .skin-blue .sidebar-menu > li.header {
   color: var(--fgColor-muted);
   background: transparent;

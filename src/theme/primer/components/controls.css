@@ -225,7 +225,17 @@ ul.dropdown-menu > li > a > i.octicon:first-child {
 .close, .close:hover { color: var(--fgColor-default); text-shadow: none; opacity: 1; }
 .tooltip .tooltip-inner { background: var(--bgColor-inverse); color: var(--fgColor-onInverse); }
 .pagination > li > :is(a,span) { color: var(--fgColor-link); background: var(--bgColor-default); border-color: var(--borderColor-default); }
-.pagination > .active > :is(a,span) { color: var(--fgColor-white); background: var(--bgColor-accent-emphasis); }
+.pagination > li > a:is(:hover,:focus) { color: var(--fgColor-link); background: var(--bgColor-muted); border-color: var(--borderColor-default); }
+.pagination > .active > :is(a,span), .pagination > .active > :is(a,span):is(:hover,:focus) {
+  color: var(--fgColor-onEmphasis);
+  background: var(--bgColor-accent-emphasis);
+  border-color: var(--bgColor-accent-emphasis);
+}
+.pagination > .disabled > :is(a,span), .pagination > .disabled > :is(a,span):is(:hover,:focus) {
+  color: var(--fgColor-disabled);
+  background: var(--bgColor-muted);
+  border-color: var(--borderColor-default);
+}
 @media (prefers-reduced-motion: reduce) {
   .content-wrapper, .main-sidebar, .form-control, .btn, .fade, .collapsing { transition: none; }
 }
