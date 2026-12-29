@@ -13,14 +13,20 @@ docker compose up -d --build --wait gitbucket
 ./scripts/smoke-test.sh
 ```
 
-Open [GitBucket](http://localhost:8080/). The [Dockerfile](../gitbucket-infra/Dockerfile) copies a single complete directory into the extracted web application. To ship Neutral, change the source of the theme COPY from `/primer/` to `/modern/` and rebuild. There is no runtime selector. No host npm installation or plugin is required for styling.
+Open [GitBucket](http://localhost:8080/). The [Dockerfile](../gitbucket-infra/Dockerfile) selects one theme directory and packages its static assets in the extracted web application. To ship Neutral, change the source of the theme COPY from `/primer/` to `/modern/` and rebuild. There is no runtime selector. No host npm installation or plugin is required for styling.
 
 | Build source | Contents |
 | --- | --- |
-| [primer](src/theme/primer/) | [theme.css](src/theme/primer/theme.css), component rules, generated Primer tokens, Octicons and licenses |
+| [primer](src/theme/primer/) | [theme.css](src/theme/primer/theme.css), component rules, generated Primer tokens, Octicons, licenses and the source links plugin |
 | [modern](src/theme/modern/) | [theme.css](src/theme/modern/theme.css), local fonts and licenses |
 
 Each folder is independent and uses relative URLs. GitBucket serves the selected entry at `/assets/theme/theme.css`. The fixed Java system property takes priority over native admin CSS. See the [infra README](../gitbucket-infra/README.md) before editing saved settings.
+
+## Regular source files
+
+On the [SQL fixture](http://localhost:8080/mira/sql-katas/blob/main/queries/running_totals.sql#L3-L5) click a line number or focus it and press Enter. Shift-click another line to select a range in either direction. Copy link uses GitBucket’s own commit URL and preserves the selected range, as does the native `y` shortcut. Without clipboard access the button displays the URL for manual copying.
+
+The [Primer source links hook](src/theme/primer/source-links/) is built into the P3 image. It augments ordinary Prettify files after line numbering is ready. Blame keeps its own line geometry. Search results, rendered Markdown and INTERLIS retain their own controls. The shared [source styles](src/theme/primer/components/source.css) keep line numbers visible when scrolling horizontally. The CSS-only P2 lab does not load this hook.
 
 ## INTERLIS viewer
 

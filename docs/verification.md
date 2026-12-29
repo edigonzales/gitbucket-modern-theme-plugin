@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 regular source and INTERLIS status, 2026-12-29
+
+Verified Primer based on `bd78146` with infra `350342a` and viewer `e906b68`. Backed up the retained demo home while GitBucket was stopped. After the image rebuild on port 8080, the served CSS and source script matched the checkout. The installed viewer and settings checksums were unchanged. Port 8081 was left untouched.
+
+- Compose validation, `npm run primer:check`, JS syntax and all 36 Primer runtime checks passed. Inspected a separate Neutral build for the expected font and the absence of Primer assets and the source extension. Neutral was not deployed.
+- `npm run test:image` passed 20 Chromium tests with the disposable-only admin write skipped. `npm run test:image -- --browser=all --workers=3 --grep "Primer regular source|Primer status|Primer source|source ranges"` passed all 12 cases across Chromium, Firefox and WebKit. Tests covered line ranges, revision links, sticky line numbers and status alignment. The clipboard payload was captured with a test double.
+- Reviewed light and dark SQL, Java and INTERLIS captures. Success and error states used demo models. A browser fixture simulated the incomplete-model warning. Icon and revision centres differed by less than 0.02 CSS px. The signed-in action row stayed on one line at 320, 390, 560, 768, 900 and 1440 px. Phone widths were emulated.
+
 ## P3 source line highlight, 2026-12-29
 
 Checked the Primer change based on `a0dc3f8` with viewer `e906b68`. Converted the supplied display-profile screenshot to sRGB. The reference selection measured `#fffbdc`, the previous selection `#fff8c5`. Observed the new value in both running_totals.sql and Baum.ili in Chromium at 1440 × 900, and the unchanged dark selection in both. Diff row highlights use the same variable. Search matches and warning backgrounds keep their existing token.

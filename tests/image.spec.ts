@@ -707,3 +707,110 @@ test('Primer source selects stable lines, copies a revision and distinguishes er
   await line(10).click();
   await expect(pre.locator('.ili-source-error')).toHaveCount(0);
 });
+
+test('Primer regular source uses sticky links and shares the selected commit range', async ({ page }) => {
+  test.skip(!primer);
+  const path = '/mira/sql-katas/blob/main/queries/running_totals.sql';
+  await page.goto(path);
+  const code = page.locator('pre.gbp-source');
+  const line = (n: number) => code.locator('#L' + n + ' > a.gbp-line');
+  const copy = page.locator('.gbp-copy-source');
+  const shortcut = page.locator('.head a[data-hotkey="y"]');
+  const revision = await shortcut.evaluate((a: HTMLAnchorElement) => a.href);
+  expect(revision).toMatch(/\/blob\/[a-f0-9]{40}\/queries\/running_totals\.sql$/);
+  await checkOcticon(copy, 'link');
+  await expect(code.locator('#L3 .str')).toHaveText("'2026-01'");
+  await expect(code.locator('#L3')).toHaveCSS('border-left-width', '0px');
+  await expect(line(3)).toHaveCSS('line-height', '24px');
+  await expect(line(3)).toHaveCSS('font-size', '13px');
+  await expect(line(3)).toHaveCSS('width', '65px');
+  await expect(line(3)).toHaveText('3');
+  await line(9).press('Enter');
+  await expect(page).toHaveURL(/#L9$/);
+  await line(6).click({ modifiers: ['Shift'] });
+  await expect(page).toHaveURL(/#L6-L9$/);
+  await line(4).click({ modifiers: ['Shift'] });
+  await expect(page).toHaveURL(/#L4-L9$/);
+  await expect(code.locator('.highlight')).toHaveCount(6);
+  await expect(line(4)).toHaveCSS('font-weight', '600');
+  await expect(copy).toHaveAccessibleName('Copy link L4–L9');
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => { document.body.dataset.link = text; } },
+  }));
+  await copy.click();
+  await checkOcticon(copy, 'check');
+  await expect(page.locator('body')).toHaveAttribute('data-link', revision + '#L4-L9');
+  await page.keyboard.press('y');
+  await expect(page).toHaveURL(revision + '#L4-L9');
+  await expect(code.locator('.highlight')).toHaveCount(6);
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.setViewportSize({ width: 320, height: 844 });
+    await code.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+    expect(await code.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await expect(line(4)).toHaveCSS('width', '48px');
+    await expect(line(4)).toHaveCSS('position', 'sticky');
+    await expect(code.locator('#L4')).toHaveCSS('background-color', colorScheme === 'light'
+      ? 'rgb(255, 251, 220)' : /rgba?\(187, 128, 9/);
+    expect(Math.abs((await code.boundingBox())!.x - (await line(4).boundingBox())!.x)).toBeLessThan(1);
+    expect((await code.locator('#L4').boundingBox())!.width).toBeGreaterThanOrEqual(
+      await code.evaluate(el => el.scrollWidth - 1));
+    await line(4).click();
+    await line(9).click({ modifiers: ['Shift'] });
+    await expect(page).toHaveURL(/#L4-L9$/);
+    expect(await code.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/#L4$/);
+  await expect(code.locator('.highlight')).toHaveCount(1);
+  await page.goForward();
+  await expect(code.locator('.highlight')).toHaveCount(6);
+  await page.locator('.blame-action').click();
+  await expect(page.locator('.blame-info').first()).toBeVisible();
+  await expect(line(4)).toBeHidden();
+  await expect(copy).toBeHidden();
+  await page.locator('.blame-action').click();
+  await expect(line(4)).toBeVisible();
+  await expect(page).toHaveURL(revision + '#L4-L9');
+  await expect(copy).toHaveAccessibleName('Copy link L4–L9');
+  await page.goto(path + '#L9-L5');
+  await expect(page).toHaveURL(/#L5-L9$/);
+  await expect(code.locator('.highlight')).toHaveCount(5);
+  await page.goto('/mira/sql-katas/blob/main/README.md');
+  await expect(page.locator('.markdown-body').first()).toBeVisible();
+  await expect(copy).toHaveCount(0);
+  await login(page);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(path + '#L3-L5');
+  await expect(page.locator('.gbp-file-actions .octicon-pencil')).toBeVisible();
+  await expect(page.locator('.gbp-file-actions')).toHaveCSS('height', '32px');
+});
+
+test('Primer status centres INTERLIS icons, text and revision', async ({ page }) => {
+  test.skip(!primer);
+  for (const state of ['success', 'failure', 'warning']) {
+    const path = state === 'failure' ? repo + '/blob/main/model/parcels.ili' : model;
+    if (state === 'warning') {
+      // The retained demo has no partial model. Keep the real nodes and simulate its status.
+      await page.route('**/interlis/diagram?*', async route => {
+        const response = await route.fetch();
+        await route.fulfill({ response, json: { ...await response.json(), status: 'PARTIAL' } });
+      }, { times: 1 });
+    }
+    await page.goto(path + '#diagram');
+    const status = page.locator('.ili-status');
+    await expect(status.locator('.ili-revision')).toBeVisible({ timeout: 30000 });
+    await expect(status.locator('.ili-' + state)).toBeVisible();
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(status).toHaveCSS('align-items', 'center');
+      expect(await status.evaluate(el => {
+        const centre = (r: DOMRect) => r.top + r.height / 2;
+        const mid = centre(el.getBoundingClientRect());
+        return Array.from(el.children).every(child =>
+          Math.abs(centre(child.getBoundingClientRect()) - mid) < 1);
+      })).toBe(true);
+    }
+  }
+});

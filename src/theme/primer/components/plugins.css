@@ -23,40 +23,18 @@
   --gbm-font-code: var(--fontStack-monospace);
   --gbm-shadow-floating: var(--shadow-floating-medium);
 }
-/* Adjacent source line links need independent 24px targets. SVG rows
-   keep their own geometry and the other skins keep their native rhythm. */
 interlis-viewer .ili-source {
   --gbm-code-height: var(--base-size-24);
-  --ili-gutter: 65px;
-  --ili-code-gap: 20px;
+  --gbp-digits: var(--ili-digits);
 }
 interlis-viewer .ili-source pre:has(.ili-lines) { padding-block: var(--base-size-12); }
 interlis-viewer .ili-source .ili-lines .ili-keyword { font-weight: 400; }
 interlis-viewer .ili-source .ili-lines > .ili-mark {
-  --ili-highlight: var(--gbp-line-highlight);
-  background: var(--ili-highlight);
+  background: var(--gbp-line-bg);
 }
 interlis-viewer .ili-source .ili-lines > .ili-source-error {
-  --ili-highlight: var(--bgColor-danger-muted);
+  --gbp-line-bg: var(--bgColor-danger-muted);
 }
-/* Composite the highlight on opaque paper so scrolled code stays hidden. */
-interlis-viewer .ili-source pre .ili-lines > span > a:any-link {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  vertical-align: top;
-  box-sizing: border-box;
-  min-width: max(var(--ili-gutter), calc(20px + var(--ili-digits) + var(--ili-code-gap)));
-  border: 0;
-  margin: 0;
-  padding-right: var(--ili-code-gap);
-  background-color: var(--bgColor-default);
-  background-image: linear-gradient(var(--ili-highlight, transparent), var(--ili-highlight, transparent));
-  outline-offset: -2px;
-}
-interlis-viewer .ili-source pre .ili-lines > span > a:is(:hover, :focus-visible),
-interlis-viewer .ili-source pre .ili-lines > .ili-mark > a:any-link { color: var(--fgColor-default); }
-interlis-viewer .ili-source pre .ili-lines > .ili-mark > a:any-link { font-weight: 600; }
 interlis-viewer .ili-source pre .ili-lines > .ili-source-error > a:any-link { color: var(--fgColor-danger); }
 interlis-viewer .ili-source .ili-source-error > a::before {
   position: absolute;
@@ -92,7 +70,6 @@ interlis-viewer .ili-head .ili-source-copy.ili-copied::before { color: var(--fgC
   }
 }
 @container (max-width: 550px) {
-  interlis-viewer .ili-source { --ili-gutter: 48px; --ili-code-gap: 10px; }
   interlis-viewer .ili-head:has(.ili-source-copy:not([hidden])) ul.nav.nav-tabs a[data-action]::before { display: none; }
 }
 
@@ -384,6 +361,18 @@ interlis-viewer dialog[open] .ili-actions {
   padding: var(--base-size-12) var(--ili-inset) 0;
   margin-inline: calc(-1 * var(--ili-inset));
   justify-content: flex-end;
+}
+/* Centre the icon itself instead of aligning the Octicon to a text baseline. */
+interlis-viewer .ili-status:has(> [aria-hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--base-size-4);
+}
+interlis-viewer .ili-status > [aria-hidden] {
+  display: flex;
+  align-items: center;
+  flex: none;
 }
 interlis-viewer .ili-status .ili-success { color: var(--fgColor-success); }
 interlis-viewer .ili-status .ili-warning,

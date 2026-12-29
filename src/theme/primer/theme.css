@@ -4,6 +4,7 @@
 @import url(./components/controls.css);
 @import url(./components/content.css);
 @import url(./components/compact.css);
+@import url(./components/source.css);
 @import url(./components/plugins.css);
 
 :root {

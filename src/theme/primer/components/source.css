@@ -1,0 +1,99 @@
+/* Both viewers use the same gutter and an opaque backing for scrolling code. */
+interlis-viewer .ili-source, pre.gbp-source {
+  --gbp-gutter: 65px;
+  --gbp-code-gap: 20px;
+}
+interlis-viewer .ili-source .ili-lines > .ili-mark,
+pre.gbp-source li:is(:target, .highlight, .highlight-dark) {
+  --gbp-line-bg: var(--gbp-line-highlight);
+}
+interlis-viewer .ili-source pre .ili-lines > span > a:any-link,
+pre.gbp-source a.gbp-line:any-link {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: inline-block;
+  vertical-align: top;
+  box-sizing: border-box;
+  min-width: max(var(--gbp-gutter), calc(20px + var(--gbp-digits) + var(--gbp-code-gap)));
+  border: 0;
+  margin: 0;
+  padding-right: var(--gbp-code-gap);
+  font: inherit;
+  text-align: right;
+  text-decoration: none;
+  user-select: none;
+  color: var(--fgColor-muted);
+  background-color: var(--bgColor-default);
+  background-image: linear-gradient(var(--gbp-line-bg, transparent), var(--gbp-line-bg, transparent));
+  outline-offset: -2px;
+}
+interlis-viewer .ili-source pre .ili-lines > .ili-mark > a:any-link,
+pre.gbp-source li:is(:target, .highlight, .highlight-dark) > a.gbp-line {
+  color: var(--fgColor-default);
+  font-weight: 600;
+}
+interlis-viewer .ili-source pre .ili-lines > span > a:is(:hover, :focus-visible),
+pre.gbp-source a.gbp-line:is(:hover, :focus-visible) { color: var(--fgColor-default); }
+@container (max-width: 550px) {
+  interlis-viewer .ili-source, pre.gbp-source { --gbp-gutter: 48px; --gbp-code-gap: 10px; }
+}
+
+/* Only replace Prettify's markers and mouse overlay once real links exist.
+   Blame computes offsets for its own commit column and keeps the native rows. */
+.box-content-bottom:has(> pre.gbp-source):not(.blame-container) {
+  container-type: inline-size;
+  padding: 0;
+}
+.box-content-bottom:not(.blame-container) > pre.gbp-source {
+  line-height: var(--base-size-24);
+  padding: var(--base-size-12) 0;
+  margin: 0;
+}
+.box-content-bottom:not(.blame-container) > pre.gbp-source ol.linenums {
+  margin: 0;
+  padding: 0;
+  min-width: 100%;
+  width: max-content;
+}
+.box-content-bottom:not(.blame-container) > pre.gbp-source ol.linenums > li {
+  padding: 0 var(--base-size-12) 0 0;
+  border: 0;
+}
+.box-content-bottom:not(.blame-container) > pre.gbp-source li::marker { content: ""; }
+.box-content-bottom:not(.blame-container) > pre.gbp-source .source-line-num,
+.blame-container pre.gbp-source a.gbp-line:any-link,
+.box-header:has(+ .blame-container) .gbp-file-actions .gbp-copy-source { display: none; }
+
+.box-header .gbp-file-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--base-size-8);
+  margin-left: auto;
+  max-width: 100%;
+}
+.gbp-file-actions .gbp-copy-source {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base-size-8);
+}
+.gbp-copy-source.gbp-copied::before { color: var(--fgColor-success); }
+@media (max-width: 767px) {
+  .gbp-file-actions .btn.btn-sm { padding-inline: var(--base-size-8); }
+  @supports (mask: none) {
+    .gbp-file-actions .gbp-copy-source {
+      width: 32px;
+      padding: 0;
+      font-size: 0;
+      gap: 0;
+    }
+  }
+}
+/* Leave room for the two additional write actions at phone widths. */
+@media (max-width: 359px) {
+  .gbp-file-actions .btn.btn-sm { padding-inline: 6px; }
+  .box-header .gbp-file-actions { gap: var(--base-size-4); }
+}
