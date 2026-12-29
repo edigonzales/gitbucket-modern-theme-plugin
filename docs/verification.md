@@ -1,5 +1,12 @@
 # Theme verification record
 
+## P3 INTERLIS Attributes chevron, 2026-12-29
+
+Verified the Primer change based on `d0b32df` with viewer `e906b68`. The 16 px chevron sits 8 px inside the select with 32 px reserved for the icon and spacing. The native select remains the click target. Chromium used its native arrow under emulated forced colours. Clicking the arrow opened the menu and keyboard type-ahead selected None and Own in both modes.
+
+- Reviewed light and dark captures on the live diagram with the candidate styles in Chromium, Firefox and WebKit at 1440, 1024, 390 and 320 px. Phone widths were emulated. The rebuilt 8080 instance served identical icon and plugin CSS. Compose validation, `npm run primer:check` and all 36 runtime checks passed.
+- Playwright 1.66.1, `npm run test:image` passed 20 tests (exit 0) with the disposable admin write skipped. `npm run test:image -- --browser=all --workers=3 --grep "Primer viewer en" --output=/tmp/gb-attrs-three` passed in all three engines (exit 0).
+
 ## P3 regular source and INTERLIS status, 2026-12-29
 
 Verified Primer based on `bd78146` with infra `350342a` and viewer `e906b68`. Backed up the retained demo home while GitBucket was stopped. After the image rebuild on port 8080, the served CSS and source script matched the checkout. The installed viewer and settings checksums were unchanged. Port 8081 was left untouched.

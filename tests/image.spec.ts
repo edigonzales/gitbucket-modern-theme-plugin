@@ -464,7 +464,16 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
           await expect(host.locator('.ili-tools')).toHaveCSS('height', '48px');
         }
         await view.press('Enter');
-        await expect(host.locator('.ili-attrs')).toBeFocused();
+        const attrs = host.locator('.ili-attrs');
+        await expect(attrs).toBeFocused();
+        await expect(attrs).toHaveCSS('appearance', 'none');
+        await expect(attrs).toHaveCSS('padding-inline-end', '32px');
+        const label = host.locator('label:has(> select.ili-attrs)');
+        await checkOcticon(label, 'chevron-down');
+        expect(await label.evaluate(el => {
+          const icon = getComputedStyle(el, '::before');
+          return [icon.marginInlineEnd, icon.pointerEvents];
+        })).toEqual(['8px', 'none']);
         await page.keyboard.press(nextControl);
         await expect(host.locator('.ili-types')).toBeFocused();
         await page.keyboard.press('Escape');

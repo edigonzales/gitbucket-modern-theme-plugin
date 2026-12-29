@@ -77,6 +77,7 @@ addIcon('dash', viewer('.ili-zoom [data-action="out"]'));
 addIcon('plus', viewer('.ili-zoom [data-action="in"]'));
 addIcon('focus-center', [viewer('.ili-zoom [data-action="fit"]'), viewer('.ili-scope')]);
 addIcon('kebab-horizontal', viewer('.ili-tools .ili-more'));
+addIcon('chevron-down', viewer('.ili-tools label:has(> select.ili-attrs)'));
 addIcon('check-circle', viewer('.ili-status .ili-success'));
 addIcon('alert', [viewer('.ili-status .ili-warning'), viewer('.ili-diagnostics .alert-warning')]);
 addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error'), viewer('.ili-source-error > a')]);
