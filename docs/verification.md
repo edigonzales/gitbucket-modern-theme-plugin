@@ -1,5 +1,19 @@
 # Theme verification record
 
+## P3 single-image checks, 2026-12-29
+
+GitBucket 4.48.0 on Linux ARM64, infra 5b0f0de, theme fc1950f and test changes fbc778e. Node 22.23.1, Playwright 1.66.1, Chromium and WebKit. All commands below exited successfully. See the [runtime evidence](../../gitbucket-infra/docs/p3.md).
+
+- `npm run primer:assets`, `npm run primer:check` and `node scripts/design-system.mjs --check` verified the generated files and the offline guide. Neutral CSS matches the P2 source byte for byte.
+- `npm run test:image` and `npm run test:image -- --browser=webkit` each passed four cases per theme on a disposable seeded instance at port 18083 with `DISPOSABLE_GITBUCKET=yes`. For Neutral the expected theme was `EXPECT_THEME=modern`. The test used the same volume across builds.
+- At 1440 × 900 the tests opened real repository, pull request diff, catalogue, source, UML and issue form URLs. They checked both initial color preferences and a live change. The unsaved title survived. Diagram selection, zoom, pan and the SVG node survived light → dark → light. Neutral stayed light. Admin saves of old, custom and empty CSS had no effect on the active import.
+- On the retained installation at port 8080, Chromium passed all three read-only cases. The write case was intentionally skipped there.
+- For the development lab, `npm run test:primer` passed 23 cases and `npm run primer:report` captured all nine views before migration. The separate lab on port 18085 passed 43 legacy Chromium cases with `npm run test:theme` in a disposable working copy, including responsive views from 320 to 1440 px. The fonts test also passed after adding the guard against writing P3 settings. The standalone live CSS helper restored the initial token and admin setting.
+
+These checks cover browser rendering and interaction on the local demo. They do not establish full accessibility conformance or Firefox compatibility.
+
+## P0 and P1 historical checks
+
 For P2 see [Primer](PRIMER.md) and the [review record](PRIMER_REVIEW.md). This document covers Neutral.
 
 Executed on **2026-12-25** against the real local GitBucket preview; last updated after the brand-blue header change.

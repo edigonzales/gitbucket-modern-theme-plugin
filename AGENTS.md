@@ -1,6 +1,14 @@
 # GitBucket Modern Theme — Agent Guide
 
-Choose the variant first. The existing rules below describe Neutral. For Primer follow [PRIMER.md](docs/PRIMER.md), edit src/theme/primer.css and its modules, and run `npm run primer:check`, `npm run test:primer` and `npm run primer:report`. Keep the lab optional. Treat GitHub as a reference and original GitBucket and Neutral as separate regression baselines. Preserve the admin value and committed Neutral screenshots. Run legacy write tests only on a disposable demo copy.
+## P3 default
+
+Edit `src/theme/primer/theme.css` and its components or `src/theme/modern/theme.css`. Keep each folder independent and local. After regenerating Primer assets run `npm run primer:check`. Rebuild the sibling GitBucket image to verify the actual package. Use `npm run test:image` with a seeded viewer and `EXPECT_THEME=modern` only when testing that alternative. Do not run the admin write case on retained data.
+
+## Separate P2 lab
+
+The live preview and legacy commands below apply only to the lab. Follow [PRIMER.md](docs/PRIMER.md) to select the lab project, port and GITBUCKET_URL. The symlinks `modern.css` and `fonts` keep the original lab working.
+
+Choose the variant first. The existing rules below describe Neutral. For Primer follow [PRIMER.md](docs/PRIMER.md), edit src/theme/primer/theme.css and its modules, and run `npm run primer:check`, `npm run test:primer` and `npm run primer:report`. Keep the lab optional. Treat GitHub as a reference and original GitBucket and Neutral as separate regression baselines. Preserve the admin value and committed Neutral screenshots. Run legacy write tests only on a disposable demo copy.
 
 ## Purpose and boundary
 

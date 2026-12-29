@@ -7,6 +7,10 @@ description: Validate the GitBucket modern theme in a real running installation 
 
 Use this workflow for visual and functional verification. Use `gitbucket-theme-development` to make the CSS change; a stylesheet read-through is not validation.
 
+## P3 default
+
+Use README.md for the fixed image. Both `src/theme/primer/` and `src/theme/modern/` must work independently under `/assets/theme/`. Verify direct links, system color changes and viewer state with `npm run test:image`. Use disposable data for admin writes. The lab procedures below require the separate overlay and GITBUCKET_URL from docs/PRIMER.md.
+
 ## Variant selection
 
 For Primer use docs/PRIMER.md, npm run primer:check, npm run test:primer and npm run primer:report on the seeded 8080 stack. Include WebKit and inspect all nine real views. Keep separate contexts for Original on 8081. Compare GitHub visually, check regression against the same local mode and browser. Do not accept changed baselines automatically. The Neutral suite below writes server settings and captures. Use an isolated demo volume and working copy.

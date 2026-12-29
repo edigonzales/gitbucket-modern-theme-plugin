@@ -7,9 +7,13 @@ description: Develop or modify the GitBucket Neutral and Primer theme CSS, desig
 
 Use this workflow for theme changes. Use `gitbucket-theme-validation` for a full visual or functional test pass after the change.
 
+## P3 default
+
+Use README.md for the fixed image. Both `src/theme/primer/` and `src/theme/modern/` must work independently under `/assets/theme/`. Verify direct links, system color changes and viewer state with `npm run test:image`. Use disposable data for admin writes. The lab procedures below require the separate overlay and GITBUCKET_URL from docs/PRIMER.md.
+
 ## Variant selection
 
-Start with docs/PRIMER.md for Primer. Use its semantic tokens directly in src/theme/primer/*.css. Only the plugin adapter maps values to the existing host contract. Check both modes and a live system change against the real GitHub reference. Keep modern.css, the original profile and the offline guide intact. Run npm run primer:check and npm run test:primer. The procedure below applies to Neutral.
+Start with docs/PRIMER.md for Primer. Use its semantic tokens directly in src/theme/primer/components/*.css. Only the plugin adapter maps values to the existing host contract. Check both modes and a live system change against the real GitHub reference. Keep modern.css, the original profile and the offline guide intact. Run npm run primer:check and npm run test:primer. The procedure below applies to Neutral.
 
 ## Procedure
 
