@@ -47,7 +47,7 @@ addIcon('release', '.sidebar-menu a[href$="/releases"] > .menu-icon.octicon-tag'
 addIcon('file-directory-fill', '.file-icon .octicon-file-directory');
 addIcon('file', ['.file-icon .octicon-file-text', '#readme .octicon-file']);
 addIcon('repo', ['.head .octicon-repo', '.menu-icon.octicon-repo', '.sidebar-menu .repo-link .octicon-repo']);
-addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy', '.gbp-copy-sha:not(.gbp-copied)']);
+addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy', ':is(.gbp-copy-sha,.gbp-copy-path):not(.gbp-copied)']);
 addIcon('desktop-download', '#repository-clone-url .octicon-desktop-download');
 addIcon('comment', '.table-issues .octicon-comment');
 addIcon('git-commit', '.gbp-day > h3');
@@ -55,14 +55,14 @@ addIcon('ellipsis', '.gbp-expand');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', ['#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', '.gbp-copy-sha.gbp-copied']);
+addIcon('check', ['#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', ':is(.gbp-copy-sha,.gbp-copy-path).gbp-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');
 addIcon('download', ['.btn .octicon-cloud-download', 'interlis-viewer .ili-tools .octicon-desktop-download']);
 addIcon('history', '.btn .octicon-history');
 
-const toolbar = glyph => '#pullreq-tab + .tab-content #comment-list ~ form .navbar-btn .fa-' + glyph;
+const toolbar = glyph => '#pullreq-tab + .tab-content :is(#comment-list ~ form,.inline-comment-form) .navbar-btn .fa-' + glyph;
 for (const [glyph, name] of Object.entries({
   bold: 'bold', italic: 'italic', header: 'heading', 'quote-right': 'quote',
   'list-ol': 'list-ordered', 'check-square-o': 'tasklist',
@@ -70,7 +70,7 @@ for (const [glyph, name] of Object.entries({
 for (const name of ['tag', 'person', 'milestone', 'git-merge', 'issue-closed', 'issue-reopened', 'cross-reference']) {
   addIcon(name, '#pullreq-tab + .tab-content .discussion-item-icon .octicon-' + name);
 }
-addIcon('pencil', '#pullreq-tab + .tab-content .panel-heading .octicon-pencil');
+addIcon('pencil', '#pullreq-tab + .tab-content :is(.panel-heading,.inline-comment) .octicon-pencil');
 
 // Use the buttons themselves for actions whose textContent changes at runtime.
 const tab = action => 'interlis-viewer .ili-head a[data-action="' + action + '"]';
@@ -88,7 +88,14 @@ addIcon('x', ['.ili-search button', '.ili-detail-head button', 'dialog .ili-dism
 addIcon('dash', viewer('.ili-zoom [data-action="out"]'));
 addIcon('plus', viewer('.ili-zoom [data-action="in"]'));
 addIcon('focus-center', [viewer('.ili-zoom [data-action="fit"]'), viewer('.ili-scope')]);
-addIcon('kebab-horizontal', viewer('.ili-tools .ili-more'));
+addIcon('kebab-horizontal', [viewer('.ili-tools .ili-more'), '.gbp-file-more']);
+addIcon('file-diff', '.gbp-files-bar #toggle-file-list');
+addIcon('file-code', '.gbp-view-file');
+addIcon('chevron-down', ['.gbp-list-chevron', '.gbp-toggle-diff[aria-expanded="true"]']);
+addIcon('chevron-right', '.gbp-toggle-diff[aria-expanded="false"]');
+for (const name of ['diff-added', 'diff-removed', 'diff-modified', 'diff-renamed']) {
+  addIcon(name, '#pullreq-tab + .tab-content #commit-file-list .octicon-' + name);
+}
 addIcon('check-circle', viewer('.ili-status .ili-success'));
 addIcon('alert', [viewer('.ili-status .ili-warning'), viewer('.ili-diagnostics .alert-warning')]);
 addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error'), viewer('.ili-source-error > a')]);

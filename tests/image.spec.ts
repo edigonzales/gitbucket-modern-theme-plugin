@@ -930,7 +930,20 @@ test('Primer diff opens a review without covering neighbouring lines', async ({ 
   await add.hover();
   expect((await add.boundingBox())!.y).toBeCloseTo((await line.boundingBox())!.y, 0);
   await add.click();
-  await expect(page.locator('.inline-comment-form textarea').first()).toBeVisible();
+  const editor = page.locator('.inline-comment-form').first();
+  await expect(editor.locator('textarea')).toBeVisible();
+  await checkOcticon(editor.locator('.fa-bold'), 'bold');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await line.hover();
+  await expect(line.locator('..')).toHaveCSS('background-color', 'rgb(13, 17, 23)');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await editor.locator('textarea').fill('**Review draft**');
+  await editor.getByText('Preview', { exact: true }).click();
+  await expect(editor.locator('.markdown-body strong')).toHaveText('Review draft');
+  await editor.getByText('Write', { exact: true }).click();
+  await expect(editor.locator('textarea')).toHaveValue('**Review draft**');
+  await editor.locator('input[value=Cancel]').click();
+  await expect(editor).toHaveCount(0);
 });
 
 test('Primer diff keeps Unified gutters visible and Split columns balanced', async ({ page }) => {
@@ -947,10 +960,10 @@ test('Primer diff keeps Unified gutters visible and Split columns balanced', asy
   await line.click();
   await expect(row).toHaveClass(/highlight/);
   await page.setViewportSize({ width: 390, height: 844 });
-  const left = await line.evaluate(el => el.getBoundingClientRect().left);
-  await diff.evaluate(el => { el.scrollLeft = 120; });
-  await expect.poll(() => diff.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-  expect(await line.evaluate(el => el.getBoundingClientRect().left)).toBeCloseTo(left, 0);
+  await expect(row.locator('td.body')).toHaveCSS('white-space', 'pre-wrap');
+  await expect(line).toHaveCSS('position', 'sticky');
+  expect(await diff.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  await expect(row).toHaveClass(/highlight/);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator('#btn-split').click();
   const split = page.locator('.diffText table.diff:not(.inlinediff)');
@@ -968,6 +981,10 @@ test('Primer diff keeps Unified gutters visible and Split columns balanced', asy
   expect(await empty.evaluate(el => getComputedStyle(el, '::before').content)).toBe('none');
   expect(await empty.evaluate(el => getComputedStyle(el).backgroundColor))
     .not.toBe(await empty.evaluate(el => getComputedStyle(el.nextElementSibling!.nextElementSibling!).backgroundColor));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await diff.evaluate(el => { el.scrollLeft = 120; });
+  await expect.poll(() => diff.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
 
 test('Primer form borders stay single in the editor, comparisons and stacked settings', async ({ page }) => {
@@ -1274,4 +1291,81 @@ test('Primer PR conversation adapts its timeline, controls and editor without su
   await editor.getByText('Write', { exact: true }).click();
   await expect(field).toHaveValue('**Unsaved preview**');
   await field.fill('');
+});
+
+test('Primer PR files preserve paths, navigation and per-file actions after redraw', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/pull/3/files');
+  const total = page.locator('.gbp-files-total');
+  const files = page.locator('table.diff-outside');
+  const first = files.first();
+  const toggle = page.locator('#toggle-file-list');
+  const menu = first.locator('.gbp-file-more');
+  await expect(total).toHaveText('+42−0');
+  await expect(total.locator('.diffstat-bar > span')).toHaveCount(5);
+  await expect(first.locator('td.skip')).toHaveText('@@ -23,4 +23,9 @@');
+  await checkOcticon(toggle, 'file-diff');
+  await checkOcticon(menu, 'kebab-horizontal');
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#commit-file-list li')).toHaveCount(3);
+  await page.locator('#commit-file-list li a').nth(1).click();
+  await expect(page).toHaveURL(/#diff-1$/);
+  await toggle.click();
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+  }));
+  const copy = files.last().locator('.gbp-copy-path');
+  await copy.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', 'src/main/java/ch/datenwerkstatt/civic/ParcelMetrics.java');
+  await checkOcticon(copy, 'check');
+  const collapse = first.locator('.gbp-toggle-diff');
+  await collapse.press('Enter');
+  await expect(first.locator('.diffText')).toBeHidden();
+  await checkOcticon(collapse, 'chevron-right');
+  await collapse.press('Space');
+  await expect(first.locator('.diffText')).toBeVisible();
+  await menu.press('Enter');
+  await expect(first.locator('.gbp-view-file')).toHaveAttribute('href', /\/blob\/[a-f0-9]{40}\/README\.md$/);
+  await first.locator('.ignore-whitespace').check();
+  await expect(first.locator('td.skip')).toHaveText('@@ -23,4 +23,9 @@');
+  await expect(files.nth(1).locator('.ignore-whitespace')).not.toBeChecked();
+  await first.locator('.toggle-notes').uncheck();
+  await expect(files.nth(1).locator('.toggle-notes')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeFocused();
+  await expect(first.locator('.gbp-file-menu')).toBeHidden();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await files.last().locator('.gbp-file-more').click();
+      const box = (await files.last().locator('.gbp-file-menu').boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      await first.locator('.file-hash').click();
+      await expect(files.last().locator('.gbp-file-menu')).toBeHidden();
+      const head = files.last().locator('th.box-header');
+      const stat = (await head.locator('.diffstat').boundingBox())!;
+      const icon = (await head.locator('.gbp-toggle-diff').boundingBox())!;
+      expect(Math.abs(stat.y + stat.height / 2 - icon.y - icon.height / 2)).toBeLessThan(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});
+
+test('Primer PR files refresh mixed totals and suppress incomplete statistics', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/pull/3/files?diff=split');
+  const total = page.locator('.gbp-files-total');
+  await expect(total).toHaveText('+42−0');
+  // Vary only the browser's inputs to the GitBucket diff renderer.
+  await page.locator('#oldText-0').evaluate(el => el.setAttribute('data-val', 'one\ntwo\nthree\nfour'));
+  await page.locator('#newText-0').evaluate(el => el.setAttribute('data-val', 'one\nchange\nfour'));
+  await page.locator('.gbp-file-more').first().click();
+  await page.locator('.ignore-whitespace').first().check();
+  await expect(total).toHaveText('+39−2');
+  await expect(total.locator('.diffstat-bar > .text-diff-deleted')).toHaveCount(1);
+  await page.locator('.diffText').first().evaluate(el => el.replaceChildren());
+  await expect(total).toBeEmpty();
 });

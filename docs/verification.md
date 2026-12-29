@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 Primer pull request Files Changed, 2026-12-30
+
+Built and started the Primer image with infra `2d1832c` and the Files Changed changes on theme base `09e5753`. Inspected the seeded civic-data PR #3 in [light](screenshots/primer/files-light.png), [dark with navigation and options open](screenshots/primer/files-dark.png), [mobile Unified](screenshots/primer/files-mobile.png) and the [inline editor](screenshots/primer/files-review.png). Phone widths and colour schemes were emulated.
+
+- `npm run primer:check`, Compose build and health check passed. The served Files Changed, Conversation and Octicon styles matched the checkout. `./scripts/smoke-test.sh --primer` passed 39 checks.
+- Playwright image tests passed 15 cases across Chromium, Firefox and WebKit for PR diffs and Conversation. An additional Chromium run passed five tests for history, tab navigation and mixed totals.
+- Tested file navigation, keyboard toggling and per-file settings. Checked menu placement and page width at 1440, 1024, 390 and 320 CSS pixels. Checked line selection, wrapping in Unified, local scrolling in Split and Markdown preview and cancellation. The path test intercepted clipboard writes.
+- The retained demo contains additions only. A browser-only change to the Split input tested mixed changes and missing counts. A temporary, separately seeded instance with a synthetic line comment was used during development to inspect the thread and mobile reply editor. No comment was posted to the retained instance.
+
 ## P3 Primer pull request conversation, 2026-12-30
 
 Rebuilt and started the Primer image with infra `a0a109d` and the conversation changes on theme base `f699da3`. Inspected the seeded civic-data PR #3 in [light](screenshots/primer/conversation-light.png), [dark](screenshots/primer/conversation-dark.png) and [mobile dark](screenshots/primer/conversation-mobile-dark.png). Checked the rounded preview surface separately. Mobile widths were emulated.

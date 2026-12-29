@@ -1,0 +1,228 @@
+/* Pull requests only. The commit and comparison screens also use diff-outside. */
+#pullreq-tab + .tab-content:has(> .gbp-files-bar) {
+  & .gbp-files-bar, & .gbp-files-actions, & #toggle-file-list,
+  & .gbp-files-total, & .diffstat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .gbp-files-bar { flex-wrap: wrap; padding-bottom: 14px; gap: 12px; }
+  & #toggle-file-list { color: var(--fgColor-default); font-weight: 600; gap: 6px; }
+  & #toggle-file-list::before, & .gbp-list-chevron { color: var(--fgColor-muted); }
+  & .gbp-list-chevron { display: flex; }
+  & [aria-expanded=true] .gbp-list-chevron { transform: rotate(180deg); }
+  & .gbp-files-actions { margin-left: auto; }
+  & .gbp-files-actions .btn-group {
+    display: flex;
+    background: var(--bgColor-muted);
+    border: var(--border-default);
+    border-radius: var(--borderRadius-default);
+    padding: 2px;
+  }
+  & .gbp-files-actions .btn-group .btn {
+    min-height: 26px;
+    margin: 0;
+    padding: 2px 12px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+  }
+  & .gbp-files-actions .btn.active {
+    font-weight: 600;
+    background: var(--bgColor-default);
+    border-color: var(--borderColor-default);
+  }
+  & #commit-file-list {
+    clear: both;
+    padding: 4px 12px;
+    margin: 0 0 16px;
+    border: var(--border-default);
+    border-radius: var(--borderRadius-default);
+    list-style: none;
+    & > li {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 6px 0;
+      border: 0;
+    }
+    & > li > a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-wrap: anywhere;
+      color: var(--fgColor-default);
+      font: 400 12px/20px var(--fontStack-monospace);
+    }
+    & .octicon { color: var(--fgColor-muted); }
+    & .diffstat { order: 1; margin-left: auto; }
+  }
+  & .gbp-files-total, & .diffstat {
+    font: 600 12px/20px var(--fontStack-monospace);
+    gap: 6px;
+    flex: none;
+    white-space: nowrap;
+  }
+  & .text-diff-added { color: var(--fgColor-success); }
+  & .text-diff-deleted { color: var(--fgColor-danger); }
+  & .diffstat-bar {
+    display: flex;
+    gap: 1px;
+    & > span { width: 8px; height: 8px; background: currentColor; }
+  }
+
+  & table.diff-outside th.gbp-file-head {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--inner-radius) var(--inner-radius) 0 0;
+    color: var(--fgColor-muted);
+    /* AdminLTE injects two clearfix pseudo-elements into the header grid. */
+    &::before, &::after { content: none; }
+    & .file-hash {
+      min-width: 0;
+      color: var(--fgColor-default);
+      font: 400 12px/20px var(--fontStack-monospace);
+    }
+    & .file-hash .strong { font-weight: inherit; }
+    & .monospace { font-size: 12px; white-space: nowrap; }
+    & :is(.gbp-toggle-diff,.gbp-copy-path,.gbp-file-more) {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      background: transparent;
+      color: var(--fgColor-muted);
+      border: 0;
+      border-radius: var(--borderRadius-default);
+      cursor: pointer;
+      list-style: none;
+    }
+    & .gbp-file-more::-webkit-details-marker { display: none; }
+    & :is(.gbp-toggle-diff,.gbp-copy-path,.gbp-file-more):hover, & details[open] > summary {
+      background: var(--control-transparent-bgColor-hover);
+      color: var(--fgColor-default);
+    }
+    & .gbp-copied { color: var(--fgColor-success); }
+    & .gbp-file-options { position: relative; margin-left: auto; }
+  }
+  & table.diff-outside:not(:has(> tbody > tr.collapse.in)) th.gbp-file-head {
+    border-radius: var(--inner-radius);
+  }
+  & .gbp-file-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 5;
+    padding: 6px;
+    width: 192px;
+    background: var(--bgColor-default);
+    border: var(--border-default);
+    border-radius: 10px;
+    box-shadow: var(--shadow-floating-small);
+    & :is(label, a) {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: var(--borderRadius-default);
+      font: var(--text-body-shorthand-medium);
+      color: var(--fgColor-default);
+      cursor: pointer;
+    }
+    & input { width: 16px; height: 16px; margin: 0; accent-color: var(--fgColor-accent); }
+    & :is(label, a):hover { background: var(--control-transparent-bgColor-hover); text-decoration: none; }
+    & .gbp-view-file { margin-top: 4px; }
+    & .gbp-view-file::before { color: var(--fgColor-muted); }
+  }
+  & .diff-outside > tbody > tr:last-child > td, & .diffText {
+    border-radius: 0 0 var(--inner-radius) var(--inner-radius);
+  }
+  /* The legacy hover colour shows through transparent dark diff tokens. */
+  & .diffText > table.diff > tbody > tr:hover { background: var(--bgColor-default); }
+  & .diffText > table.diff td.skip { color: var(--fgColor-muted); }
+  & .diffText > table.diff > tbody > tr.not-diff > td {
+    white-space: normal;
+    vertical-align: top;
+    font: var(--text-body-shorthand-medium);
+    color: var(--fgColor-default);
+    background: var(--bgColor-muted);
+    padding: 12px;
+    border-color: var(--borderColor-default);
+    overflow-wrap: anywhere;
+  }
+  & .comment-box-container {
+    & .issue-comment-box { margin: 0; background: transparent; }
+    & .tabbable { background: var(--bgColor-default); }
+    & .panel-body > .pull-right { margin-top: 10px; }
+    & .navbar-nav { display: flex; flex-wrap: wrap; }
+    & .navbar-nav > .btn-group { display: flex; flex-wrap: wrap; }
+    & .inline-comment {
+      background: var(--bgColor-default);
+      border: var(--border-default);
+      border-radius: var(--borderRadius-default);
+      color: var(--fgColor-default);
+      padding: 0;
+      margin: 0;
+    }
+    & .inline-comment > div > .markdown-body {
+      background: transparent;
+      font: var(--text-body-shorthand-medium);
+      & > div:first-child {
+        background: var(--bgColor-muted);
+        padding: 8px 12px;
+        border-bottom: var(--border-default);
+        border-radius: var(--inner-radius) var(--inner-radius) 0 0;
+        & .avatar-mini { border-radius: 50%; margin-right: 4px; }
+        & a.username { color: var(--fgColor-default); }
+        & a[data-comment-id] { display: inline-grid; place-items: center; width: 24px; height: 20px; }
+      }
+      & > [class^="commit-commentContent-"] {
+        padding: 12px;
+        & > :first-child { margin-top: 0; }
+        & > :last-child { margin-bottom: 0; }
+      }
+    }
+    & .reply-comment-box { margin: 0; padding: 0; background: transparent; border: 0; }
+  }
+  & .diffText > table.diff > tbody > tr.not-diff + tr.not-diff > td {
+    padding-top: 0;
+  }
+
+  @media (max-width: 767px) {
+    & .gbp-files-bar { padding-bottom: 12px; gap: 8px; }
+    & .gbp-files-total { margin-left: auto; }
+    & .gbp-files-actions { flex-basis: 100%; justify-content: space-between; }
+    & table.diff-outside th.gbp-file-head {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto auto;
+      padding: 6px;
+      gap: 4px;
+      & .file-hash {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        padding: 0 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        direction: rtl;
+        text-align: left;
+      }
+      & .file-hash .strong { unicode-bidi: isolate; direction: ltr; }
+      & .monospace { grid-column: 3; grid-row: 1; font-size: 11px; }
+      & .gbp-copy-path { grid-column: 4; grid-row: 1; }
+      & .gbp-file-options { grid-column: 5; grid-row: 1; }
+    }
+    & .diffText > table.inlinediff td.body { white-space: pre-wrap; overflow-wrap: anywhere; }
+    & .diffText > table.inlinediff td.body::before { top: 0; }
+    & .diffText > table.diff > tbody > tr.not-diff > td { padding: 8px; }
+  }
+  @media (pointer: coarse) {
+    & table.diff-outside th.gbp-file-head :is(.gbp-toggle-diff,.gbp-copy-path,.gbp-file-more),
+    & .gbp-files-actions .btn-group .btn { min-height: 40px; min-width: 40px; }
+  }
+}

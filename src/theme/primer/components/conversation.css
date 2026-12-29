@@ -1,7 +1,5 @@
 /* Issue pages share these templates. Keep the layout local to Conversation. */
 #pullreq-tab + .tab-content:has(> .col-md-9 > #comment-list) {
-  --inner-radius: calc(var(--borderRadius-default) - 1px);
-
   & #comment-list {
     position: relative;
     isolation: isolate;
@@ -142,8 +140,48 @@
     font-size: 13px;
   }
 
+  @media (min-width: 768px) {
+    & > .col-md-9 { padding-left: 56px; }
+    & #comment-list > .panel > .panel-heading {
+      & > a:first-child:has(> img.avatar-mini) {
+        position: absolute;
+        left: -57px;
+        top: 0;
+      }
+      & img.avatar-mini { width: 40px !important; height: 40px !important; display: block; }
+      &::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        top: 14px;
+        width: 11px;
+        height: 11px;
+        background: var(--bgColor-muted);
+        border: 1px solid var(--borderColor-default);
+        border-width: 0 0 1px 1px;
+        transform: rotate(45deg);
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    & #comment-list > .panel > .panel-heading { padding: 8px 12px; }
+    & #comment-list > .panel > .panel-body { padding: 12px; }
+    & .discussion-item { padding-block: 16px; }
+    & .discussion-item-icon { margin-top: 12px; }
+    & .discussion-item-header { font-size: 13px; }
+    & #merge-pull-request > div:has(> .show-command-line) > .btn-group {
+      display: flex;
+      width: fit-content;
+      margin-bottom: 8px;
+    }
+  }
+}
+
+/* PR replies use the same editor, including GitBucket's AJAX line forms. */
+#pullreq-tab + .tab-content {
+  --inner-radius: calc(var(--borderRadius-default) - 1px);
   /* Keep the submit dropup outside the single editor frame. */
-  & > .col-md-9 > form > .issue-comment-box {
+  & :is(.col-md-9 > form, .inline-comment-form form) > .issue-comment-box {
     border: 0;
     & > .panel-body { padding: 0; }
     & .tabbable {
@@ -184,40 +222,7 @@
     & .panel-body > .text-right { padding-top: 10px; }
   }
 
-  @media (min-width: 768px) {
-    & > .col-md-9 { padding-left: 56px; }
-    & #comment-list > .panel > .panel-heading {
-      & > a:first-child:has(> img.avatar-mini) {
-        position: absolute;
-        left: -57px;
-        top: 0;
-      }
-      & img.avatar-mini { width: 40px !important; height: 40px !important; display: block; }
-      &::before {
-        content: "";
-        position: absolute;
-        left: -6px;
-        top: 14px;
-        width: 11px;
-        height: 11px;
-        background: var(--bgColor-muted);
-        border: 1px solid var(--borderColor-default);
-        border-width: 0 0 1px 1px;
-        transform: rotate(45deg);
-      }
-    }
-  }
   @media (max-width: 767px) {
-    & #comment-list > .panel > .panel-heading { padding: 8px 12px; }
-    & #comment-list > .panel > .panel-body { padding: 12px; }
-    & .discussion-item { padding-block: 16px; }
-    & .discussion-item-icon { margin-top: 12px; }
-    & .discussion-item-header { font-size: 13px; }
-    & #merge-pull-request > div:has(> .show-command-line) > .btn-group {
-      display: flex;
-      width: fit-content;
-      margin-bottom: 8px;
-    }
-    & > .col-md-9 > form .tabbable .navbar-nav { flex-basis: 100%; }
+    & :is(.col-md-9 > form, .inline-comment-form form) .tabbable .navbar-nav { flex-basis: 100%; }
   }
 }
