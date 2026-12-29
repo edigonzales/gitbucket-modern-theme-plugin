@@ -1,5 +1,15 @@
 # Theme verification record
 
+## P3 Primer navigation and repository lists, 2026-12-29
+
+Tested the changes based on theme `9a5b0a4` and infra `52b2b05` with Node 22.23.1 and Playwright 1.66.1. The following commands exited with 0 on the final run.
+
+- In infra, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` passed all 35 runtime checks. The three CSS files served on port 8080 matched their sources byte for byte.
+- In the theme checkout, `npm run primer:check` verified four assets. `npm run test:image -- --browser=all --workers=3` passed 15 tests across Chromium, Firefox and WebKit at 1440 × 900. The three admin writes were skipped on the retained instance. The tests accept HTTP 304 for revalidated CSS and use Option-Tab for link navigation in macOS WebKit.
+- The sidebar tests substitute 1, 12, 888 and 8888 in the rendered counter. They check that the icon and count stay visible without overlapping or moving on hover. The link retains its accessible name and keyboard focus reveals the label. No manual screen reader audit was performed.
+- On a separate seeded instance with one published release and a second tag, `GITBUCKET_URL=http://localhost:18087 DISPOSABLE_GITBUCKET=yes npm run test:image -- --grep 'single divider|admin settings' --browser=all` passed six tests. Only this temporary instance received admin writes.
+- Chromium screenshots at 1440, 1024 and 390 px widths covered the header, clone URL, sidebar, branches and empty and populated release lists. The header shares one bottom border and measured 64 px on desktop and 52 px on mobile. The clone URL and copy button used matching borders in both modes. At 390 px the release columns stacked without a vertical divider.
+
 ## P3 single-image checks, 2026-12-29
 
 GitBucket 4.48.0 on Linux ARM64, infra 5b0f0de, theme fc1950f and test changes fbc778e. Node 22.23.1, Playwright 1.66.1, Chromium and WebKit. All commands below exited successfully. See the [runtime evidence](../../gitbucket-infra/docs/p3.md).

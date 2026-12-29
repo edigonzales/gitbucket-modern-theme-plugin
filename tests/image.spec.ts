@@ -24,7 +24,8 @@ for (const scheme of ['light', 'dark'] as const) {
   test(theme + ' direct links, form and viewer in ' + scheme, async ({ page }, info) => {
     const failures: string[] = [];
     page.on('response', r => {
-      if (r.url().includes('/assets/theme/') && !r.ok()) failures.push(r.url());
+      // Revalidated CSS is served from the browser cache on a 304.
+      if (r.url().includes('/assets/theme/') && !r.ok() && r.status() !== 304) failures.push(r.url());
     });
     await page.emulateMedia({ colorScheme: scheme });
     await login(page);
@@ -87,6 +88,63 @@ test(theme + ' keeps the same selected, zoomed and panned diagram', async ({ pag
     await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
     expect(await original!.evaluate(el => el.isConnected)).toBe(true);
     expect(await view()).toBe(saved);
+  }
+});
+
+test('Primer keeps the repository header and collapsed counts stable', async ({ page, browserName }) => {
+  test.skip(!primer);
+  await page.goto(repo);
+  const toggle = page.locator('.sidebar-toggle');
+  const branch = page.locator('.sidebar-menu a[href$="/branches"]');
+  const count = branch.locator('.label');
+  const name = branch.locator('span').first();
+  const icon = branch.locator('.menu-icon');
+  await toggle.hover();
+  await expect(toggle).toHaveCSS('text-decoration-line', 'none');
+  await expect(page.locator('.header-title')).toHaveCSS('font-weight', '700');
+  await expect(page.locator('.main-header')).toHaveCSS('height', '64px');
+  await expect(count).toHaveCSS('height', '18px');
+  const border = await page.locator('#repository-url-copy').evaluate(el => getComputedStyle(el).borderColor);
+  await expect(page.locator('#repository-url')).toHaveCSS('border-color', border);
+
+  await toggle.click();
+  await expect(page.locator('.main-sidebar')).toHaveCSS('width', '50px');
+  for (const value of ['1', '12', '888', '8888']) {
+    await page.mouse.move(500, 400);
+    // Exercise longer counts on the rendered GitBucket markup without changing the repository.
+    await count.evaluate((el, text) => { el.textContent = text; }, value);
+    await expect(branch).toHaveAccessibleName(/Branches/);
+    const before = await Promise.all([branch.boundingBox(), icon.boundingBox(), count.boundingBox()]);
+    const [row, glyph, badge] = before.map(box => box!);
+    expect(badge.x + badge.width).toBeLessThanOrEqual(row.x + row.width);
+    expect(badge.x >= glyph.x + glyph.width || badge.y >= glyph.y + glyph.height).toBe(true);
+    await branch.hover();
+    await expect(name).toHaveCSS('background-color', /^rgb\(/);
+    expect(await Promise.all([branch.boundingBox(), icon.boundingBox(), count.boundingBox()])).toEqual(before);
+  }
+  await page.mouse.move(500, 400);
+  await page.locator('.sidebar-menu a').first().focus();
+  // macOS WebKit skips links with plain Tab by default.
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+  await expect(branch).toBeFocused();
+  await expect(name).toHaveCSS('clip-path', 'none');
+  await expect(name).toHaveCSS('background-color', /^rgb\(/);
+});
+
+test('Primer uses a single divider and rounds empty repository lists', async ({ page }) => {
+  test.skip(!primer);
+  for (const list of ['branches', 'releases']) {
+    await page.goto(repo + '/' + list);
+    const table = page.locator('table.branches, table.table-releases');
+    const head = table.locator('thead th').first();
+    await expect(table).toHaveCSS('border-width', '1px');
+    await expect(head).toHaveCSS('border-bottom-width', '0px');
+    if (await table.locator('tbody > tr').count()) {
+      await expect(table.locator('tbody td').first()).toHaveCSS('border-top-width', '1px');
+    } else {
+      await expect(head).toHaveCSS('border-bottom-left-radius', '6px');
+      await expect(head).toHaveCSS('border-bottom-right-radius', '6px');
+    }
   }
 });
 

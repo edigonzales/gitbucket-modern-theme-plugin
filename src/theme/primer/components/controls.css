@@ -69,6 +69,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--bgColor-accent
   color: var(--fgColor-muted);
   background: var(--bgColor-disabled);
 }
+#repository-url[readonly]:not(:focus) {
+  border-color: var(--borderColor-default);
+  box-shadow: none;
+}
 .form-control::placeholder, .main-header #navbar-search-input::placeholder { color: var(--fgColor-muted); opacity: 1; }
 .has-error .form-control, .form-control[aria-invalid="true"] { border-color: var(--borderColor-danger-emphasis); }
 span.error, .has-error .help-block, .text-danger, .has-error label { color: var(--fgColor-danger); }
@@ -115,6 +119,15 @@ span.error, .has-error .help-block, .text-danger, .has-error label { color: var(
   border-radius: var(--borderRadius-full);
   padding: 2px 6px;
   font: 500 var(--text-body-size-small)/16px var(--fontStack-sansSerif);
+}
+.sidebar-menu .pull-right-container > .label {
+  min-width: 18px;
+  margin: 0;
+  padding: 2px 4px;
+  border: 1px solid var(--counter-borderColor);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 .label-success, .label-primary { background: var(--gbp-primary) !important; }
 .label-danger { background: var(--bgColor-danger-emphasis) !important; }

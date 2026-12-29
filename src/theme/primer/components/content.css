@@ -12,16 +12,26 @@ div.headbar { padding-top: 0; }
 }
 .table > thead > tr > th, table.table th, .table-striped > tbody > tr:nth-of-type(odd),
 .table-hover > tbody > tr:hover { background: var(--bgColor-muted); }
-.table-bordered, table:has(td.file-icon) {
+.table-bordered, table.branches, table:has(td.file-icon) {
   border: var(--border-default);
   border-radius: var(--borderRadius-default);
   border-collapse: separate;
   border-spacing: 0;
 }
-.table-bordered > :is(thead,tbody) > tr > :is(td,th) { border-width: 1px 0 0; }
+:is(.table-bordered, table.branches) > :is(thead,tbody) > tr > :is(td,th) { border-width: 1px 0 0; }
 .table > :is(thead,tbody):first-child > tr:first-child > :is(td,th) { border-top: none; }
 .table > :is(thead,tbody):first-child > tr:first-child > :first-child { border-top-left-radius: var(--borderRadius-default); }
 .table > :is(thead,tbody):first-child > tr:first-child > :last-child { border-top-right-radius: var(--borderRadius-default); }
+table:is(.branches,.table-releases):not(:has(> tbody > tr)) > thead > tr > th {
+  border-radius: var(--borderRadius-default);
+}
+/* The release template sets a light inline divider even when the columns stack. */
+.table-releases > tbody > tr > td > .col-md-10 {
+  border-left-color: var(--borderColor-default) !important;
+}
+@media (max-width: 991px) {
+  .table-releases > tbody > tr > td > .col-md-10 { border-left: 0 !important; }
+}
 .table:has(td.file-icon) > tbody > tr > td {
   height: 41px;
   vertical-align: middle;

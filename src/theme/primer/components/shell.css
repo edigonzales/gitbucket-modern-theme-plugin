@@ -1,6 +1,7 @@
 /* Keep AdminLTE's own 230/50px sidebar geometry and off-canvas behaviour. */
 :root {
   --gbp-header: 64px;
+  --gbp-header-inner: calc(var(--gbp-header) - 1px);
   --gbp-gutter: var(--base-size-32);
 }
 .skin-blue .wrapper, div.content-wrapper, .main-footer, .skin-blue .main-sidebar,
@@ -15,17 +16,21 @@
 }
 .content-wrapper .container { width: 100%; padding-inline: 0; }
 .content-wrapper :is(.col-md-9, .col-md-3) { min-width: 0; }
+.skin-blue .main-header {
+  background: var(--bgColor-muted);
+  border-bottom: var(--border-default);
+}
 .skin-blue .main-header :is(.logo, .navbar), .skin-blue .main-header .logo:hover {
   background: var(--bgColor-muted);
   color: var(--fgColor-default);
-  min-height: var(--gbp-header);
-  border-bottom: var(--border-default);
+  min-height: var(--gbp-header-inner);
+  border-bottom: 0;
 }
 .main-header .logo {
-  font: 600 18px/var(--gbp-header) var(--fontStack-sansSerif);
-  height: var(--gbp-header);
+  font: 600 18px/var(--gbp-header-inner) var(--fontStack-sansSerif);
+  height: var(--gbp-header-inner);
 }
-.main-header .logo .header-title { color: inherit; }
+.main-header .logo .header-title { color: inherit; font-weight: 700; }
 .main-header .logo img {
   width: 30px;
   height: 30px;
@@ -36,15 +41,16 @@
 .skin-blue .main-header .navbar :is(.nav > li > a, .sidebar-toggle) {
   color: var(--fgColor-default);
   padding: 0 12px;
-  line-height: calc(var(--gbp-header) - 1px);
+  line-height: var(--gbp-header-inner);
 }
+.main-header .navbar .sidebar-toggle { text-decoration: none; }
 .skin-blue .main-header .navbar :is(.nav > li > a, .sidebar-toggle):is(:hover,:focus),
 .skin-blue .main-header .navbar .nav .open > a {
   color: var(--fgColor-default);
   background: var(--control-transparent-bgColor-hover);
 }
 .main-header .navbar :is(.octicon, .caret) { color: inherit !important; /* inline black */ }
-.main-header .navbar-form { margin-block: calc((var(--gbp-header) - var(--control-medium-size)) / 2); }
+.main-header .navbar-form { margin-block: calc((var(--gbp-header-inner) - var(--control-medium-size)) / 2); }
 .main-header #navbar-search-input.form-control {
   width: clamp(156px, 21vw, 320px);
   background: transparent;
@@ -93,11 +99,61 @@
   margin: 0 0 0 auto;
 }
 @media (min-width: 768px) {
-  .sidebar-mini.sidebar-collapse .sidebar-menu { padding-inline: 0; }
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li > a { justify-content: center; }
-  .sidebar-mini.sidebar-collapse .sidebar-menu > li:hover > a > span {
+  .sidebar-mini.sidebar-collapse .sidebar-menu {
+    padding-inline: 0;
+    overflow: visible;
+  }
+  .sidebar-mini.sidebar-collapse .sidebar-menu > li.active::before { left: 0; }
+  .skin-blue.sidebar-mini.sidebar-collapse .sidebar-menu > li > a {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 2px 3px;
+    padding: 4px 2px;
+    text-decoration: none;
+  }
+  /* AdminLTE hides both spans and offsets the count with !important on hover.
+     Keep the count in the flex row so long numbers wrap as one unit. */
+  .skin-blue.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li > a > span.pull-right-container {
+    display: flex !important;
+    position: static !important;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    transform: none;
+    z-index: auto;
+  }
+  .sidebar-mini.sidebar-collapse .sidebar-menu .pull-right-container > .label {
+    padding-inline: 3px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* Clip only the name at rest so it still labels the link for screen readers. */
+  .skin-blue.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li > a > span:first-of-type {
+    display: block !important;
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .skin-blue.sidebar-mini.sidebar-collapse .main-sidebar .sidebar-menu > li > a:is(:hover,:focus-visible) > span:first-of-type {
+    width: max-content;
+    max-width: min(320px, 80vw);
+    height: auto;
+    clip-path: none;
+    padding: 5px 12px;
+    border: var(--border-default);
+    border-radius: var(--borderRadius-default);
     background: var(--overlay-bgColor);
     color: var(--fgColor-default);
+    box-shadow: var(--shadow-floating-small);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    z-index: 1;
   }
 }
 div.head {
