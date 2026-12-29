@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer alignment and filters, 2026-12-29
+
+Tested changes based on theme `d5c19bc` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.
+
+- `npm run primer:check` verified four assets. In infra, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` passed all 35 runtime checks. The four changed component stylesheets and generated icons served on port 8080 matched their sources byte for byte.
+- `npm run test:image -- --browser=all --workers=3` passed 30 tests across Chromium, Firefox and WebKit. The three tests that write admin settings were skipped. New assertions cover the header and its icons, active row radius, search borders, status counts, filter states, metadata alignment, bulk selection and tab positions.
+- Captured nine before/after pairs in Chromium, including guest issues, collapsed navigation, repository actions, pull request tabs and authenticated dark lists from 320 to 1440 px. Checked both search focus outlines and opened and closed all six filters by keyboard in both colour modes. Emulated touch at 320, 390, 768 and 1440 px to check 44 px controls and horizontal overflow.
+
 ## P3 Primer colour review, 2026-12-29
 
 Tested changes based on theme `fa780ef` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.

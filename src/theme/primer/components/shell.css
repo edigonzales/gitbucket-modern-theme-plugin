@@ -2,6 +2,7 @@
 :root {
   --gbp-header: 64px;
   --gbp-header-inner: calc(var(--gbp-header) - 1px);
+  --gbp-control-height: var(--control-medium-size);
   --gbp-gutter: var(--base-size-32);
 }
 .skin-blue .wrapper, div.content-wrapper, .main-footer, .skin-blue .main-sidebar,
@@ -26,6 +27,12 @@
   min-height: var(--gbp-header-inner);
   border-bottom: 0;
 }
+.main-header .logo, .main-header .logo .logo-lg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base-size-4);
+}
 .main-header .logo {
   font: 600 18px/var(--gbp-header-inner) var(--fontStack-sansSerif);
   height: var(--gbp-header-inner);
@@ -33,6 +40,7 @@
 }
 .main-header .logo .header-title { color: inherit; font-weight: 800; }
 .main-header .logo img {
+  display: block;
   width: 30px;
   height: 30px;
   object-position: -100px 0;
@@ -44,18 +52,31 @@
   padding: 0 12px;
   line-height: var(--gbp-header-inner);
 }
-.main-header .navbar .sidebar-toggle { text-decoration: none; }
+.main-header .navbar .sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: var(--gbp-header-inner);
+  text-decoration: none;
+}
+/* The 24px Octicon has 3px of whitespace on each side. */
+.main-header .navbar .sidebar-toggle::before {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
 .skin-blue .main-header .navbar :is(.nav > li > a, .sidebar-toggle):is(:hover,:focus),
 .skin-blue .main-header .navbar .nav .open > a {
   color: var(--fgColor-default);
   background: var(--control-transparent-bgColor-hover);
 }
 .main-header .navbar :is(.octicon, .caret) { color: inherit !important; /* inline black */ }
-.main-header .navbar-form { margin-block: calc((var(--gbp-header-inner) - var(--control-medium-size)) / 2); }
+.main-header .navbar-form { margin-block: calc((var(--gbp-header-inner) - var(--gbp-control-height)) / 2); }
 .main-header #navbar-search-input.form-control {
+  min-height: var(--gbp-control-height);
   width: clamp(156px, 21vw, 320px);
   background: transparent;
-  border: 1px solid var(--borderColor-emphasis);
   color: var(--fgColor-default);
 }
 .main-header #navbar-search-input.form-control::placeholder { color: var(--fgColor-muted); }
@@ -102,6 +123,9 @@
     gap: 2px 3px;
     padding: 4px 2px;
     text-decoration: none;
+  }
+  .skin-blue.sidebar-mini.sidebar-collapse .sidebar-menu > li.active > a {
+    border-radius: 0;
   }
   /* AdminLTE hides both spans and offsets the count with !important on hover.
      Keep the count in the flex row so long numbers wrap as one unit. */
@@ -161,10 +185,17 @@ div.head > :is(.pull-right,.pull-left) {
   flex-wrap: wrap;
   gap: var(--base-size-8);
 }
-.headbar div.head { font-size: 20px; line-height: 32px; }
+.headbar div.head { font-size: 20px; line-height: var(--gbp-control-height); }
 .headbar div.head > a { color: var(--fgColor-default); }
 .headbar div.head > a:last-of-type { font-weight: 600; }
-.headbar .octicon-repo { vertical-align: -1px; color: var(--fgColor-muted); }
+.headbar .head > .mega-octicon {
+  display: inline-flex;
+  height: var(--gbp-control-height);
+  align-items: center;
+  justify-content: center;
+  vertical-align: top;
+  color: var(--fgColor-muted);
+}
 .btn .octicon, .btn .muted { color: inherit; }
 .avatar-mini, .avatar { border-radius: 50%; }
 

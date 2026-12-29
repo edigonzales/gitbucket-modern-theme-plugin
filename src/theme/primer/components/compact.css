@@ -28,6 +28,10 @@
   .table-issues th .btn-group:nth-last-of-type(-n+3) > .dropdown-menu { left: auto; right: 0; }
 }
 @media (max-width: 991px) {
+  .table-issues th input[type="checkbox"] {
+    vertical-align: top;
+    margin-top: calc(var(--gbp-control-height) / 2 + 2px - 0.5em);
+  }
   #table-issues-control, #table-issues-batchedit {
     display: inline-grid;
     width: calc(100% - 28px);
@@ -54,7 +58,7 @@
   .main-header .navbar .sidebar-toggle { position: absolute; left: 0; }
   .content-wrapper > .content { padding-block: var(--base-size-16); }
   .content-wrapper :is(.col-md-9,.col-md-3) { padding-inline: 0; }
-  .headbar div.head, h1.body-title { font-size: 20px; line-height: 1.4; }
+  h1.body-title { font-size: 20px; line-height: 1.4; }
   .headbar .head > .pull-right { justify-content: start; }
   .nav-tabs > li > a { padding-inline: 6px; }
   .tabbable .nav-tabs .navbar-nav { margin-left: 0; }
@@ -75,7 +79,8 @@
   }
 }
 @media (pointer: coarse) {
-  .btn, .btn.btn-sm, .form-control, .nav-tabs > li > a,
+  :root { --gbp-control-height: var(--control-minTarget-coarse); }
+  .btn, .btn.btn-sm, .form-control, .nav-tabs > li > a, .nav-pills > li > a:has(> .badge),
   ul.dropdown-menu > li > a, .main-header .dropdown-menu .menu > li > a {
     min-height: var(--control-minTarget-coarse);
   }

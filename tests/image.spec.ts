@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { login, model, repo } from './primer/support';
 
 const theme = process.env.EXPECT_THEME ?? 'primer';
@@ -143,6 +143,18 @@ test(theme + ' keeps the same selected, zoomed and panned diagram', async ({ pag
   }
 });
 
+async function centerY(locator: Locator) {
+  const box = (await locator.boundingBox())!;
+  return box.y + box.height / 2;
+}
+
+async function checkIssueIndent(page: Page) {
+  const first = page.locator('.table-issues td:has(> .issue-title)').first();
+  const title = await first.locator('.issue-title').boundingBox();
+  const metadata = await first.locator('.small.muted').first().boundingBox();
+  expect(Math.abs(title!.x - metadata!.x)).toBeLessThanOrEqual(1);
+}
+
 test('Primer keeps the repository header and collapsed counts stable', async ({ page, browserName }) => {
   test.skip(!primer);
   await page.goto(repo);
@@ -157,12 +169,30 @@ test('Primer keeps the repository header and collapsed counts stable', async ({ 
   await expect(page.locator('.main-header .logo')).toHaveCSS('text-decoration-line', 'none');
   await expect(page.locator('.header-title')).toHaveCSS('font-weight', '800');
   await expect(page.locator('.main-header')).toHaveCSS('height', '64px');
+  await expect(toggle).toHaveCSS('width', '44px');
+  expect(await toggle.evaluate(el => getComputedStyle(el, '::before').width)).toBe('24px');
+  for (const selector of ['.sidebar-toggle', '.headbar .btn .octicon-repo-forked',
+    '.btn .octicon-cloud-download', '.btn .octicon-search', '.btn .octicon-history']) {
+    const glyph = page.locator(selector).first();
+    await expect(glyph).toBeVisible();
+    expect(await glyph.evaluate(el => getComputedStyle(el, '::before').maskImage)).toContain('data:image/svg+xml');
+  }
+  const active = page.locator('.sidebar-menu > li.active > a').first();
+  await expect(active).toHaveCSS('border-radius', '6px');
+  const middle = await centerY(toggle);
+  for (const part of ['.logo-lg img', '.header-title', '#navbar-search-input']) {
+    expect(Math.abs(await centerY(page.locator(part)) - middle)).toBeLessThanOrEqual(1);
+  }
+  const fork = await centerY(page.locator('.headbar .btn').first());
+  expect(Math.abs(await centerY(page.locator('.headbar .head > a.strong')) - fork)).toBeLessThanOrEqual(2);
   await expect(count).toHaveCSS('height', '18px');
   const border = await page.locator('#repository-url-copy').evaluate(el => getComputedStyle(el).borderColor);
   await expect(page.locator('#repository-url')).toHaveCSS('border-color', border);
 
   await toggle.click();
   await expect(page.locator('.main-sidebar')).toHaveCSS('width', '50px');
+  await expect(active).toHaveCSS('border-radius', '0px');
+  expect(Math.abs(await centerY(page.locator('.logo-mini img')) - middle)).toBeLessThanOrEqual(1);
   for (const value of ['1', '12', '888', '8888']) {
     await page.mouse.move(500, 400);
     // Exercise longer counts on the rendered GitBucket markup without changing the repository.
@@ -213,12 +243,25 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
     await page.emulateMedia({ colorScheme: width === 1024 || width === 320 ? 'dark' : 'light' });
     await page.goto(repo + '/issues');
     await expect(toggles).toHaveCount(6);
+    const border = await page.locator('#search-btn').evaluate(el => getComputedStyle(el).borderColor);
+    await expect(page.locator('#search-filter-form input[name=q]')).toHaveCSS('border-color', border);
+    if (width >= 768) await expect(page.locator('#navbar-search-input')).toHaveCSS('border-color', border);
+    await checkIssueIndent(page);
+    const statuses = page.locator('.nav-pills > li > a:has(> .badge)');
+    await expect(statuses).toHaveCount(2);
+    for (const link of await statuses.all()) {
+      await expect(link).toHaveCSS('height', '32px');
+      expect(Math.abs(await centerY(link) - await centerY(link.locator('.badge')))).toBeLessThanOrEqual(1);
+      if (width === 1440) expect(await centerY(link)).toBeCloseTo(await centerY(page.locator('#search-btn')), 0);
+    }
     await expect(page.locator('.nav-pills > li.active > a').first()).toHaveCSS('box-shadow', 'none');
     expect(await page.locator('.sidebar-menu > li.active').first().evaluate(el =>
       getComputedStyle(el, '::before').content)).toBe('none');
     for (const trigger of await toggles.all()) {
+      await expect(trigger).toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
       await trigger.click();
       await expect(menu).toBeVisible();
+      await expect(trigger).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
@@ -244,6 +287,30 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
   await expect(check).toHaveCSS('color', 'rgb(145, 152, 161)');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(check).toHaveCSS('color', 'rgb(89, 99, 110)');
+});
+
+test('Primer preserves bulk actions and pull request tab positions', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/pulls');
+  await checkIssueIndent(page);
+  const all = page.locator('.table-issues th input[type=checkbox]');
+  await all.check();
+  const action = page.locator('#table-issues-batchedit .dropdown-toggle').first();
+  await expect(action).toBeVisible();
+  await expect(action).not.toHaveCSS('border-color', 'rgba(0, 0, 0, 0)');
+  await all.uncheck();
+  await expect(page.locator('#table-issues-control')).toBeVisible();
+
+  let initial: number[] | undefined;
+  for (const suffix of ['', '/commits', '/files']) {
+    await page.goto(repo + '/pull/3' + suffix);
+    const tabs = page.locator('#pullreq-tab > li > a');
+    await expect(tabs).toHaveCount(3);
+    const positions = await tabs.evaluateAll(links => links.map(link => link.getBoundingClientRect().x));
+    initial ??= positions;
+    expect(positions).toEqual(initial);
+  }
 });
 
 test('Primer preserves source ranges and search offsets without decimal punctuation', async ({ page }) => {

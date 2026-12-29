@@ -86,7 +86,15 @@ label.radio > input[name="newBranch"] ~ span > strong[style] {
   background-color: var(--bgColor-accent-muted) !important;
   color: var(--fgColor-accent);
 }
-.table-issues .small.muted { margin-left: 20px !important; /* align with title */ }
+/* Keep wrapped titles and metadata in one column, with or without bulk selection. */
+.table-issues td > .small.muted { margin-left: 0 !important; /* GitBucket inline indent */ }
+.table-issues td:has(> input[type="checkbox"]):has(> .issue-title) {
+  padding-left: 30px;
+}
+.table-issues td:has(> .issue-title) > input[type="checkbox"] {
+  float: left;
+  margin: 5px 0 0 -22px;
+}
 .table-issues .label-color.small, .issue-label, a.issue-priority {
   display: inline-block;
   padding: 2px 8px;
@@ -265,7 +273,26 @@ div.attachable div.clickable {
   padding: 6px 12px;
 }
 .nav-pills > li > span.issue-label { display: inline-block; border-radius: var(--borderRadius-full); }
-.table-issues input[type="checkbox"] { margin-right: 4px; }
+.table-issues th input[type="checkbox"] {
+  margin: 0 4px 0 0;
+  vertical-align: middle;
+}
+/* Only the filter triggers are quiet. Bulk edit actions keep their buttons. */
+#table-issues-control .dropdown-toggle {
+  background: transparent;
+  border-color: transparent;
+  color: var(--fgColor-muted);
+  box-shadow: none;
+}
+#table-issues-control .dropdown-toggle .strong { font-weight: 500; }
+#table-issues-control .dropdown-toggle:is(:hover,:focus-visible) {
+  color: var(--fgColor-default);
+  background: var(--control-transparent-bgColor-hover);
+}
+#table-issues-control .open > .dropdown-toggle {
+  color: var(--fgColor-default);
+  background: var(--control-transparent-bgColor-selected);
+}
 .table-issues .small.muted a { color: var(--fgColor-muted); }
 .table-issues .issue-comment-count { color: var(--fgColor-muted); }
 div.markdown-body code { font: 0.875em var(--fontStack-monospace); }

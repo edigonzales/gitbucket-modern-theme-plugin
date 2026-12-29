@@ -81,6 +81,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--bgColor-accent
   box-shadow: none;
 }
 .form-control::placeholder, .main-header #navbar-search-input::placeholder { color: var(--fgColor-muted); opacity: 1; }
+.main-header #navbar-search-input:not(:focus), #search-filter-form .form-control:not(:focus) {
+  border-color: var(--borderColor-default);
+  box-shadow: none;
+}
 .has-error .form-control, .form-control[aria-invalid="true"] { border-color: var(--borderColor-danger-emphasis); }
 span.error, .has-error .help-block, .text-danger, .has-error label { color: var(--fgColor-danger); }
 .help-block, .text-muted, .muted, .small, small { color: var(--fgColor-muted); }
@@ -117,6 +121,23 @@ span.error, .has-error .help-block, .text-danger, .has-error label { color: var(
   background: var(--control-transparent-bgColor-selected);
   color: var(--fgColor-default);
   font-weight: 600;
+}
+/* Keep the tab positions stable when the active underline moves. */
+#pullreq-tab > li > a { font-weight: 500; }
+.nav-pills > li > a:has(> .badge), #pullreq-tab > li > a {
+  display: flex;
+  align-items: center;
+  gap: var(--base-size-8);
+  line-height: 20px;
+}
+.nav-pills > li > a:has(> .badge) {
+  padding-block: 6px;
+  min-height: var(--control-medium-size);
+}
+.nav-pills > li > a > .badge, #pullreq-tab > li > a > .badge {
+  margin: 0;
+  flex: none;
+  font-variant-numeric: tabular-nums;
 }
 /* AdminLTE sets important white-on-colour defaults for statuses and counts. */
 .badge, .nav .active > a > .badge, .sidebar-menu .label, .label-default {
