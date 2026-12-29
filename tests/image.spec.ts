@@ -510,3 +510,73 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
     });
   });
 }
+
+test('Primer UML keeps labels clear, edges clickable and exports independent of selection', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(model + '#diagram');
+  const canvas = page.locator('.interlis-canvas');
+  const node = canvas.locator('[data-label="Baum"]');
+  await expect(node.locator('.ili-class-header')).toBeVisible({ timeout: 30000 });
+  await canvas.scrollIntoViewIfNeeded();
+  const zoom = page.locator('[data-action=reset-zoom]');
+  await expect(zoom).toHaveText('100%');
+  const labels = canvas.locator('.interlis-edge-label, .interlis-end-label');
+  await expect(labels).toHaveCount(4);
+  const crossings = await labels.evaluateAll(elements => {
+    const paths = document.querySelectorAll<SVGPathElement>('.interlis-edge-line');
+    return elements.filter(label => {
+      const box = label.getBoundingClientRect();
+      return [...paths].some(path => {
+        const matrix = path.getScreenCTM()!;
+        const length = path.getTotalLength();
+        for (let step = 0; step <= length; step++) {
+          const pt = path.getPointAtLength(step).matrixTransform(matrix);
+          if (pt.x >= box.left && pt.x <= box.right && pt.y >= box.top && pt.y <= box.bottom) return true;
+        }
+        return false;
+      });
+    }).map(el => el.textContent);
+  });
+  expect(crossings).toEqual([]);
+
+  const edge = canvas.locator('.sprotty-edge').filter({ hasText: 'BaumKontrolle' });
+  const middle = await centerY(edge.locator('.interlis-edge-label'));
+  expect(await centerY(edge.locator('.interlis-end-label').filter({ hasText: 'kontrollen' }))).toBeLessThan(middle);
+  expect(await centerY(edge.locator('.interlis-end-label').filter({ hasText: 'baum 1' }))).toBeGreaterThan(middle);
+  await expect(edge.locator('.interlis-edge-hit')).toHaveCSS('stroke-width', '14px');
+  const line = edge.locator('.interlis-edge-line');
+  // In Baum.ili this association ends in a vertical segment. Click beside the ink.
+  const point = await line.evaluate((path: SVGPathElement) => {
+    const pt = path.getPointAtLength(path.getTotalLength() - 14).matrixTransform(path.getScreenCTM()!);
+    return { x: pt.x + 5, y: pt.y };
+  });
+  await page.mouse.move(point.x, point.y);
+  await expect(line).toHaveCSS('stroke', 'rgb(9, 105, 218)');
+  await page.mouse.click(point.x, point.y);
+  await expect(page.locator('.ili-detail h3')).toHaveText('BaumKontrolle');
+  await node.locator('.interlis-title').click();
+  await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const dark = colorScheme === 'dark';
+    const frame = node.locator('.interlis-frame');
+    await expect(frame).toHaveCSS('stroke', dark ? 'rgb(31, 111, 235)' : 'rgb(9, 105, 218)');
+    await expect(frame).toHaveCSS('fill', dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+    await expect(node.locator('.ili-member-type').first()).toHaveCSS('fill', dark ? 'rgb(145, 152, 161)' : 'rgb(89, 99, 110)');
+    await page.click('[data-action=in]');
+    await expect(zoom).toHaveText('120%');
+    await zoom.click();
+    await expect(zoom).toHaveText('100%');
+    await page.click('[data-action=out]');
+    await expect(zoom).toHaveText('83%');
+    await page.click('[data-action=fit]');
+    await expect(zoom).toHaveText('100%');
+    await page.click('[data-action=export]');
+    await page.locator('dialog [name=format]').selectOption('svg');
+    const download = page.waitForEvent('download');
+    await page.click('dialog .btn-primary');
+    const svg = readFileSync(await (await download).path(), 'utf8');
+    expect(svg).toContain('Baumart : TEXT*100');
+    expect(svg).not.toMatch(/ili-class-header|ili-member-type|interlis-edge-hit|\bselected\b/);
+  }
+});

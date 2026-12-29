@@ -230,12 +230,12 @@ interlis-viewer .ili-diagnostics button:enabled:hover { text-decoration: underli
     pointer-events: none;
     color: var(--fgColor-muted);
   }
-  interlis-viewer .ili-zoom button[data-action] {
+  interlis-viewer .ili-zoom button:not([data-action="reset-zoom"]) {
     width: var(--ili-tool-height);
     padding: 0;
     box-shadow: none;
   }
-  interlis-viewer .ili-zoom button > span,
+  interlis-viewer .ili-zoom button:not([data-action="reset-zoom"]) > span,
   interlis-viewer .ili-tools .ili-more > span,
   interlis-viewer .ili-status [aria-hidden] > span,
   interlis-viewer .ili-search button > span,
@@ -251,4 +251,57 @@ interlis-viewer:has(.ili-status .ili-failure) .ili-stage {
 interlis-viewer:has(.ili-status .ili-failure) .ili-stage .ili-catalog {
   height: auto;
   padding-block: var(--base-size-12);
+}
+
+/* SVG geometry, member wrapping and the print palette belong to the viewer. */
+interlis-viewer .ili-map .interlis-canvas .interlis-node > .interlis-frame {
+  stroke: var(--borderColor-default);
+  stroke-width: 1;
+  rx: var(--borderRadius-default);
+}
+interlis-viewer .ili-map .interlis-container[data-kind="MODEL"] > .interlis-frame {
+  stroke-dasharray: none;
+}
+interlis-viewer .ili-map .interlis-container > .interlis-title {
+  fill: var(--fgColor-muted);
+  font-size: 14px;
+}
+interlis-viewer .ili-map .interlis-node:not(.interlis-container) > .interlis-frame {
+  fill: var(--bgColor-default);
+}
+interlis-viewer .ili-map .interlis-node > .ili-class-header,
+interlis-viewer .ili-map .interlis-node:not(.interlis-container):not(:has(.ili-class-header)) > .interlis-frame {
+  fill: var(--bgColor-muted);
+}
+interlis-viewer .ili-map .interlis-member .ili-member-type {
+  fill: var(--fgColor-muted);
+}
+interlis-viewer .ili-map .interlis-canvas .interlis-node.selected > .interlis-frame {
+  stroke: var(--borderColor-accent-emphasis);
+  stroke-width: 2;
+}
+interlis-viewer .ili-map .interlis-node.selected > .ili-class-header,
+interlis-viewer .ili-map .interlis-node.selected:not(.interlis-container):not(:has(.ili-class-header)) > .interlis-frame {
+  fill: var(--bgColor-accent-muted);
+}
+interlis-viewer .ili-map .sprotty-edge .interlis-edge-label {
+  font: 600 13px/20px var(--fontStack-sansSerif);
+}
+interlis-viewer .ili-map .sprotty-edge .interlis-end-label {
+  fill: var(--fgColor-muted);
+}
+/* Only style the visible path. The transparent hit path retains its full width. */
+interlis-viewer .ili-map .sprotty-edge:not(.selected) :is(.interlis-edge-line, .interlis-marker) {
+  stroke: var(--fgColor-muted);
+  stroke-width: 1.5;
+}
+interlis-viewer .ili-map .sprotty-edge .interlis-marker.composition {
+  fill: var(--fgColor-muted);
+}
+interlis-viewer .ili-map .interlis-canvas .sprotty-edge:is(.selected,:hover) :is(.interlis-edge-line,.interlis-marker) {
+  stroke: var(--fgColor-accent);
+  stroke-width: 2;
+}
+interlis-viewer .ili-map .sprotty-edge:is(.selected,:hover) :is(.interlis-edge-label,.interlis-end-label,.interlis-marker.composition) {
+  fill: var(--fgColor-accent);
 }

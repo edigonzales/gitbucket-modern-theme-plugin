@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 INTERLIS UML diagram, 2026-12-29
+
+Verified the Primer changes based on `2f23961` with viewer `1142f3b` and infra `52b2b05` on the retained demo. The new JAR matched the installed file, the settings checksum stayed unchanged and the server returned the exact viewer adapter CSS. The original service on 8081 was untouched.
+
+- Viewer `tests/verify.sh`, `npm run primer:check`, Compose validation, the image rebuild and all 35 Primer smoke checks passed.
+- `npm run test:image` passed 16 Chromium tests, including the viewer and read-only admin checks in four languages. The disposable-only settings write was skipped.
+- `npm run test:image -- --browser=all --workers=3 --grep "Primer UML"` passed in Chromium, Firefox and WebKit. The test checks Baum.ili label clearance and role order, pointer input 5 px off the visible line, selection, zoom and SVG downloads in both modes.
+- Reviewed Chromium captures in light and dark at 1440 and 390 px, including selection, relationship hover, zoom and both side panels. The fitted scale on a 316 px canvas was 45%. Switching to 100% requires panning on narrow screens. Checked mouse wheel feedback and transparent SVG and PNG exports. The clearance check covers the demo layout. Dense models can still have overlapping labels.
+
 ## P3 INTERLIS viewer controls, 2026-12-29
 
 The retained GitBucket 4.48.0 demo used the updated viewer `1ed494f`, infra `52b2b05` and changes based on theme `3d8160a`. The original service on 8081 was left in place. The plugin JAR and settings were backed up before installation. The running JAR matched the build and the settings checksum stayed unchanged.
