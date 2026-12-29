@@ -71,6 +71,16 @@ test('central screens and switching with real navigation', async ({ page }) => {
 });
 
 test('switching during the first UML font measurement still completes layout', async ({ page }) => {
+  // Let the frame finish loading before the first diagram arrives.
+  // Otherwise a held font can itself delay the frame's load event.
+  let analyse!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    analyse = resolve;
+  });
+  await page.route('**/interlis/diagram?*', async (route) => {
+    await ready;
+    await route.continue();
+  });
   let release!: () => void;
   const resume = new Promise<void>((resolve) => {
     release = resolve;
@@ -81,13 +91,14 @@ test('switching during the first UML font measurement still completes layout', a
   });
   const loading = page.waitForRequest('**/fonts/OpenMono-Regular.ttf', { timeout: 15_000 });
   try {
-    await page.goto('/__theme/lab.html#baum', { waitUntil: 'domcontentloaded' });
+    const frame = await lab(page, 'baum');
+    analyse();
     await loading;
-    const frame = page.frames()[1];
     await expect(frame.locator('.ili-status')).toContainText('Compiled');
     await page.selectOption('#theme', 'Primer');
     await expect(frame.locator('html')).toHaveCSS('--bgColor-default', '#ffffff');
   } finally {
+    analyse();
     release();
   }
   const frame = await select(page, 'Dark');
