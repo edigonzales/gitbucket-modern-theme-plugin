@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 borders and field spacing, 2026-12-29
+
+Checked Primer based on `c17b032` with infra `350342a` and viewer `e906b68`. Inspected computed border boxes and inset shadows in 46 page and interaction states, including repository settings, editor, search, administration, reviews and INTERLIS. Audited wrapped controls at 320, 390 and 820 px. An apparent collision between the open author filter and the underlying table was occluded by the menu. Focus, active tab indicators and Blame's age scale were intentionally preserved.
+
+- `npm run primer:check`, Compose validation and rebuild, and all 36 runtime checks passed. All five served CSS files matched the checkout.
+- Playwright 1.66.1, `npm run test:image` passed 24 tests (exit 0). The disposable admin write was skipped. `npm run test:image -- --browser=all --workers=3 --grep 'Primer form borders|Primer INTERLIS stage' --output=/tmp/edges-three` passed six cases across Chromium, Firefox and WebKit (exit 0).
+- Reviewed light and dark captures of the file editor, mobile diagram, comparison and issue editor. An invalid export filename triggered a red border in each mode and editing it restored the normal border. Phone widths were emulated.
+
 ## P3 native selects, dashboard filter and diffs, 2026-12-29
 
 Verified Primer based on `b4e0c19` with infra `350342a` and viewer `e906b68`. The shared inline Octicon replaces the previous Attributes-only mask. Checked the rendered search, preferences, merge, branch, webhook, custom field, editor, snippet, admin and INTERLIS toolbar/export selects. All reserved 32 px for the arrow. The previous-tag select was inspected in the upstream template only because the demo repositories had no tags. The dashboard form now has no border and the input has a single 1 px border and a visible focus outline.

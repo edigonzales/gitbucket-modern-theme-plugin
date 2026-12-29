@@ -879,3 +879,64 @@ test('Primer diff keeps Unified gutters visible and Split columns balanced', asy
   expect(await empty.evaluate(el => getComputedStyle(el).backgroundColor))
     .not.toBe(await empty.evaluate(el => getComputedStyle(el.nextElementSibling!.nextElementSibling!).backgroundColor));
 });
+
+test('Primer form borders stay single in the editor, comparisons and stacked settings', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  const mine = '/mira/interlis-viewer-demo';
+  for (const [width, colorScheme] of [[1440, 'light'], [390, 'dark']] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme });
+    const border = colorScheme === 'dark' ? 'rgb(61, 68, 77)' : 'rgb(209, 217, 224)';
+    await page.goto(mine + '/edit/main/Baum.ili');
+    const toolbar = page.locator('nav:has(#btn-code)');
+    await expect(toolbar).toHaveCSS('border-bottom-width', '0px');
+    await expect(page.locator('nav:has(#btn-code) + table')).toHaveCSS('border-top', '1px solid ' + border);
+    if (width < 768) await expect(toolbar).toHaveCSS('border-top-width', '0px');
+    await page.goto(repo + '/compare/main...main');
+    const form = (await page.locator('.pullreq-info').boundingBox())!;
+    const result = (await page.locator('.content-wrapper > .panel:has(h4)').boundingBox())!;
+    expect(result.x).toBeCloseTo(form.x, 0);
+    expect(result.width).toBeCloseTo(form.width, 0);
+    await page.goto(mine + '/settings/branches');
+    const field = page.locator('select#defaultBranch');
+    await expect(field).toHaveCSS('border', '1px solid ' + border);
+    await expect(field).toHaveCSS('box-shadow', 'none');
+    if (width < 768) {
+      const box = (await field.boundingBox())!;
+      const action = (await page.locator('#defaultBranch + input').boundingBox())!;
+      expect(action.y - box.y - box.height).toBeGreaterThanOrEqual(8);
+    }
+    await field.focus();
+    await expect(field).toHaveCSS('outline-style', 'solid');
+  }
+});
+
+test('Primer INTERLIS stage owns its outer edges and export fields use a single border', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(model + '#diagram');
+  const host = page.locator('interlis-viewer');
+  await expect(host.locator('.interlis-title').first()).toBeVisible({ timeout: 30000 });
+  await host.locator('[data-action=tree]').click();
+  const tree = host.locator('.ili-tree');
+  await tree.getByRole('button', { name: 'Baum', exact: true }).click();
+  const detail = host.locator('.ili-detail');
+  await expect(detail).toBeVisible();
+  await expect(tree).toHaveCSS('border-right-width', '1px');
+  await expect(detail).toHaveCSS('border-left-width', '1px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(host.locator('.ili-stage')).toHaveCSS('border-block-width', '1px');
+  await expect(tree).toHaveCSS('border-top-width', '0px');
+  await expect(tree).toHaveCSS('border-bottom-width', '1px');
+  await expect(detail).toHaveCSS('border-top-width', '1px');
+  await expect(detail).toHaveCSS('border-bottom-width', '0px');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await host.locator('[data-action=export]').first().click();
+  const file = host.locator('dialog input[name=file]');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    const edge = await host.locator('.ili-stage').evaluate(el => getComputedStyle(el).borderTop);
+    await expect(file).toHaveCSS('border', edge);
+    await expect(file).toHaveCSS('box-shadow', 'none');
+  }
+});

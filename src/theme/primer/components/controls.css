@@ -59,11 +59,11 @@ select:not([multiple],[size]) {
   max-width: 100%;
   background: var(--bgColor-default);
   color: var(--fgColor-default);
-  border: 1px solid var(--borderColor-emphasis);
+  border: var(--border-default);
   border-radius: var(--borderRadius-default);
   font: 400 var(--text-body-size-medium)/20px var(--fontStack-sansSerif);
   padding: 5px 12px;
-  box-shadow: var(--shadow-inset);
+  box-shadow: none;
 }
 select:not([multiple],[size]) {
   padding-inline: 10px 24px;
@@ -91,12 +91,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--bgColor-accent
   color: var(--fgColor-muted);
   background-color: var(--bgColor-disabled);
 }
-#repository-url[readonly]:not(:focus) {
-  border-color: var(--borderColor-default);
-  box-shadow: none;
-}
 .form-control::placeholder, .main-header #navbar-search-input::placeholder { color: var(--fgColor-muted); opacity: 1; }
-.main-header #navbar-search-input:not(:focus), #search-filter-form .form-control:not(:focus) {
+.main-header #navbar-search-input:not(:focus) {
   border-color: var(--borderColor-default);
   box-shadow: none;
 }

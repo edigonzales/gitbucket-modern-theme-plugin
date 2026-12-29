@@ -4,6 +4,7 @@
   --gbp-header-inner: calc(var(--gbp-header) - 1px);
   --gbp-control-height: var(--control-medium-size);
   --gbp-gutter: var(--base-size-32);
+  --gbp-content-width: 1344px;
 }
 .skin-blue .wrapper, div.content-wrapper, .main-footer, .skin-blue .main-sidebar,
 .login-page, .login-box-body, .main-center {
@@ -11,7 +12,7 @@
   color: var(--fgColor-default);
 }
 .content-wrapper > .content {
-  max-width: 1344px;
+  max-width: var(--gbp-content-width);
   margin-inline: auto;
   padding: var(--base-size-24) var(--gbp-gutter);
 }

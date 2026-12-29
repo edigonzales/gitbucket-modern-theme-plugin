@@ -92,3 +92,30 @@
   div.head .pull-right:has(#repository-url) { max-width: 100%; }
   div.head .pull-right:has(#repository-url) > div { max-width: 100%; }
 }
+
+/* Keep controls separated when Bootstrap's inline forms break onto two rows. */
+.form-inline:has(> select#defaultBranch),
+fieldset.form-group:has(> #test-hook),
+#editors .panel-heading:has(select[id^="wrap-"]),
+#editors + div:has(> #add_file) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--base-size-8);
+}
+fieldset.form-group:has(> #test-hook) > label,
+fieldset.form-group:has(> #test-hook) > div { flex-basis: 100%; }
+fieldset.form-group:has(> #test-hook) > div:has(> .error:only-child:empty) { display: none; }
+#editors .panel-heading > input[id^="fileName-"] { flex: 0 1 300px; min-width: 0; max-width: calc(100% - 40px); }
+#editors .panel-heading > .pull-right:has(select[id^="wrap-"]) {
+  order: 1;
+  margin-left: auto;
+}
+#editors + div:has(> #add_file) > .pull-right { margin-left: auto; }
+@media (max-width: 991px) {
+  .col-md-9:has(#issue-title) + .col-md-3 { margin-top: var(--base-size-16); }
+}
+@media (max-width: 520px) {
+  fieldset:has(#owner-dropdown) > .slash { display: none; }
+  fieldset:has(#owner-dropdown) > dl:last-child { clear: both; padding-top: var(--base-size-8); }
+}

@@ -5,7 +5,7 @@
   --gbm-text: var(--fgColor-default);
   --gbm-text-secondary: var(--fgColor-muted);
   --gbm-border-subtle: var(--borderColor-default);
-  --gbm-border-control: var(--borderColor-emphasis);
+  --gbm-border-control: var(--borderColor-default);
   --gbm-selection-fg: var(--fgColor-accent);
   --gbm-selection-bg: var(--bgColor-accent-muted);
   --gbm-focus-ring: var(--focus-outline-color);
@@ -179,10 +179,10 @@ interlis-viewer .ili-tools .btn[aria-expanded="true"] {
 interlis-viewer .ili-tools .btn[aria-expanded="true"] {
   border-color: transparent;
 }
-interlis-viewer .ili-tree .ili-search input.form-control:not(:focus),
-interlis-viewer .ili-tools select.ili-attrs.form-control:not(:focus) {
-  border-color: var(--borderColor-default);
-  box-shadow: none;
+/* When stacked, the stage already draws both outer edges. */
+@container (max-width: 760px) {
+  interlis-viewer .ili-stage > aside.ili-tree { border-top: 0; }
+  interlis-viewer .ili-stage > aside.ili-detail { border-bottom: 0; }
 }
 @media (pointer: fine) {
   interlis-viewer .ili-tree .ili-search input.form-control {

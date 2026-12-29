@@ -152,6 +152,20 @@ div.pullreq-info, #merge-pull-request .build-statuses-list .build-status-item {
   background: var(--bgColor-muted);
   border-color: var(--borderColor-default);
 }
+/* The comparison result sits outside .content. Align it with the form
+   so its border never touches the sidebar divider. */
+.content-wrapper:has(.pullreq-info) > .panel {
+  max-width: calc(var(--gbp-content-width) - 2 * var(--gbp-gutter));
+  width: calc(100% - 2 * var(--gbp-gutter));
+  margin-inline: auto;
+}
+#compare-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--base-size-8);
+}
+#compare-edit .error:empty { display: none; }
 .content-wrapper:has(.pullreq-info) > .panel[style*="background-color"],
 #merge-pull-request > div:has(> #command-line) {
   background: var(--bgColor-muted) !important;
@@ -342,7 +356,7 @@ div.attachable textarea {
 div.attachable div.clickable {
   background: var(--bgColor-muted);
   color: var(--fgColor-muted);
-  border-color: var(--borderColor-emphasis);
+  border-color: var(--borderColor-default);
   border-radius: 0 0 var(--borderRadius-default) var(--borderRadius-default);
   padding: 6px 12px;
 }
@@ -417,4 +431,15 @@ table.table > tbody > tr > td.danger {
 nav.navbar:has(#btn-code) {
   background: var(--bgColor-muted);
   border-color: var(--borderColor-default);
+}
+/* The file table owns the divider. The collapsed toolbar is empty. */
+nav.navbar:has(#btn-code):has(+ table.table-bordered) { border-bottom: 0; }
+@media (min-width: 768px) {
+  nav.navbar:has(#btn-code) + table.table-bordered {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
+@media (max-width: 767px) {
+  nav.navbar:has(#btn-code):has(> .collapse:not(.in)) { border: 0; }
 }
