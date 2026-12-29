@@ -110,7 +110,8 @@ $('#toggle').onclick = event => {
 const direct = $('#direct');
 function currentLink() {
   const doc = frame.contentDocument;
-  direct.href = doc?.location.origin === location.origin ? doc.location.href : '/';
+  direct.href = doc?.location.origin === location.origin
+    ? doc.location.href.replace(/;jsessionid=[^/?#;]*/i, '') : '/';
 }
 direct.onfocus = direct.onpointerdown = direct.onclick = currentLink;
 
@@ -128,5 +129,7 @@ if (window === top) {
       message.value = error.message;
     }
   };
+  $('#startup').remove();
+  $('header').hidden = false;
   frame.src = pages.get(location.hash) ?? '/';
 }

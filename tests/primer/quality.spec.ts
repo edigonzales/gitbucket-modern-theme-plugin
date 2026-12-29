@@ -1,6 +1,6 @@
 import { expect, test, type Frame } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { login, lab, select, repo, model, variants } from './support';
+import { login, lab, select, repo, model } from './support';
 
 test.use({ locale: 'en-US', timezoneId: 'Europe/Zurich', deviceScaleFactor: 1, reducedMotion: 'reduce' });
 const core = [

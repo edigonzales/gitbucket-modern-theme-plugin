@@ -53,14 +53,18 @@ test('preserves the active model, viewport, search and tab without new analysis'
   await search.fill('Baum');
   await frame.locator('.ili-tree').getByRole('button', { name: 'Baum', exact: true }).click();
   await expect(frame.locator('.ili-detail h3')).toHaveText('Baum');
-  await frame.click('[data-action=in]');
   const graph = frame.locator('svg.sprotty-graph');
+  const view = () => graph.evaluate((e) => e.querySelector('g')!.getAttribute('transform'));
+  const initial = await view();
+  await frame.click('[data-action=in]');
+  await expect.poll(view).not.toBe(initial);
+  const zoomed = await view();
   const box = (await graph.boundingBox())!;
   await page.mouse.move(box.x + 25, box.y + 65);
   await page.mouse.down();
   await page.mouse.move(box.x + 63, box.y + 75, { steps: 6 });
   await page.mouse.up();
-  const view = () => graph.evaluate((e) => e.querySelector('g')!.getAttribute('transform'));
+  await expect.poll(view).not.toBe(zoomed);
   const before = await view();
   expect(before).toBeTruthy();
   await frame.evaluate(() => scrollTo(0, 60));
@@ -74,6 +78,14 @@ test('preserves the active model, viewport, search and tab without new analysis'
     await select(page, variant);
     await expect(search).toHaveValue('Baum');
     await expect(frame.locator('.ili-detail h3')).toHaveText('Baum');
+    await frame.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSTransition)
+          .map((a) => a.finished.catch(() => {})),
+      ),
+    );
     await expect.poll(view).toBe(before);
     expect(await frame.evaluate(() => scrollY)).toBe(60);
   }
@@ -82,10 +94,21 @@ test('preserves the active model, viewport, search and tab without new analysis'
     await frame.click('.ili-head [data-action=' + tab + ']');
     const pane = frame.locator(tab === 'catalog' ? '.ili-catalog' : '.ili-source pre');
     await expect(pane).toBeVisible();
+    const treeItem = frame.locator('.ili-tree').getByRole('button', { name: 'Baum', exact: true });
+    if (tab === 'catalog') await treeItem.click();
+    else await frame.locator('#L12 a').click();
     for (const variant of cycle) {
       await select(page, variant);
       await expect(pane).toBeVisible();
       await expect(frame.locator('.ili-head li.active a')).toHaveAttribute('data-action', tab);
+      if (tab === 'catalog') {
+        await expect(search).toHaveValue('Baum');
+        await expect(treeItem).toHaveAttribute('aria-pressed', 'true');
+        await expect(pane.locator('section[data-name$=".Baum"] h2')).toBeInViewport();
+      } else {
+        await expect(pane.locator('#L12')).toHaveClass(/ili-mark/);
+        await expect(pane.locator('#L12')).toBeInViewport();
+      }
     }
   }
 });
@@ -161,11 +184,47 @@ test('keyboard, corrupt preferences, blocked storage and untrusted URLs', async 
   await expect(page.locator('#theme')).toHaveValue('Neutral');
 });
 
-test('retains the native page if a nested stylesheet is unavailable', async ({ page }) => {
-  await page.route('**/primer/controls.css', (route) => route.abort());
-  const frame = await lab(page, 'repo');
-  await page.selectOption('#theme', 'Primer');
-  await expect(page.locator('output')).toContainText('failed');
-  await expect(frame.locator('body')).toHaveCSS('font-family', /Inter Variable/);
-  await expect(frame.locator('link[href="/__theme/primer.css"]')).toHaveCount(0);
+for (const file of ['primer/controls.css', 'vendor/primer/icons.css']) {
+  test('retains the native page if unavailable ' + file, async ({ page }) => {
+    await page.route('**/' + file, (route) => route.abort());
+    const frame = await lab(page, 'repo');
+    await page.selectOption('#theme', 'Primer');
+    await expect(page.locator('output')).toContainText('failed');
+    await expect(frame.locator('body')).toHaveCSS('font-family', /Inter Variable/);
+    await expect(frame.locator('link[href="/__theme/primer.css"]')).toHaveCount(0);
+  });
+}
+
+test('offers direct access when the lab script is unavailable', async ({ page }) => {
+  await page.route('**/lab.js', (route) => route.abort());
+  await page.goto('/__theme/lab.html#repo');
+  await expect(page.locator('#theme')).toBeHidden();
+  await expect(page.locator('#startup a')).toBeVisible();
+  await page.locator('#startup a').click();
+  await expect(page.locator('.main-header')).toBeVisible();
+});
+
+test('refits the model when opening the GitBucket sidebar', async ({ page }) => {
+  const frame = await lab(page, 'baum');
+  await select(page, 'Dark');
+  const graph = frame.locator('svg.sprotty-graph');
+  await expect(frame.locator('.interlis-title').first()).toBeVisible();
+  const sidebar = frame.locator('.sidebar-toggle');
+  await sidebar.click();
+  await expect(frame.locator('body')).toHaveClass(/sidebar-collapse/);
+  await frame.click('[data-action=tree]');
+  await frame.locator('.ili-tree').getByRole('button', { name: 'Baum', exact: true }).click();
+  await frame.click('[data-action=fit]');
+  const width = await graph.evaluate((el) => el.clientWidth);
+  await sidebar.click();
+  await expect.poll(() => graph.evaluate((el) => el.clientWidth)).toBeLessThan(width - 100);
+  await expect
+    .poll(() =>
+      graph.evaluate((el) => {
+        const view = el.getBoundingClientRect();
+        const drawing = el.querySelector('g')!.getBoundingClientRect();
+        return drawing.left >= view.left && drawing.right <= view.right;
+      }),
+    )
+    .toBe(true);
 });

@@ -35,9 +35,15 @@ strong, b, .strong, label { font-weight: 600; }
 }
 .btn:is(.btn-primary,.btn-success):is(:hover,:focus) { background: var(--gbp-primary-hover); }
 .btn:is(.btn-primary,.btn-success):is(:active,.active) { background: var(--gbp-primary-active); }
-.btn.btn-danger { color: var(--fgColor-danger); }
-.btn.btn-danger:hover { background: var(--bgColor-danger-emphasis); color: var(--fgColor-white); }
-.btn.btn-danger:active { background: var(--button-danger-bgColor-active); }
+.btn.btn-danger { color: var(--button-danger-fgColor-rest); }
+.btn.btn-danger:hover {
+  background: var(--button-danger-bgColor-hover);
+  color: var(--button-danger-fgColor-hover);
+}
+.btn.btn-danger:active {
+  background: var(--button-danger-bgColor-active);
+  color: var(--button-danger-fgColor-active);
+}
 .btn:is([disabled],.disabled,.disabled:hover), fieldset[disabled] .btn {
   opacity: 1;
   color: var(--fgColor-muted);

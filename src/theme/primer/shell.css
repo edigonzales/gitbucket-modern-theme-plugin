@@ -43,7 +43,7 @@
   color: var(--fgColor-default);
   background: var(--control-transparent-bgColor-hover);
 }
-.main-header .navbar .octicon { color: inherit !important; /* inline black */ }
+.main-header .navbar :is(.octicon, .caret) { color: inherit !important; /* inline black */ }
 .main-header .navbar-form { margin-block: calc((var(--gbp-header) - var(--control-medium-size)) / 2); }
 .main-header #navbar-search-input.form-control {
   width: clamp(156px, 21vw, 320px);
@@ -120,31 +120,6 @@ div.head > :is(.pull-right,.pull-left) {
 .btn .octicon, .btn .muted { color: inherit; }
 .avatar-mini, .avatar { border-radius: 50%; }
 
-/* Opt in only known decorative glyphs. Other Octicons 4 and Font Awesome
-   controls retain their original glyphs, text, handlers and accessible names. */
-.octicon-code { --icon: url(../vendor/primer/code-16.svg); }
-.octicon-repo { --icon: url(../vendor/primer/repo-16.svg); }
-.octicon-file-directory { --icon: url(../vendor/primer/file-directory-fill-16.svg); }
-.octicon-file-text { --icon: url(../vendor/primer/file-16.svg); }
-.octicon-git-branch { --icon: url(../vendor/primer/git-branch-16.svg); }
-.octicon-tag { --icon: url(../vendor/primer/tag-16.svg); }
-.octicon-gear { --icon: url(../vendor/primer/gear-16.svg); }
-.octicon-book { --icon: url(../vendor/primer/book-16.svg); }
-.octicon-issue-opened { --icon: url(../vendor/primer/issue-opened-16.svg); }
-.octicon-git-pull-request { --icon: url(../vendor/primer/git-pull-request-16.svg); }
-.octicon-clippy { --icon: url(../vendor/primer/copy-16.svg); }
-:is(.menu-icon,.file-icon i,.head .octicon-clippy,.head .octicon-repo):is(
-  .octicon-code,.octicon-repo,.octicon-file-directory,.octicon-file-text,.octicon-git-branch,
-  .octicon-tag,.octicon-gear,.octicon-book,.octicon-issue-opened,.octicon-git-pull-request,.octicon-clippy
-)::before {
-  display: inline-block;
-  content: "";
-  width: 16px;
-  height: 16px;
-  vertical-align: -2px;
-  mask: var(--icon) center / contain no-repeat;
-  background: currentColor;
-}
 .skin-blue .sidebar-menu > li.header {
   color: var(--fgColor-muted);
   background: transparent;

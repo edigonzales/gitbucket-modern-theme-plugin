@@ -46,6 +46,10 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         ).toBe(true);
         await host.locator('[data-label=Baum] .interlis-title').first().click();
         await expect(host.locator('.ili-detail')).toContainText('Hoehe');
+        await page.setViewportSize({ width: 390, height: 920 });
+        await expect(host.locator('.ili-detail')).toBeVisible();
+        await expect.poll(() => host.evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+        await page.setViewportSize({ width: 1440, height: 941 });
         await host.locator('.ili-detail [data-action=jump]').press('Enter');
         await expect(host.locator('.ili-mark').first()).toContainText('CLASS Baum');
         const tokens = host.locator('#L5 :is(.ili-keyword,.ili-type,.ili-number)');
@@ -62,6 +66,10 @@ for (const locale of ['de', 'en', 'fr', 'it']) {
         await expect(node).toBeVisible();
       }
       await frame.goto(repo + '/blob/main/model/parcels.ili#diagram');
+      for (const variant of ['Light', 'Dark'] as const) {
+        await select(page, variant);
+        await expect(host.locator('.ili-diagnostics button').first()).toBeVisible();
+      }
       await host.locator('.ili-diagnostics button').first().click();
       await expect(host.locator('.ili-mark').first()).toBeVisible();
       await frame.goto('/admin/interlis');
@@ -99,6 +107,14 @@ test('keyboard issue workflow, filters, modal and preview', async ({ page }) => 
   await frame.locator('a[href$="/issues/new"]').first().press('Enter');
   const title = frame.locator('#issue-title');
   await title.fill('Unveröffentlichter Entwurf für die Gemeindeübersicht');
+  await page.keyboard.press('Tab');
+  const write = frame.getByRole('link', { name: 'Write', exact: true });
+  await expect(write).toBeFocused();
+  await expect(write).toBeInViewport();
+  await expect(write).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Shift+Tab');
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS('outline-style', 'solid');
   await frame
     .locator('textarea[name=content]')
     .fill('> Zitat\n\n- **Beispiel**\n\n```java\nint n = 42;\n```');
@@ -152,5 +168,25 @@ test('a long German title reflows with existing labels and survives a colour cha
       .poll(() => frame.evaluate(() => document.documentElement.scrollWidth - innerWidth))
       .toBe(0);
     await expect(title).toBeVisible();
+  }
+});
+
+test('header arrows and menus remain visible in Dark', async ({ page }) => {
+  await login(page);
+  const frame = await lab(page, 'repo');
+  await select(page, 'Dark');
+  expect(
+    await frame
+      .locator('#repository-url-copy .octicon-clippy')
+      .evaluate((el) => getComputedStyle(el, '::before').maskImage),
+  ).toContain('data:image/svg+xml');
+  const menus = frame.locator('.main-header .dropdown-toggle:has(.caret)');
+  await expect(menus).toHaveCount(2);
+  for (const menu of await menus.all()) {
+    await expect(menu.locator('.caret')).toHaveCSS('color', 'rgb(240, 246, 252)');
+    await menu.press('Enter');
+    await expect(frame.locator('.main-header .dropdown-menu:visible')).toBeVisible();
+    await menu.press('Escape');
+    await expect(menu).toBeFocused();
   }
 });
