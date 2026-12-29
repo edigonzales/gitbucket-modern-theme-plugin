@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { login, model, repo } from './primer/support';
 
 const theme = process.env.EXPECT_THEME ?? 'primer';
@@ -6,6 +7,18 @@ if (!['primer', 'modern'].includes(theme)) throw Error('Expected primer or moder
 const primer = theme === 'primer';
 const css = '@import url(/assets/theme/theme.css);';
 test.use({ locale: 'en-US', reducedMotion: 'reduce', actionTimeout: 15_000 });
+
+async function checkOcticon(target: Locator, name: string) {
+  const svg = readFileSync('node_modules/@primer/octicons/build/svg/' + name + '-16.svg', 'utf8');
+  await expect(target).toBeVisible();
+  const icon = await target.evaluate(el => {
+    const style = getComputedStyle(el, '::before');
+    return { mask: style.maskImage, display: style.display, width: style.width };
+  });
+  expect(icon.display).not.toBe('none');
+  expect(icon.width).toBe('16px');
+  expect(decodeURIComponent(icon.mask)).toContain(svg);
+}
 
 async function checkMode(page: Page, scheme: 'light' | 'dark') {
   const dark = primer && scheme === 'dark';
@@ -40,18 +53,30 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto('/mira');
     await check('.user-panel .info', 'color', text);
     await check('.user-panel + div p', 'color', muted);
+    await checkOcticon(page.locator('.user-panel + div .octicon-home'), 'home');
+    await checkOcticon(page.locator('.user-panel + div .octicon-clock'), 'clock');
     await page.goto(repo);
+    await checkOcticon(page.locator('#readme .octicon-file'), 'file');
+    for (const glyph of ['flame', 'milestone']) {
+      await checkOcticon(page.locator('.menu-icon.octicon-' + glyph), glyph);
+    }
+    await checkOcticon(page.locator('.sidebar-menu a[href$="/releases"] .menu-icon'), 'release');
+    await checkOcticon(page.locator('.sidebar-menu a[href$="/labels"] .menu-icon'), 'tag');
+    const desktop = page.locator('#repository-clone-url .octicon-desktop-download');
+    if (await desktop.count()) await checkOcticon(desktop, 'desktop-download');
     await check('.file-icon .octicon-file-text', 'color', muted);
     await check('.markdown-body table', 'border-top-color', border);
     await page.goto(repo + '/branches');
     await check('.branch-meta', 'color', muted);
     await check('.branch-a-b-count .count-value', 'color', muted);
     await page.goto(repo + '/commits/main');
+    await checkOcticon(page.locator('.commit-message .octicon-diff').first(), 'diff');
     await check('.commit-message .octicon-diff', 'color', muted);
     await check('.pagination .disabled span', 'background-color', surface);
     await page.locator('a.commit-message:has(.octicon-diff)').first().click();
     await check('.box-header a.branch', 'color', accent);
     await page.goto(repo + '/wiki');
+    await checkOcticon(page.locator('#repository-url-copy .octicon-clippy'), 'copy');
     await check('#pages-index .list-group-item', 'background-color', surface);
     await page.goto(repo + '/compare/main...main');
     await check('.pullreq-info', 'background-color', surface);
@@ -69,6 +94,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await check('.blame-info.blame-last', 'background-color', surface);
     await check('pre.prettyprint ol.linenums li', 'border-left-color', border);
     await page.goto(model + '#catalog');
+    await checkOcticon(page.locator('.ili-catalog .octicon-code').first(), 'code');
+    await checkOcticon(page.locator('.ili-catalog .octicon-graph').first(), 'flowchart');
     await check('.ili-catalog table tbody + tbody', 'border-top-color', border);
   });
 
@@ -108,6 +135,57 @@ for (const scheme of ['light', 'dark'] as const) {
     expect(failures).toEqual([]);
   });
 }
+
+test('Primer keeps INTERLIS icons and the active underline through view changes', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(model + '#diagram');
+  await expect(page.locator('.interlis-title').first()).toBeVisible({ timeout: 30000 });
+  const tabs = page.locator('.ili-head a');
+  const tools = page.locator('.ili-tools');
+  await expect(tabs).toHaveCount(3);
+  for (const [index, name] of ['code', 'flowchart', 'book'].entries()) {
+    await checkOcticon(tabs.nth(index), name);
+  }
+  await checkOcticon(tools.locator('.octicon-list-unordered'), 'list-unordered');
+  await checkOcticon(tools.locator('.octicon-desktop-download'), 'download');
+  const full = tools.locator('[data-action=full]');
+  await checkOcticon(full, 'screen-full');
+  await full.click();
+  await checkOcticon(full, 'screen-normal');
+  await page.keyboard.press('Escape');
+  await checkOcticon(full, 'screen-full');
+
+  // Exercise the viewer's textContent changes without touching the system clipboard.
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async () => {} },
+  }));
+  const share = tools.locator('[data-action=share]');
+  await share.click();
+  await expect(share).toHaveText('Link copied');
+  await checkOcticon(share, 'link');
+  await expect(share).toHaveText('Copy link');
+  await checkOcticon(share, 'link');
+
+  await page.mouse.move(0, 0);
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dark = width === 320;
+    await page.emulateMedia({ colorScheme: dark ? 'dark' : 'light' });
+    for (const view of ['catalog', 'source', 'diagram']) {
+      const link = page.locator('.ili-head a[href="#' + view + '"]');
+      await link.press('Enter');
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect(link).toHaveCSS('font-weight', '600');
+      await expect(link).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(link).toHaveCSS('box-shadow', dark ? /247, 129, 102/ : /253, 140, 115/);
+      expect(await link.evaluate(el => {
+        const bottom = el.closest('.ili-head')!.getBoundingClientRect().bottom;
+        return Math.abs(bottom - el.getBoundingClientRect().bottom);
+      })).toBeLessThan(1);
+      if (width === 320) expect(await link.evaluate(el => getComputedStyle(el, '::before').display)).toBe('none');
+    }
+  }
+});
 
 test(theme + ' keeps the same selected, zoomed and panned diagram', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
@@ -243,6 +321,7 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
     await page.emulateMedia({ colorScheme: width === 1024 || width === 320 ? 'dark' : 'light' });
     await page.goto(repo + '/issues');
     await expect(toggles).toHaveCount(6);
+    if (width === 1440) await checkOcticon(page.locator('.table-issues .octicon-comment').first(), 'comment');
     const border = await page.locator('#search-btn').evaluate(el => getComputedStyle(el).borderColor);
     await expect(page.locator('#search-filter-form input[name=q]')).toHaveCSS('border-color', border);
     if (width >= 768) await expect(page.locator('#navbar-search-input')).toHaveCSS('border-color', border);
@@ -284,6 +363,10 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
   await toggles.filter({ hasText: 'Label' }).click();
   const check = menu.locator('a').filter({ hasText: 'bug' }).locator('.octicon-check');
   await expect(check).toBeVisible();
+  await checkOcticon(check, 'check');
+  await expect(menu.locator('.octicon-check')).toHaveCount(1);
+  const empty = menu.locator('a').filter({ hasText: 'enhancement' }).locator('i.octicon');
+  expect(await empty.evaluate(el => getComputedStyle(el, '::before').maskImage)).toBe('none');
   await expect(check).toHaveCSS('color', 'rgb(145, 152, 161)');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(check).toHaveCSS('color', 'rgb(89, 99, 110)');

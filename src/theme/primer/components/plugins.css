@@ -25,6 +25,72 @@
 /* Adjacent source line links need independent 24px targets. SVG rows
    keep their own geometry and the other skins keep their native rhythm. */
 interlis-viewer .ili-source { --gbm-code-height: var(--base-size-24); }
+
+/* The viewer exposes real fragment links. Keep the active line on the divider. */
+interlis-viewer .ili-head:has(ul.nav-tabs) {
+  padding-block: 0;
+  border-bottom: 0;
+  box-shadow: inset 0 -1px var(--borderColor-default);
+}
+interlis-viewer .ili-head ul.nav.nav-tabs {
+  column-gap: var(--base-size-4);
+}
+interlis-viewer .ili-head ul.nav-tabs::before,
+interlis-viewer .ili-head ul.nav-tabs::after {
+  content: none; /* Bootstrap clearfix */
+}
+interlis-viewer .ili-head ul.nav.nav-tabs a[data-action] {
+  gap: var(--base-size-8);
+  margin: 0;
+  min-height: 46px;
+  color: var(--fgColor-default);
+  background: transparent;
+  border-radius: 0;
+  justify-content: center;
+}
+interlis-viewer .ili-head ul.nav-tabs a[data-action]::before {
+  background-color: var(--fgColor-muted);
+  flex: none;
+}
+interlis-viewer .ili-head ul.nav-tabs li.active a[aria-current="page"] {
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--underlineNav-borderColor-active);
+}
+interlis-viewer .ili-head ul.nav.nav-tabs a[data-action]:hover {
+  background-color: var(--control-transparent-bgColor-hover);
+}
+interlis-viewer .ili-head ul.nav-tabs a[data-action]:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+}
+@container (max-width: 480px) {
+  interlis-viewer .ili-head ul.nav-tabs a[data-action]::before { display: none; }
+}
+/* Wrap longer translations inside the link, keeping all indicators on one line. */
+@container (max-width: 400px) {
+  interlis-viewer .ili-head ul.nav.nav-tabs {
+    display: grid;
+    /* Allow more room for Diagramme UML and Catalogo degli oggetti. */
+    grid-template-columns: minmax(min-content, 1fr) minmax(min-content, 1.3fr) minmax(min-content, 1.6fr);
+    column-gap: 0;
+  }
+  interlis-viewer .ili-head ul.nav.nav-tabs a[data-action] {
+    height: 100%;
+    padding: 6px 2px;
+    font-size: clamp(13px, 5cqi, 14px);
+    text-align: center;
+    overflow-wrap: normal;
+  }
+}
+@supports (mask: none) {
+  interlis-viewer .ili-tools button:is([data-action="share"], [data-action="full"]) > .octicon {
+    display: none;
+  }
+  interlis-viewer .ili-tools button:is([data-action="share"], [data-action="full"])::before {
+    flex: none;
+  }
+}
+
 /* Match the repository navigation when selecting a model tree entry. */
 interlis-viewer .ili-tree .ili-results button[aria-pressed="true"] {
   box-shadow: none;

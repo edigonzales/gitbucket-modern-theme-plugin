@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Octicons and INTERLIS navigation, 2026-12-29
+
+Tested changes based on theme `ab701b5` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.
+
+- `npm run primer:assets` and `npm run primer:check` generated and verified the local assets. The bundle contains 30 distinct Octicons. In infra, Compose validation, the rebuild with `docker compose up -d --build --wait gitbucket` and all 35 checks in `./scripts/smoke-test.sh --primer` passed. The served icons and plugin CSS matched the source files byte for byte.
+- Chromium checked all 144 combinations of Source, UML Diagram and Object Catalogue in German, English, French and Italian at 320, 390, 540, 768, 1024 and 1440 px in light and dark. The active line met the divider, the links stayed on one row and no horizontal page overflow was detected. Separate checks covered keyboard focus, hover, returning from full screen and preserving the selected class after visiting the catalogue.
+- `npm run test:image -- --browser=all --workers=3` passed 33 tests across Chromium, Firefox and WebKit. Three admin writes were skipped on the retained demo. The tests compare the rendered masks with the installed SVGs, check selected and unselected filter entries, and verify icon changes on entering and leaving full screen with Escape. The copy confirmation test stubs clipboard writes so the system clipboard remains unchanged.
+
 ## P3 Primer alignment and filters, 2026-12-29
 
 Tested changes based on theme `d5c19bc` and infra `52b2b05` on the retained GitBucket 4.48.0 demo.
