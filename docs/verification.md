@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer repository pull request list, 2026-12-30
+
+Built the Primer image with infra `33e3711` and the list changes on theme base `6d07a9f`. Inspected civic-data in [light](screenshots/primer/pulls-light.png) and [dark](screenshots/primer/pulls-dark.png) at 1440 px, [mobile light](screenshots/primer/pulls-mobile.png) and [expanded filters](screenshots/primer/pulls-filters.png) at 390 px, and the [empty list](screenshots/primer/pulls-empty.png) at 1024 px. Colour schemes, phone sizes and touch input were emulated.
+
+- `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 40 smoke checks passed. The served theme, pull list and icon CSS matched the checkout.
+- Playwright 1.66.1, `npm run test:image -- --output=/tmp/prindex-full-out` exited 0 with 38 Chromium passes. The disposable admin write test was skipped. `npm run test:image -- --output=/tmp/prindextest1-out --browser=all --workers=3 --grep 'Primer pull list|Primer preserves bulk'` exited 0 with 9 passes across Chromium, Firefox and WebKit. Checked header and checkbox alignment, filtering, bulk selection without submission and guest states. The merge and fallback regression test intercepts browser responses.
+- Confirmed both closed and merged icons with real API responses after closing, reopening and merging a synthetic PR on a separate temporary instance. Removed that instance after verification. The retained repository was unchanged. Tested a second long row in the WebKit DOM and tapped the Assignee menu and backdrop at 320, 390, 768, 1024 and 1440 px without horizontal overflow.
+
 ## P3 Primer pull request Files Changed, 2026-12-30
 
 Built and started the Primer image with infra `2d1832c` and the Files Changed changes on theme base `09e5753`. Inspected the seeded civic-data PR #3 in [light](screenshots/primer/files-light.png), [dark with navigation and options open](screenshots/primer/files-dark.png), [mobile Unified](screenshots/primer/files-mobile.png) and the [inline editor](screenshots/primer/files-review.png). Phone widths and colour schemes were emulated.

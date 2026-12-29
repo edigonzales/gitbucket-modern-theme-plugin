@@ -36,7 +36,13 @@ In [Blame](http://localhost:8080/datenwerkstatt/civic-data/blame/main/README.md)
 
 The P3 Primer plugin loads [history.js](src/theme/primer/source-links/history.js) on [repository](http://localhost:8080/datenwerkstatt/civic-data/commits/main), [file](http://localhost:8080/datenwerkstatt/civic-data/commits/main/README.md) and [pull request](http://localhost:8080/datenwerkstatt/civic-data/pull/3/commits) history pages. It uses the existing day groups and links in the GitBucket 4.48 table. Without the script or when the expected table structure is missing, GitBucket keeps its original view. Only the Commits tab loads the history script within a pull request. It keeps the existing diff links, commit order, authors and check summaries. On narrow screens the three tabs scroll horizontally when needed.
 
-Open the diff via the title or abbreviated SHA. The copy button copies the full SHA with a manual fallback. The code icon opens the tree at that revision. Expand a longer description with the ellipsis button. The [timeline styles](src/theme/primer/components/history.css) move actions below the message and hide the timeline rail up to 767 px. Rebuild with the matching sibling Dockerfile that includes all four script resources in the plugin.
+Open the diff via the title or abbreviated SHA. The copy button copies the full SHA with a manual fallback. The code icon opens the tree at that revision. Expand a longer description with the ellipsis button. The [timeline styles](src/theme/primer/components/history.css) move actions below the message and hide the timeline rail up to 767 px. Rebuild with the matching sibling Dockerfile that includes all script resources in the plugin.
+
+## Pull request list
+
+The [repository list](http://localhost:8080/datenwerkstatt/civic-data/pulls) uses [pulls.js](src/theme/primer/source-links/pulls.js) and [pulls.css](src/theme/primer/components/pulls.css). The status tabs share the table header with GitBucket's filters. Below 750 px of available list width the ellipsis reveals those filters. Selecting rows switches to the original bulk actions. The Issues and dashboard tables keep their existing layout.
+
+GitBucket 4.48 omits the merge outcome from the list markup. A nonempty Closed page makes one read-only request to the local pull request API, using the active tab filters and page. Matching PR numbers get a purple merge or a red closed icon. A neutral closed icon means that the outcome could not be confirmed, for example if the API returned a different page. Open and empty lists require no extra request.
 
 ## Pull request conversation
 
