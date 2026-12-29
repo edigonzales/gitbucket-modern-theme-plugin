@@ -145,3 +145,15 @@ div.head > :is(.pull-right,.pull-left) {
   mask: var(--icon) center / contain no-repeat;
   background: currentColor;
 }
+.skin-blue .sidebar-menu > li.header {
+  color: var(--fgColor-muted);
+  background: transparent;
+  white-space: normal;
+}
+.skin-blue .sidebar-form, .skin-blue .sidebar-form input[type="text"] {
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
+  border-color: var(--borderColor-emphasis);
+}
+.skin-blue .sidebar-form input[type="text"]::placeholder { color: var(--fgColor-muted); }
+div.block { border-color: var(--borderColor-muted); }

@@ -14,7 +14,7 @@
   --gbm-disabled-bg: var(--bgColor-disabled);
   --gbm-disabled-text: var(--fgColor-muted);
   --gbm-code-keyword: var(--prettylights-syntax-keyword);
-  --gbm-code-type: var(--prettylights-syntax-entityTag);
+  --gbm-code-type: var(--prettylights-syntax-entity);
   --gbm-code-string: var(--prettylights-syntax-constant);
   --gbm-code-comment: var(--prettylights-syntax-comment);
   --gbm-code-punctuation: var(--fgColor-muted);
@@ -22,3 +22,6 @@
   --gbm-font-code: var(--fontStack-monospace);
   --gbm-shadow-floating: var(--shadow-floating-medium);
 }
+/* Adjacent source line links need independent 24px targets. SVG rows
+   keep their own geometry and the other skins keep their native rhythm. */
+interlis-viewer .ili-source { --gbm-code-height: var(--base-size-24); }
