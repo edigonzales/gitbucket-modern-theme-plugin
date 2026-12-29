@@ -69,3 +69,27 @@ test('central screens and switching with real navigation', async ({ page }) => {
     }
   }
 });
+
+test('switching during the first UML font measurement still completes layout', async ({ page }) => {
+  let release!: () => void;
+  const resume = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/fonts/OpenMono-Regular.ttf', async (route) => {
+    await resume;
+    await route.continue();
+  });
+  const loading = page.waitForRequest('**/fonts/OpenMono-Regular.ttf', { timeout: 15_000 });
+  try {
+    await page.goto('/__theme/lab.html#baum', { waitUntil: 'domcontentloaded' });
+    await loading;
+    const frame = page.frames()[1];
+    await expect(frame.locator('.ili-status')).toContainText('Compiled');
+    await page.selectOption('#theme', 'Primer');
+    await expect(frame.locator('html')).toHaveCSS('--bgColor-default', '#ffffff');
+  } finally {
+    release();
+  }
+  const frame = await select(page, 'Dark');
+  await expect(frame.locator('.interlis-title').first()).toBeVisible();
+});
