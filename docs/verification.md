@@ -1,5 +1,7 @@
 # Theme verification record
 
+For P2 see [Primer](PRIMER.md) and the [review record](PRIMER_REVIEW.md). This document covers Neutral.
+
 Executed on **2026-12-25** against the real local GitBucket preview; last updated after the brand-blue header change.
 
 ## Source revisions tested

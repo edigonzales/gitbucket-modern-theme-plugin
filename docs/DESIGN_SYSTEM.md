@@ -1,5 +1,7 @@
 # Designsystem für Arbeitsoberflächen
 
+Dieser Leitfaden gilt für Datenwerkstatt Neutral. Für Light, Dark, System und die Anbindung an INTERLIS gilt zusätzlich die separate [Primer-Anleitung](PRIMER.md).
+
 **Fassung 1.0 · Verbindlicher Standard · Helle Oberfläche**
 
 Wer eine Ansicht entwirft, entwickelt oder abnimmt, findet hier die gemeinsamen Regeln für GitBucket, neue Plugins und ein späteres Redmine-Theme. Die fachliche Aufgabe entscheidet über die passende Komponente. Eine Speicheraktion sieht in beiden Anwendungen gleich aus, auch wenn die Anwendungen unterschiedliche CSS-Klassen verwenden.

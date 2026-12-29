@@ -1,5 +1,7 @@
 # GitBucket und Plugins · Umsetzungsleitfaden
 
+Dieser Leitfaden gilt für Datenwerkstatt Neutral. Für Light, Dark, System und die Anbindung an INTERLIS gilt zusätzlich die separate [Primer-Anleitung](PRIMER.md).
+
 **Fassung 1.0 · GitBucket 4.48.0 · Bootstrap 3.4.1 · AdminLTE 2.4.2**
 
 Dieser Leitfaden konkretisiert den [verbindlichen Standard](DESIGN_SYSTEM.md) für das [Theme](../src/theme/modern.css). [Offline-Vorschau](design-system.html) · [Alle Variablen](#variablen) · [Plugin-Beispiel](#plugin) · [Prüfverfahren](#pflege)

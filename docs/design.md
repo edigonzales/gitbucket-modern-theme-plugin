@@ -1,5 +1,7 @@
 # Design notes
 
+For P2 see [Primer](PRIMER.md) and the [review record](PRIMER_REVIEW.md). This document covers Neutral.
+
 See the normative [shared standard](DESIGN_SYSTEM.md), [GitBucket and plugin guide](DESIGN_SYSTEM_GITBUCKET.md) and [offline examples](design-system.html).
 
 ## Reference and scope

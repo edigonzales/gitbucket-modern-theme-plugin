@@ -1,5 +1,7 @@
 # GitBucket Modern Theme — Agent Guide
 
+Choose the variant first. The existing rules below describe Neutral. For Primer follow [PRIMER.md](docs/PRIMER.md), edit src/theme/primer.css and its modules, and run `npm run primer:check`, `npm run test:primer` and `npm run primer:report`. Keep the lab optional. Treat GitHub as a reference and original GitBucket and Neutral as separate regression baselines. Preserve the admin value and committed Neutral screenshots. Run legacy write tests only on a disposable demo copy.
+
 ## Purpose and boundary
 
 This repository owns the independent, CSS-first modern light theme for GitBucket 4.48.0: design tokens, local fonts, design notes and reproducible UI validation. It is loaded live into the sibling `gitbucket-infra` preview through GitBucket's native user-defined CSS. It is not a GitBucket fork and is not a packaged plugin JAR in P0/P1.
@@ -8,7 +10,7 @@ The infra repository owns Docker Compose, the GitBucket runtime, Caddy, volumes,
 
 ## Current implementation
 
-- `src/theme/modern.css` is the single stylesheet and GitBucket entry point. It contains font faces, a `--gbm-` token block, the AdminLTE/Bootstrap shell overrides, components, source/diff views, admin forms and responsive rules. There is no build step.
+- `src/theme/modern.css` is the Neutral stylesheet and default GitBucket entry point. It contains font faces, a `--gbm-` token block, the AdminLTE/Bootstrap shell overrides, components, source/diff views, admin forms and responsive rules. There is no build step.
 - `src/theme/fonts/` contains local Inter Variable 4.1 (normal + italic) and OpenMono Regular and Bold (the old JetBrains file is retained but unused), with their OFL license files. `docs/FONT_PROVENANCE.md` records checksums and sources. No external CDN, remote JS, font service or telemetry is allowed.
 - `docs/design.md` records the applied Datenwerkstatt neutral design system v1.4 and deliberate adaptations. Use Inter Variable for UI and OpenMono for code. See `docs/DESIGN_SYSTEM.md` and `docs/DESIGN_SYSTEM_GITBUCKET.md` for the normative rules.
 - `docs/screenshots/before/` and `docs/screenshots/after/` hold real GitBucket captures, including 1440×900 baseline/themed views plus 1024×768 and 390×844 themed views. `docs/verification.md` records commands, results and open limitations.

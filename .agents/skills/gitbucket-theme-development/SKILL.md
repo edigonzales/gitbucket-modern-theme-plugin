@@ -1,11 +1,15 @@
 ---
 name: gitbucket-theme-development
-description: Develop or modify the GitBucket modern light theme CSS, design tokens, local typography and responsive styling. Use when adding or changing visual styles, selectors, tokens or layout behavior on real GitBucket pages.
+description: Develop or modify the GitBucket Neutral and Primer theme CSS, design tokens, local typography and responsive styling. Use when adding or changing visual styles, selectors, tokens or layout behavior on real GitBucket pages.
 ---
 
 # Theme development workflow
 
 Use this workflow for theme changes. Use `gitbucket-theme-validation` for a full visual or functional test pass after the change.
+
+## Variant selection
+
+Start with docs/PRIMER.md for Primer. Use its semantic tokens directly in src/theme/primer/*.css. Only the plugin adapter maps values to the existing host contract. Check both modes and a live system change against the real GitHub reference. Keep modern.css, the original profile and the offline guide intact. Run npm run primer:check and npm run test:primer. The procedure below applies to Neutral.
 
 ## Procedure
 
@@ -19,7 +23,7 @@ Use this workflow for theme changes. Use `gitbucket-theme-validation` for a full
 
 ## Known implementation notes
 
-- The theme entry point is only `src/theme/modern.css`; keep it that way unless a split has a clear maintenance benefit. There is no build tool.
+- The Neutral entry point is `src/theme/modern.css`; keep it that way unless a split has a clear maintenance benefit. There is no build tool.
 - GitBucket's `.btn-success` is its primary action class: it maps to the slate-blue action tokens, while `.label-success` stays a success status. `.label-*` status colours must re-assert their light role palette because AdminLTE uses `!important` for white-on-colour defaults.
 - The 56 px header uses the subtle light grey surface, dark branding, a white search field and blue focus indicators. The 232 px sidebar moves off canvas below 768 px. Active sidebar links have a separate bar and active tabs have a 2 px underline. Use the shared selection fill. Keep shadows for floating elements.
 - The unquoted import matters: a quoted import in `userDefinedCss` is HTML-escaped in the inline style. Do not "fix" this by editing GitBucket templates; the infra initializer writes the valid unquoted form and keeps the native admin toggle usable.

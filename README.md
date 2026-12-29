@@ -1,5 +1,7 @@
 # GitBucket Modern Theme
 
+Use the P2 checkouts side by side for [Primer Light, Dark and System](docs/PRIMER.md). Open the [comparison](http://localhost:8080/__theme/lab.html#repo) or [Baum.ili](http://localhost:8080/__theme/lab.html#baum), select Primer and choose the mode. Reset returns to Neutral. See the [review](docs/PRIMER_REVIEW.md) and run `npm run primer:report` for the local screenshot comparison. The sections below describe the original Neutral workflow.
+
 A standalone, CSS-first light theme for [GitBucket 4.48.0](https://github.com/gitbucket/gitbucket/releases/tag/4.48.0). It gives GitBucket a calm, modern developer-tool surface based on the Datenwerkstatt neutral design system: a light grey header, white sidebar and working surfaces, a dark GitBucket logo, subtle slate-blue actions, clear focus states and locally hosted Inter Variable typography.
 
 The theme is independent of the GitBucket source tree. It is loaded live through the sibling [gitbucket-infra](https://github.com/edigonzales/gitbucket-infra) development environment; no fork, WAR patch or plugin build is required. A packaged plugin JAR is deliberately out of scope for this phase.

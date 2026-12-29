@@ -7,6 +7,10 @@ description: Validate the GitBucket modern theme in a real running installation 
 
 Use this workflow for visual and functional verification. Use `gitbucket-theme-development` to make the CSS change; a stylesheet read-through is not validation.
 
+## Variant selection
+
+For Primer use docs/PRIMER.md, npm run primer:check, npm run test:primer and npm run primer:report on the seeded 8080 stack. Include WebKit and inspect all nine real views. Keep separate contexts for Original on 8081. Compare GitHub visually, check regression against the same local mode and browser. Do not accept changed baselines automatically. The Neutral suite below writes server settings and captures. Use an isolated demo volume and working copy.
+
 ## Current reproduced setup
 
 - Start the real preview in the sibling infra repository: `docker compose up -d --build`, then `./scripts/seed.sh`. The preview is `http://localhost:8080/` by default. Synthetic demo user `mira` / `demo-user-password`; admin `root` / `root` (local demo only). Do not add those credentials to tracked files beyond the documented README defaults.
