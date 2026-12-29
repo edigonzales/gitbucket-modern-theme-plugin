@@ -65,6 +65,7 @@ const tab = action => 'interlis-viewer .ili-head a[data-action="' + action + '"]
 const detail = glyph => 'interlis-viewer .ili-detail-links .octicon-' + glyph;
 addIcon('code', ['.menu-icon.octicon-code', tab('source'), detail('code')]);
 addIcon('flowchart', [tab('diagram'), detail('graph')]);
+addIcon('arrow-down-right', 'interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]');
 addIcon('book', ['.menu-icon.octicon-book', tab('catalog'), detail('book')]);
 addIcon('list-unordered', 'interlis-viewer .ili-tools .octicon-list-unordered');
 addIcon('link', 'interlis-viewer .ili-tools button[data-action="share"]');

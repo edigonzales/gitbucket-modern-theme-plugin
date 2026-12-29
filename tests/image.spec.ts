@@ -580,3 +580,44 @@ test('Primer UML keeps labels clear, edges clickable and exports independent of 
     expect(svg).not.toMatch(/ili-class-header|ili-member-type|interlis-edge-hit|\bselected\b/);
   }
 });
+
+test('Primer catalogue adapts each table and links the current entry to source and UML', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(model + '#catalog');
+  const catalogue = page.locator('.ili-catalog');
+  const tree = catalogue.locator('section[data-name$=".Baum"]');
+  const roles = catalogue.locator('section[data-name$=".BaumKontrolle"]');
+  const heading = tree.locator('.ili-catalog-head');
+  await expect(heading.locator('.ili-kind-name')).toHaveText('Class', { timeout: 30000 });
+  await expect(heading.locator('.ili-kind-name')).toBeVisible();
+  await expect(heading.locator('h2')).toHaveCSS('font-size', '20px');
+  await expect(roles.locator('.ili-kind-name')).toHaveText('Association');
+  await checkOcticon(heading.locator('.octicon-code'), 'code');
+  await checkOcticon(heading.locator('.octicon-graph'), 'flowchart');
+  await checkOcticon(tree.locator('th[scope=rowgroup]'), 'arrow-down-right');
+  const type = tree.locator('td[data-column=type]').first();
+  const count = tree.locator('td[data-column=count]').first();
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(tree.locator('th[scope=row]').first()).toHaveCSS('font-weight', '600');
+    await expect(type).toHaveCSS('color', colorScheme === 'dark' ? 'rgb(145, 152, 161)' : 'rgb(89, 99, 110)');
+    await expect(count).toHaveCSS('text-align', 'right');
+    await expect(tree.locator('.ili-constraints')).toHaveCSS('background-color',
+      colorScheme === 'dark' ? 'rgb(21, 27, 35)' : 'rgb(246, 248, 250)');
+    for (const width of [390, 320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      // The role table is shorter and still fits when attributes need labels.
+      await expect(type.locator('.ili-column')).toBeVisible({ visible: width === 320 });
+      await expect(roles.locator('.ili-column').first()).toBeHidden();
+      await expect.poll(() => catalogue.evaluate(el => [el, ...el.querySelectorAll('.ili-table')]
+        .every(box => box.scrollWidth <= box.clientWidth))).toBe(true);
+    }
+  }
+  await tree.locator('th[scope=rowgroup] button').click();
+  await expect(catalogue.locator('section[data-name$=".Objekt"] h2')).toBeFocused();
+  await heading.locator('[data-action=jump]').click();
+  await expect(page.locator('.ili-source .ili-mark')).toContainText('CLASS Baum');
+  await page.locator('.ili-head a[href="#catalog"]').click();
+  await heading.locator('[data-action=diagram]').click();
+  await expect(page.locator('.ili-detail h3')).toHaveText('Baum');
+});

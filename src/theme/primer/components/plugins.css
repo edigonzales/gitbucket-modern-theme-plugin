@@ -176,6 +176,114 @@ interlis-viewer .ili-stage .ili-detail .ili-detail-head ~ h4 {
   font-weight: 600;
   color: var(--fgColor-default);
 }
+/* Object catalogue. Keep the inspector and model tree glyphs independent. */
+interlis-viewer .ili-catalog-head .ili-kind {
+  display: none;
+}
+interlis-viewer .ili-stage .ili-catalog .ili-catalog-head h2 {
+  display: inline;
+  vertical-align: middle;
+  margin-right: var(--base-size-8);
+  font-size: 20px;
+  line-height: 26px;
+}
+interlis-viewer .ili-stage .ili-catalog [data-kind="MODEL"] h2 {
+  font-size: 24px;
+  line-height: 30px;
+}
+interlis-viewer .ili-catalog .ili-catalog-head .ili-kind-name {
+  display: inline-block;
+  padding-inline: 7px;
+  border: var(--border-default);
+  border-radius: var(--borderRadius-full);
+  color: var(--fgColor-muted);
+  font: 500 12px/18px var(--fontStack-sansSerif);
+  vertical-align: middle;
+}
+interlis-viewer .ili-stage .ili-catalog .ili-catalog-head small {
+  margin-top: 2px;
+  font-size: 12px;
+}
+interlis-viewer .ili-catalog-head .ili-detail-links {
+  gap: var(--base-size-4);
+}
+interlis-viewer .ili-catalog-head .ili-detail-links button {
+  padding-inline: var(--base-size-8);
+  min-height: 28px;
+  border-radius: var(--borderRadius-default);
+  color: var(--fgColor-default);
+  font: 500 13px/20px var(--fontStack-sansSerif);
+}
+interlis-viewer .ili-catalog-head .ili-detail-links button .octicon {
+  color: var(--fgColor-muted);
+}
+interlis-viewer .ili-catalog-head .ili-detail-links button:hover {
+  background: var(--control-transparent-bgColor-hover);
+  text-decoration: none;
+}
+interlis-viewer .ili-catalog .ili-detail-links button:focus-visible,
+interlis-viewer .ili-catalog button.ili-ref:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -1px;
+}
+interlis-viewer .ili-stage .ili-catalog .ili-relations {
+  gap: var(--base-size-4) var(--base-size-16);
+}
+interlis-viewer .ili-stage .ili-catalog h4 {
+  font-size: 14px;
+}
+interlis-viewer .ili-stage .ili-catalog code.ili-constraints {
+  width: 100%;
+  padding: var(--base-size-8) var(--base-size-12);
+  border-radius: var(--borderRadius-default);
+  background: var(--bgColor-muted);
+}
+@container (width > 460px) {
+  interlis-viewer .ili-catalog .ili-relations dt { min-width: 92px; }
+}
+@container (max-width: 460px) {
+  interlis-viewer .ili-catalog .ili-catalog-head { flex-direction: column; }
+  interlis-viewer .ili-catalog .ili-catalog-head .ili-detail-links {
+    margin-inline-start: calc(-1 * var(--base-size-8));
+  }
+}
+interlis-viewer .ili-catalog .ili-table table.table tr > th[scope="row"],
+interlis-viewer .ili-catalog .ili-table table.table tr > th[scope="col"] {
+  font-weight: 600;
+}
+interlis-viewer .ili-catalog .ili-table table.table tr > th[scope="rowgroup"] {
+  font-weight: 400;
+}
+interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]::before {
+  margin-inline-end: var(--base-size-4);
+  vertical-align: -3px;
+}
+interlis-viewer .ili-catalog .ili-table table.table tr > td:is([data-column="type"], [data-column="count"]) {
+  color: var(--fgColor-muted);
+  font-variant-numeric: tabular-nums;
+}
+interlis-viewer .ili-catalog .ili-table:not(.ili-stacked) table.table tr > [data-column="count"] {
+  text-align: right;
+}
+@container (width > 460px) {
+  interlis-viewer .ili-catalog .ili-table table.table tr > th:is([scope="col"], [scope="rowgroup"]) {
+    font-size: 13px;
+  }
+  interlis-viewer .ili-catalog .ili-table table.table tr > td:is([data-column="type"], [data-column="count"]) {
+    font: 13px/20px var(--fontStack-monospace);
+  }
+  interlis-viewer .ili-catalog .ili-table:not(.ili-stacked) table.table tr > [data-column="count"] {
+    width: 16%;
+  }
+}
+@container (max-width: 460px) {
+  interlis-viewer .ili-catalog .ili-table:not(.ili-stacked) table.table tr > th {
+    font-weight: 500;
+  }
+  interlis-viewer .ili-catalog .ili-stacked table.table tr > th[scope="row"] {
+    font-size: 13px;
+  }
+}
 interlis-viewer .ili-catalog .ili-table {
   border: var(--border-default);
   border-radius: var(--borderRadius-default);

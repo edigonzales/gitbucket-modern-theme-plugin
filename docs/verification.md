@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 INTERLIS object catalogue, 2026-12-29
+
+Tested the Primer changes based on `8279eed` with viewer `e685dc6` and infra `52b2b05` in the retained 8080 demo. The installed JAR and settings were backed up first. The running JAR matched the build, the settings checksum stayed unchanged and the served plugin and Octicon styles matched the checkout. The original service on 8081 remained untouched.
+
+- Viewer `tests/verify.sh` passed, including the wide four-column standalone fixture. The 320 px Italian test caught a clipped header extending 4 px beyond the catalogue. Constraining its hidden box fixed the overflow. Compose validation, image rebuild, `npm run primer:check` and all 35 Primer runtime checks passed.
+- `npm run test:image` passed 17 Chromium tests (exit 0). The disposable-only admin settings write was skipped. `npm run test:image -- --browser=all --workers=3 --grep "Primer catalogue"` passed in Chromium, Firefox and WebKit (exit 0). It checks the labels and icons, both palettes, table layout and links to the superclass, highlighted source and selected UML class.
+- Reviewed live Baum.ili captures in both modes at 1440, 390 and 320 px including the expanded model tree in German. Additional width checks in all three engines with de, en, fr and it at 320, 360, 375, 390, 420, 540, 768, 1024 and 1440 px found no horizontal overflow. At 320 px the attribute tables stacked while the role table kept its columns. Phone widths were emulated. No physical phone was tested.
+
 ## P3 INTERLIS UML diagram, 2026-12-29
 
 Verified the Primer changes based on `2f23961` with viewer `1142f3b` and infra `52b2b05` on the retained demo. The new JAR matched the installed file, the settings checksum stayed unchanged and the server returned the exact viewer adapter CSS. The original service on 8081 was untouched.
