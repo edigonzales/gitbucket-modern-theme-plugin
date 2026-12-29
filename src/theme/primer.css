@@ -1,0 +1,16 @@
+@import url(./vendor/primer/tokens.css);
+@import url(./primer/plugins.css);
+
+:root {
+  font-size: 100%;
+  color-scheme: light;
+}
+:root[data-color-mode="dark"] { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root[data-color-mode="auto"] { color-scheme: dark; }
+}
+body {
+  color: var(--fgColor-default);
+  background: var(--bgColor-default);
+  font: var(--text-body-shorthand-medium);
+}

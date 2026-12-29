@@ -1,0 +1,24 @@
+/* Adapt the existing plugin contract only inside the two Light DOM hosts. */
+:where(interlis-viewer, interlis-admin) {
+  --gbm-surface: var(--bgColor-default);
+  --gbm-surface-subtle: var(--bgColor-muted);
+  --gbm-text: var(--fgColor-default);
+  --gbm-text-secondary: var(--fgColor-muted);
+  --gbm-border-subtle: var(--borderColor-default);
+  --gbm-border-control: var(--borderColor-emphasis);
+  --gbm-selection-fg: var(--fgColor-accent);
+  --gbm-selection-bg: var(--bgColor-accent-muted);
+  --gbm-focus-ring: var(--focus-outline-color);
+  --gbm-warning-fg: var(--fgColor-attention);
+  --gbm-error-fg: var(--fgColor-danger);
+  --gbm-disabled-bg: var(--bgColor-disabled);
+  --gbm-disabled-text: var(--fgColor-muted);
+  --gbm-code-keyword: var(--prettylights-syntax-keyword);
+  --gbm-code-type: var(--prettylights-syntax-entityTag);
+  --gbm-code-string: var(--prettylights-syntax-constant);
+  --gbm-code-comment: var(--prettylights-syntax-comment);
+  --gbm-code-punctuation: var(--fgColor-muted);
+  --gbm-font-ui: var(--fontStack-sansSerif);
+  --gbm-font-code: var(--fontStack-monospace);
+  --gbm-shadow-floating: var(--shadow-floating-medium);
+}
