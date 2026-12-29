@@ -24,11 +24,13 @@ Each folder is independent and uses relative URLs. GitBucket serves the selected
 
 ## Source files
 
-Primer uses the same 12 px monospace text, 20 px line height and 16 px gap after line numbers for regular files and INTERLIS. When a coarse pointer is available, both views keep 24 px line targets, including on touch laptops. Diff and Blame retain their own row heights.
+Primer uses 12 px monospace text and 20 px line height in regular files, INTERLIS source, Unified and Split diffs and Blame. When a coarse pointer is available, line height increases to 24 px, including on touch laptops. Unified keeps two sticky 48 px number columns. Split uses 44 px per side and wraps long lines.
 
 On the [SQL fixture](http://localhost:8080/mira/sql-katas/blob/main/queries/running_totals.sql#L3-L5) click a line number or focus it and press Enter. Shift-click another line to select a range in either direction. Copy link uses GitBucket’s own commit URL and preserves the selected range, as does the native `y` shortcut. Without clipboard access the button displays the URL for manual copying.
 
-The [Primer source links hook](src/theme/primer/source-links/) is built into the P3 image. It augments ordinary Prettify files after line numbering is ready. Blame keeps its own line geometry. Search results, rendered Markdown and INTERLIS retain their own controls. The shared [source styles](src/theme/primer/components/source.css) keep line numbers visible when scrolling horizontally. The CSS-only P2 lab does not load this hook.
+The [Primer source links hook](src/theme/primer/source-links/) is built into the P3 image. It augments Prettify files after line numbering is ready. Search results, rendered Markdown and the INTERLIS viewer retain their own controls. The shared [source styles](src/theme/primer/components/source.css) keep line numbers visible when scrolling horizontally. The CSS-only P2 lab does not load this hook.
+
+In [Blame](http://localhost:8080/datenwerkstatt/civic-data/blame/main/README.md), the hook reads GitBucket's commit boundaries once and passes the line counts to CSS. A single-line range reserves 36 px for its two caption lines. At widths up to 767 px each caption sits above its code and remains visible while scrolling horizontally. Commit hashes, previous revisions and age indicators come from GitBucket.
 
 ## INTERLIS viewer
 

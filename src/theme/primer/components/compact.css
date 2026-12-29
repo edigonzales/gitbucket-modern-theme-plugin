@@ -74,6 +74,15 @@
   .form-control, textarea.form-control { font-size: 1rem; }
   div.markdown-body h1 { font-size: 1.5em; }
   table.diff-outside th.box-header { padding: 8px; }
+  table.diff-outside th.box-header:has(> .file-hash) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--base-size-4);
+    padding-block: var(--base-size-4);
+    & > .file-hash { flex: 1; min-width: 0; }
+    & > .pull-right { order: 1; flex: 1 0 100%; margin-bottom: 0; }
+  }
   .tab-content .pull-right:has(#btn-unified), .tab-content .pull-right:has(+ #btn-unified) {
     float: none !important;
   }

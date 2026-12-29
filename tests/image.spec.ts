@@ -109,8 +109,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goto(repo + '/new/main');
     await check('label.radio input[name="newBranch"] ~ span strong[style]', 'color', accent);
     await page.goto(model.replace('/blob/', '/blame/'));
-    await check('.blame-info.blame-last', 'background-color', surface);
-    await check('pre.prettyprint ol.linenums li', 'border-left-color', border);
+    await check('.gbp-blame-ready .blame-info.blame-last', 'background-color',
+      dark ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+    await check('pre.prettyprint ol.linenums li', 'border-left-width', '0px');
     await page.goto(model + '#catalog');
     await checkOcticon(page.locator('.ili-catalog .octicon-code').first(), 'code');
     await checkOcticon(page.locator('.ili-catalog .octicon-graph').first(), 'flowchart');
@@ -666,15 +667,21 @@ async function checkSourceLine(link: Locator, height: number, width: number) {
 test.describe('Primer touch source', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
-  test('keeps taller line links in both viewers', async ({ page }) => {
+  test('keeps taller line links in both viewers and Blame', async ({ page }) => {
     test.skip(!primer);
-    for (const url of [sqlFile, model + '#source']) {
+    for (const url of [sqlFile, model + '#source', repo + '/blame/main/README.md']) {
       await page.goto(url);
       const link = page.locator('pre #L3 > a');
       await checkSourceLine(link, 24, 52);
       await link.tap();
       await expect(page).toHaveURL(/#L3$/);
     }
+  });
+
+  test('keeps 24px rows for touch reviews', async ({ page }) => {
+    test.skip(!primer);
+    await page.goto(repo + '/pull/3/files');
+    await expect(page.locator('.diffText td.body').first()).toHaveCSS('line-height', '24px');
   });
 });
 
@@ -812,7 +819,8 @@ test('Primer regular source uses sticky links and shares the selected commit ran
   await expect(code.locator('.highlight')).toHaveCount(6);
   await page.locator('.blame-action').click();
   await expect(page.locator('.blame-info').first()).toBeVisible();
-  await expect(line(4)).toBeHidden();
+  await checkSourceLine(line(4), 20, 61);
+  await expect(code.locator('.highlight')).toHaveCount(6);
   await expect(copy).toBeHidden();
   await page.locator('.blame-action').click();
   await expect(line(4)).toBeVisible();
@@ -874,6 +882,57 @@ test('Primer select chevrons leave room for the text and preserve keyboard selec
   }
 });
 
+test('Primer Blame aligns consecutive single-line commits after reflow', async ({ page }) => {
+  test.skip(!primer);
+  // Reuse the two real commits, alternating the first lines and the last line.
+  await page.route(url => url.pathname.includes('/get-blame/') && url.pathname.endsWith('/README.md'), async route => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const [first, second] = data.blame;
+    const lines = [...first.lines, ...second.lines];
+    second.lines = [1, 3, lines.length - 1];
+    first.lines = lines.filter(line => !second.lines.includes(line));
+    await route.fulfill({ response, json: data });
+  });
+  await page.goto(repo + '/blame/main/README.md');
+  const panel = page.locator('.gbp-blame-ready');
+  const commits = panel.locator('.blame-info');
+  await expect(commits).toHaveCount(6);
+  await expect(commits.first().locator('img')).toHaveCSS('width', '20px');
+  await expect(commits.first().locator('.blame-commit-title')).toHaveCSS('white-space', 'nowrap');
+  for (const width of [1440, 390, 1024]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect.poll(() => panel.evaluate(el => {
+      const starts = [...el.querySelectorAll('li.blame-sep')];
+      const bottom = el.querySelector('ol.linenums')!.getBoundingClientRect().bottom;
+      return [...el.querySelectorAll('.blame-info')].every((commit, i) => {
+        const box = commit.getBoundingClientRect();
+        const line = starts[i].getBoundingClientRect();
+        if (innerWidth < 768) return Math.abs(box.bottom - line.top) < 1 && line.height === 20;
+        const end = starts[i + 1]?.getBoundingClientRect().top ?? bottom;
+        return Math.abs(line.top - box.top) < 1 &&
+          Math.abs(end - box.bottom) < 1 && box.height >= 36;
+      }) && document.documentElement.scrollWidth <= innerWidth;
+    })).toBe(true);
+  }
+  await panel.locator('#L3 > a').click();
+  await expect(page).toHaveURL(/#L3$/);
+});
+
+test('Primer diff opens a review without covering neighbouring lines', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/pull/3/files');
+  const line = page.locator('.diffText td.insert:has(.add-comment)').first();
+  await line.hover();
+  const add = line.locator('.add-comment');
+  await expect(add).toHaveCSS('height', '20px');
+  await add.hover();
+  expect((await add.boundingBox())!.y).toBeCloseTo((await line.boundingBox())!.y, 0);
+  await add.click();
+  await expect(page.locator('.inline-comment-form textarea').first()).toBeVisible();
+});
+
 test('Primer diff keeps Unified gutters visible and Split columns balanced', async ({ page }) => {
   test.skip(!primer);
   await page.goto(repo + '/pull/3/files');
@@ -881,8 +940,10 @@ test('Primer diff keeps Unified gutters visible and Split columns balanced', asy
   await expect(diff.locator('td.insert').first()).toBeVisible();
   await page.locator('#btn-unified').click();
   const row = diff.locator('table.inlinediff tr:has(td.insert)').first();
-  await expect(row.locator('td.body')).toHaveCSS('line-height', '24px');
+  await expect(row.locator('td.body')).toHaveCSS('line-height', '20px');
+  await expect(row.locator('td.body')).toHaveCSS('font-size', '12px');
   const line = row.locator('th.newline');
+  await expect(line).toHaveCSS('width', '48px');
   await line.click();
   await expect(row).toHaveClass(/highlight/);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -894,6 +955,8 @@ test('Primer diff keeps Unified gutters visible and Split columns balanced', asy
   await page.locator('#btn-split').click();
   const split = page.locator('.diffText table.diff:not(.inlinediff)');
   await expect(split.first()).toBeVisible();
+  await expect(split.first().locator('th.oldline').first()).toHaveCSS('width', '44px');
+  await expect(split.first().locator('td.body').first()).toHaveCSS('line-height', '20px');
   for (const table of await split.all()) {
     const cells = table.locator('tr:has(td.insert)').first().locator('td.body');
     if (await cells.count() === 0) continue;

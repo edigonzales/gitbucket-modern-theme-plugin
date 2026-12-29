@@ -227,16 +227,6 @@ pre.prettyprint ol.linenums > li {
   list-style-type: gbp-line-number;
   border-left-color: var(--borderColor-default);
 }
-.blame-container pre.prettyprint ol.linenums li.blame-sep { border-top-color: var(--borderColor-default); }
-/* Leave the right border to GitBucket's commit age scale. */
-.blame .blame-info, .blame .blame-info.blame-last {
-  background: var(--bgColor-muted);
-  box-shadow: inset 0 0 0 1px var(--borderColor-default);
-}
-.blame .blame-info:hover {
-  background: var(--bgColor-default);
-  box-shadow: inset 0 0 0 1px var(--borderColor-emphasis);
-}
 pre.prettyprint ol.linenums > li::marker { color: var(--fgColor-muted); }
 pre.prettyprint span.highlight { background: var(--bgColor-attention-muted); color: var(--fgColor-default); }
 pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--gbp-line-highlight); }
@@ -248,7 +238,7 @@ pre.prettyprint li:is(:target,.highlight,.highlight-dark) { background: var(--gb
 :is(pre.prettyprint, table.diff) :is(.com,.pun,.opn,.clo) { color: var(--prettylights-syntax-comment); }
 
 table.diff-outside { table-layout: fixed; width: 100%; }
-table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; vertical-align: middle; }
+table.diff-outside th.box-header { padding: var(--base-size-4) var(--base-size-12); overflow-wrap: anywhere; vertical-align: middle; }
 /* GitBucket uses #diffText for editor previews and .diffText in reviews. */
 :is(.diffText, #diffText) {
   --gbp-diff-gutter: var(--base-size-48);
@@ -265,13 +255,14 @@ table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; 
 
   /* Inline review forms use their own layout and typography. */
   & > tbody > tr:not(.not-diff) > :is(td,th) {
-    font: 400 var(--text-codeBlock-size)/var(--base-size-24) var(--fontStack-monospace);
+    font: 400 var(--gbp-source-size)/var(--gbp-source-height) var(--fontStack-monospace);
     border: 0;
     color: var(--fgColor-default);
     background: var(--bgColor-default);
     padding: 0 var(--base-size-8);
     vertical-align: top;
   }
+  & > tbody > tr:not(.not-diff) > .skip { padding-block: var(--base-size-2); }
   & > tbody > tr > th:not(.skip) {
     box-sizing: border-box;
     width: var(--gbp-diff-gutter);
@@ -298,14 +289,15 @@ table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; 
   & td.body.insert ins { background: var(--diffBlob-additionWord-bgColor); }
   & td.body.delete del { background: var(--diffBlob-deletionWord-bgColor); }
   & td.body .add-comment {
+    top: 0;
     left: 0;
     z-index: auto;
     background: var(--bgColor-accent-emphasis);
     color: var(--fgColor-onEmphasis);
     border: 0;
     padding: 0;
-    width: var(--base-size-24);
-    line-height: var(--base-size-24);
+    width: var(--gbp-source-height);
+    line-height: var(--gbp-source-height);
     text-align: center;
   }
   & th.insert { --gbp-num-bg: var(--diffBlob-additionNum-bgColor); }
@@ -330,6 +322,7 @@ table.diff-outside th.box-header { padding: 10px 16px; overflow-wrap: anywhere; 
   /* Split can start with a spanning skip row. Let the browser reserve the
      gutters first and divide the remaining space evenly between both sides. */
   &:not(.inlinediff) {
+    --gbp-diff-gutter: var(--base-size-44);
     min-width: 40rem;
     & td.body {
       width: 50%;

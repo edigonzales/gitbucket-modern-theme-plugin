@@ -1,13 +1,44 @@
-// GitBucket 4.48 renders regular files with Prettify. Keep its syntax spans,
-// line IDs, history stack and Blame UI. Renderers and search have other DOMs.
+// Use Prettify's line IDs for regular files and direct Blame views. Leave
+// rendered documents, the INTERLIS viewer and search excerpts alone.
 (() => {
-  const pre = document.querySelector('.box-content-bottom > pre.prettyprint.blob.no-renderable');
+  const pre = document.querySelector('.box-content-bottom > pre.prettyprint.blob');
   const shortcut = document.querySelector('.head a[data-hotkey="y"]');
-  if (!pre || !shortcut) return;
+  const isBlame = () => /^\/[^/]+\/[^/]+\/blame\//.test(location.pathname);
+  if (!pre || !shortcut || (!pre.matches('.no-renderable') && !isBlame())) return;
   const panel = pre.parentElement;
   const group = panel.previousElementSibling?.querySelector('.btn-group.pull-right');
   const blame = group?.querySelector('.blame-action');
   if (!blame) return;
+
+  // GitBucket inserts one absolutely positioned block per range in a single
+  // callback. Store line counts instead of pixel offsets so reflow and touch
+  // spacing cannot move a commit away from its lines. This includes README Blame.
+  const ranges = new MutationObserver(alignBlame);
+  ranges.observe(panel, { childList: true });
+  alignBlame();
+
+  function alignBlame() {
+    const column = panel.querySelector('.blame');
+    if (!column) return;
+    ranges.disconnect();
+    const commits = column.querySelectorAll('.blame-info');
+    if (!commits.length) {
+      ranges.observe(column, { childList: true });
+      return;
+    }
+    const starts = Array.from(pre.querySelectorAll('li.blame-sep'), row => Number(row.id.slice(1)));
+    starts.push(pre.querySelector('ol.linenums').childElementCount + 1);
+    if (starts.length !== commits.length + 1 || starts[0] !== 1 ||
+        !starts.every((line, i) => !i || line > starts[i - 1])) return;
+    commits.forEach((commit, i) => {
+      commit.style.setProperty('--gbp-lines', starts[i + 1] - starts[i]);
+      // On phones each preceding caption occupies one additional grid row.
+      commit.style.setProperty('--gbp-start', starts[i] + i);
+      const title = commit.querySelector('.blame-commit-title');
+      if (title) title.title = title.textContent;
+    });
+    panel.classList.add('gbp-blame-ready');
+  }
 
   // The plugin hook runs in the page footer. GitBucket adds its mouse overlay
   // once Prettify is ready, sometimes asynchronously after window.load.
@@ -104,8 +135,7 @@
       blame.hash = commit.hash;
     }, true);
     window.addEventListener('popstate', () => {
-      const isBlame = /^\/[^/]+\/[^/]+\/blame\//.test(location.pathname);
-      if (isBlame !== panel.classList.contains('blame-container')) location.reload();
+      if (isBlame() !== panel.classList.contains('blame-container')) location.reload();
     });
     window.addEventListener('hashchange', restore);
     restore();
