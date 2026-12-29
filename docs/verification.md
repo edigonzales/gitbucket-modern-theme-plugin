@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 Primer commit history, 2026-12-29
+
+Built the theme from `d9d07cb` plus the history change with infra `b875918`. The P3 image includes the history script as a private plugin resource. Checked the [desktop repository](screenshots/primer/history-repository-light.png) and [mobile file history](screenshots/primer/history-file-dark.png) against the seeded local instance. The same pages were captured in both modes. Phone widths were emulated.
+
+- `npm run primer:check`, Compose build, health check and `./scripts/smoke-test.sh --primer` passed (37 checks). The deployed history stylesheet matched the checkout.
+- Playwright 1.66.1, `npm run test:image` passed 29 tests and skipped the disposable admin write. One assertion compared absolute and relative URL strings. After comparing resolved links, `npm run test:image -- --last-failed` passed the remaining test. For the responsive check, sample both vertical positions in one layout pass to avoid comparing different animation frames during resize.
+- On the final image, `npm run test:image -- --browser=all --workers=3 --grep 'Primer history'` passed all six cases in Chromium, Firefox and WebKit (exit 0).
+- Checked desktop, tablet and phone layouts at 1440, 1024, 390 and 320 px. A browser-only response variation exercised multiple commits on one day, long messages, existing issue references, a signature badge and a pending check. The copy test captured the full SHA using a clipboard stub. Separately verified the manual copy prompt, timestamp tooltip, unchanged pull request tab and native table fallback in Chromium.
+
 ## P3 borders and field spacing, 2026-12-29
 
 Checked Primer based on `c17b032` with infra `350342a` and viewer `e906b68`. Inspected computed border boxes and inset shadows in 46 page and interaction states, including repository settings, editor, search, administration, reviews and INTERLIS. Audited wrapped controls at 320, 390 and 820 px. An apparent collision between the open author filter and the underlying table was occluded by the menu. Focus, active tab indicators and Blame's age scale were intentionally preserved.

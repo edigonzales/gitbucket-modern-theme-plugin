@@ -9,7 +9,7 @@ import scala.jdk.javaapi.CollectionConverters;
 public final class Plugin extends gitbucket.core.plugin.Plugin {
     public String pluginId() { return "source-links"; }
     public String pluginName() { return "Source links"; }
-    public String description() { return "Select and share lines in regular source files."; }
+    public String description() { return "Share source lines and browse commit history."; }
 
     private static <T> Seq<T> single(T value) {
         return CollectionConverters.asScala(java.util.List.of(value)).toList();
@@ -18,11 +18,18 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
     public Seq<Version> versions() { return single(new Version("1.0.0")); }
 
     @Override public Seq<Tuple2<String, String>> javaScripts() {
-        try (var input = Plugin.class.getResourceAsStream("/source-links.js")) {
-            String script = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            return single(new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script));
+        return CollectionConverters.asScala(java.util.List.of(
+            new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
+            new Tuple2<>("/[^/]+/[^/]+/commits/.+", script("history.js"))
+        )).toList();
+    }
+
+    private static String script(String name) {
+        try (var input = Plugin.class.getResourceAsStream("/" + name)) {
+            if (input == null) throw new IllegalStateException("Missing " + name);
+            return new String(input.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            throw new IllegalStateException("Could not load source links", e);
+            throw new IllegalStateException("Could not load " + name, e);
         }
     }
 }

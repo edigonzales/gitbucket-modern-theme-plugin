@@ -47,13 +47,15 @@ addIcon('release', '.sidebar-menu a[href$="/releases"] > .menu-icon.octicon-tag'
 addIcon('file-directory-fill', '.file-icon .octicon-file-directory');
 addIcon('file', ['.file-icon .octicon-file-text', '#readme .octicon-file']);
 addIcon('repo', ['.head .octicon-repo', '.menu-icon.octicon-repo', '.sidebar-menu .repo-link .octicon-repo']);
-addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy']);
+addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy', '.gbp-copy-sha:not(.gbp-copied)']);
 addIcon('desktop-download', '#repository-clone-url .octicon-desktop-download');
 addIcon('comment', '.table-issues .octicon-comment');
+addIcon('git-commit', '.gbp-day > h3');
+addIcon('ellipsis', '.gbp-expand');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', ['.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied']);
+addIcon('check', ['.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', '.gbp-copy-sha.gbp-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');
@@ -63,7 +65,7 @@ addIcon('history', '.btn .octicon-history');
 // Use the buttons themselves for actions whose textContent changes at runtime.
 const tab = action => 'interlis-viewer .ili-head a[data-action="' + action + '"]';
 const detail = glyph => 'interlis-viewer .ili-detail-links .octicon-' + glyph;
-addIcon('code', ['.menu-icon.octicon-code', tab('source'), detail('code')]);
+addIcon('code', ['.menu-icon.octicon-code', tab('source'), detail('code'), '.gbp-browse']);
 addIcon('flowchart', [tab('diagram'), detail('graph')]);
 addIcon('arrow-down-right', 'interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]');
 addIcon('book', ['.menu-icon.octicon-book', tab('catalog'), detail('book')]);

@@ -1,0 +1,122 @@
+// Repository and file history share the same 4.48 template. Validate the
+// complete table before moving any links, tooltips or status widgets.
+(() => {
+  const table = document.querySelector('.head + table.table-bordered');
+  if (!table?.rows.length) return;
+  const entries = [];
+  for (const row of table.rows) {
+    const date = row.querySelector('th[rowspan]')?.textContent.trim();
+    const actions = row.querySelector('td > .pull-right');
+    const sha = actions?.querySelector('a.commit-message');
+    const id = sha?.pathname.match(/\/commit\/([0-9a-f]{40})$/)?.[1];
+    const browse = actions?.querySelector('a.button-link');
+    const avatar = row.querySelector('.commit-avatar-image');
+    const message = avatar?.nextElementSibling;
+    const meta = message?.lastElementChild;
+    if ((!date && !entries.length) || !id || !browse || !avatar?.firstElementChild ||
+        !message?.querySelector(':scope > br') || meta?.tagName !== 'DIV') return;
+    entries.push({ date, actions, sha, id, browse, avatar, message, meta });
+  }
+
+  const timeline = document.createElement('div');
+  timeline.className = 'gbp-history';
+  let list;
+  for (const { date, actions, sha, id, browse, avatar, message, meta } of entries) {
+    if (date) {
+      const day = document.createElement('section');
+      day.className = 'gbp-day';
+      const heading = document.createElement('h3');
+      const value = new Date(date + 'T00:00:00Z');
+      heading.textContent = 'Commits on ' + (isNaN(value) ? date : value.toLocaleDateString('en-US',
+        { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }));
+      list = document.createElement('ol');
+      list.dataset.date = date;
+      day.append(heading, list);
+      timeline.append(day);
+    }
+
+    const item = document.createElement('li');
+    const summary = document.createElement('div');
+    summary.className = 'gbp-summary';
+    // GitBucket already links references such as #42. Only link plain text.
+    const separator = message.querySelector(':scope > br');
+    while (message.firstChild !== separator) {
+      const node = message.firstChild;
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        const link = document.createElement('a');
+        link.className = 'gbp-subject';
+        link.href = sha.href;
+        link.append(node);
+        summary.append(link);
+      } else {
+        summary.append(node);
+      }
+    }
+    separator.replaceWith(summary);
+    const description = message.querySelector('pre.commit-description');
+    const omit = summary.querySelector('a.omit');
+    if (description && omit) {
+      const toggle = iconButton('gbp-expand', 'Toggle commit description');
+      toggle.setAttribute('aria-controls', description.id);
+      toggle.setAttribute('aria-expanded', 'false');
+      description.style.removeProperty('display');
+      description.hidden = true;
+      toggle.addEventListener('click', () => {
+        description.hidden = !description.hidden;
+        toggle.setAttribute('aria-expanded', String(!description.hidden));
+      });
+      omit.replaceWith(toggle);
+    }
+
+    meta.classList.add('gbp-byline');
+    meta.prepend(avatar.firstElementChild);
+    // Only shorten the committer's timestamp when it repeats the group date.
+    const stamps = meta.querySelectorAll(':scope > span.muted [data-toggle="tooltip"]');
+    const stamp = stamps[stamps.length - 1];
+    const timestamp = stamp?.title || stamp?.dataset.originalTitle;
+    if (timestamp?.startsWith(list.dataset.date + ' ')) stamp.textContent = 'at ' + timestamp.slice(11, 16);
+
+    const tools = document.createElement('div');
+    tools.className = 'gbp-commit-tools';
+    const copy = iconButton('gbp-copy-sha', 'Copy full SHA');
+    let timer;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(id);
+      } catch {
+        window.prompt('Copy full SHA', id);
+        return;
+      }
+      clearTimeout(timer);
+      copied(true);
+      timer = setTimeout(() => copied(false), 1800);
+    });
+    function copied(done) {
+      copy.classList.toggle('gbp-copied', done);
+      copy.title = done ? 'SHA copied' : 'Copy full SHA';
+      copy.setAttribute('aria-label', copy.title);
+    }
+    sha.className = 'gbp-sha';
+    sha.textContent = sha.textContent.trim();
+    sha.title = id;
+    browse.className = 'gbp-browse';
+    browse.title = 'Browse files at this commit';
+    browse.setAttribute('aria-label', browse.title);
+    browse.textContent = '';
+    tools.append(sha, copy, browse);
+    // Keep signature badges and tag links next to the author, even on phones.
+    meta.append(...actions.querySelectorAll(':scope > span'));
+    item.append(message, tools);
+    list.append(item);
+  }
+  table.replaceWith(timeline);
+
+  function iconButton(className, label) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    return button;
+  }
+})();

@@ -88,10 +88,10 @@ for (const scheme of ['light', 'dark'] as const) {
     await check('.branch-meta', 'color', muted);
     await check('.branch-a-b-count .count-value', 'color', muted);
     await page.goto(repo + '/commits/main');
-    await checkOcticon(page.locator('.commit-message .octicon-diff').first(), 'diff');
-    await check('.commit-message .octicon-diff', 'color', muted);
+    await checkOcticon(page.locator('.gbp-day > h3').first(), 'git-commit');
+    await check('.gbp-day > h3', 'color', muted);
     await check('.pagination .disabled span', 'background-color', surface);
-    await page.locator('a.commit-message:has(.octicon-diff)').first().click();
+    await page.locator('.gbp-subject').first().click();
     await check('.box-header a.branch', 'color', accent);
     await page.goto(repo + '/wiki');
     await checkOcticon(page.locator('#repository-url-copy .octicon-clippy'), 'copy');
@@ -1029,4 +1029,90 @@ test('Primer INTERLIS stage owns its outer edges and export fields use a single 
     await expect(file).toHaveCSS('border', edge);
     await expect(file).toHaveCSS('box-shadow', 'none');
   }
+});
+
+test('Primer history shares repository and file actions across modes and widths', async ({ page }) => {
+  test.skip(!primer);
+  for (const path of ['', '/README.md']) {
+    await page.goto(repo + '/commits/main' + path);
+    const item = page.locator('.gbp-day li').first();
+    const sha = item.locator('.gbp-sha');
+    const commit = await sha.getAttribute('href');
+    const id = commit!.split('/').pop()!;
+    expect(id).toMatch(/^[0-9a-f]{40}$/);
+    await expect(sha).toHaveText(id.slice(0, 7));
+    await expect(item.locator('.gbp-subject').first()).toHaveJSProperty('href', new URL(commit!, page.url()).href);
+    await expect(item.locator('.gbp-byline img')).toHaveCSS('width', '16px');
+    await expect(item.locator('.gbp-byline [data-toggle=tooltip]').last()).toHaveAttribute(
+      'data-original-title', /\d{4}-\d\d-\d\d \d\d:\d\d:\d\d/);
+    const browse = item.getByRole('link', { name: 'Browse files at this commit' });
+    await checkOcticon(browse, 'code');
+    await expect(browse).toHaveAttribute('href', repo + '/tree/' + id);
+    const copy = item.getByRole('button', { name: 'Copy full SHA' });
+    await checkOcticon(copy, 'copy');
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const colorScheme of ['dark', 'light'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await checkMode(page, colorScheme);
+        await expect(item.locator('.gbp-summary')).toHaveCSS('font-size', width < 768 ? '15px' : '16px');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        // Sample both edges in one layout pass while the sidebar is transitioning.
+        const stacked = await item.evaluate(row =>
+          row.querySelector('.gbp-sha')!.getBoundingClientRect().top >=
+          row.querySelector('.gbp-byline')!.getBoundingClientRect().bottom);
+        expect(stacked).toBe(width < 768);
+      }
+    }
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+    }));
+    await copy.press('Enter');
+    await checkOcticon(item.getByRole('button', { name: 'SHA copied' }), 'check');
+    await expect(page.locator('body')).toHaveAttribute('data-copied', id);
+    await browse.click();
+    await expect(page).toHaveURL(repo + '/tree/' + id);
+  }
+});
+
+test('Primer history groups adjacent commits and preserves references and descriptions', async ({ page }) => {
+  test.skip(!primer);
+  // The seed has one short message per day. Exercise the other 4.48 template
+  // branches in the browser response only, without writing to the repository.
+  const url = repo + '/commits/main';
+  await page.route(url, async route => {
+    const response = await route.fetch();
+    const html = (await response.text())
+      .replace(/<th rowspan="1" width="100">([^<]+)<\/th>([\s\S]*?)<th rowspan="1" width="100">[^<]+<\/th>/,
+        '<th rowspan="2" width="100">$1</th>$2')
+      .replace(/(<div class="pull-right text-right">)\s*(<a [^>]*class="monospace commit-message strong")/,
+        '$1<span class="gpg-verified">Verified</span>$2')
+      .replace('<span class="muted">committed', '<span class="text-pending">1 pending</span><span class="muted">committed')
+      .replace(/docs: describe the fixture scope and extension point\s*<br>/,
+        'docs: see <a href="' + repo + '/issues/2">#2</a> ' + 'x'.repeat(140) +
+        '<a class="omit">...</a><br><pre class="commit-description" id="description-example" style="display:none">' +
+        'y'.repeat(140) + '</pre>');
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto(url);
+  const day = page.locator('.gbp-day').first();
+  await expect(day.locator('li')).toHaveCount(2);
+  await expect(day.getByText('#2', { exact: true })).toHaveAttribute('href', repo + '/issues/2');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await expect(day.locator('.gbp-byline .gpg-verified')).toHaveCSS('color',
+      colorScheme === 'light' ? 'rgb(26, 127, 55)' : 'rgb(63, 185, 80)');
+    await expect(day.locator('.gbp-byline .text-pending')).toHaveCSS('color',
+      colorScheme === 'light' ? 'rgb(154, 103, 0)' : 'rgb(210, 153, 34)');
+  }
+  const expand = day.getByRole('button', { name: 'Toggle commit description' });
+  await checkOcticon(expand, 'ellipsis');
+  await expect(day.locator('pre')).toBeHidden();
+  await expand.press('Space');
+  await expect(expand).toHaveAttribute('aria-expanded', 'true');
+  await expect(day.locator('pre')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expand.press('Enter');
+  await expect(day.locator('pre')).toBeHidden();
 });

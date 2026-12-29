@@ -1,0 +1,123 @@
+/* Repository and path history. The branch control, breadcrumbs and pagination
+   stay in GitBucket's template outside the timeline. */
+.gbp-day { position: relative; padding-left: 40px; }
+.gbp-day + .gbp-day { margin-top: 12px; }
+.gbp-day::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 26px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--borderColor-default);
+}
+.gbp-day > h3 {
+  margin: 0 0 10px;
+  font: 400 14px/20px var(--fontStack-sansSerif);
+  color: var(--fgColor-muted);
+}
+.gbp-day > h3::before { position: absolute; left: 8px; top: 2px; }
+.gbp-day > ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: var(--border-default);
+  border-radius: var(--borderRadius-default);
+}
+.gbp-day > ol > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  overflow-wrap: anywhere;
+}
+.gbp-day > ol > li + li { border-top: var(--border-default); }
+.gbp-day > ol > li:first-child { border-radius: 5px 5px 0 0; }
+.gbp-day > ol > li:last-child { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
+.gbp-day > ol > li:hover { background: var(--bgColor-muted); }
+.gbp-summary { font-size: 16px; font-weight: 500; line-height: 24px; }
+.gbp-summary .gbp-subject, .gbp-commit-tools .gbp-sha { color: var(--fgColor-default); }
+.gbp-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--fgColor-muted);
+  font-size: 12px;
+  line-height: 18px;
+}
+.gbp-byline > * { min-width: 0; }
+.gbp-byline :is(a.username, a.tag) { color: inherit; font-weight: 400; }
+.gbp-byline a:hover, .gbp-summary .gbp-subject:hover, .gbp-commit-tools .gbp-sha:hover {
+  color: var(--fgColor-link);
+}
+.gbp-byline .gpg-verified {
+  color: var(--fgColor-success);
+  border-color: var(--borderColor-success-muted);
+}
+.gbp-byline .gpg-unverified { color: var(--fgColor-muted); border-color: var(--borderColor-default); }
+.gbp-byline .text-success { color: var(--fgColor-success); }
+.gbp-byline .text-pending { color: var(--fgColor-attention); }
+.gbp-byline :is(.text-error, .text-failure) { color: var(--fgColor-danger); }
+/* The avatar has inline dimensions in the original template. */
+.gbp-byline img.avatar {
+  width: 16px !important;
+  height: 16px !important;
+  border-radius: 50%;
+  margin-right: 2px;
+  display: block;
+}
+.gbp-day pre.commit-description {
+  margin: 6px 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fgColor-muted);
+  font: 12px/20px var(--fontStack-monospace);
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.gbp-day pre.commit-description[hidden] { display: none; }
+.gbp-commit-tools { display: flex; gap: 4px; align-items: center; }
+.gbp-commit-tools .gbp-sha {
+  font: 12px/18px var(--fontStack-monospace);
+  padding-block: 7px;
+  margin-right: 4px;
+}
+.gbp-history :is(.gbp-browse, button) {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--borderRadius-default);
+  background: transparent;
+  color: var(--fgColor-muted);
+}
+.gbp-summary button.gbp-expand { width: 26px; height: 24px; }
+.gbp-history :is(.gbp-browse, button):hover {
+  background: var(--control-transparent-bgColor-hover);
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+.gbp-history button.gbp-copy-sha.gbp-copied { color: var(--fgColor-success); }
+@media (max-width: 767px) {
+  .gbp-day { padding-left: 0; }
+  .gbp-day::before, .gbp-day > h3::before { display: none; }
+  .gbp-day > ol > li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 10px 12px 6px;
+  }
+  .gbp-summary { font-size: 15px; line-height: 21px; }
+  .gbp-commit-tools .gbp-sha { margin-right: auto; }
+  .head:has(+ .gbp-history) { overflow-wrap: anywhere; }
+}
+@media (any-pointer: coarse) {
+  .gbp-history :is(.gbp-browse, .gbp-copy-sha) { width: 40px; height: 40px; }
+}

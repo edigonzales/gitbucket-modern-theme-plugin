@@ -32,6 +32,12 @@ The [Primer source links hook](src/theme/primer/source-links/) is built into the
 
 In [Blame](http://localhost:8080/datenwerkstatt/civic-data/blame/main/README.md), the hook reads GitBucket's commit boundaries once and passes the line counts to CSS. A single-line range reserves 36 px for its two caption lines. At widths up to 767 px each caption sits above its code and remains visible while scrolling horizontally. Commit hashes, previous revisions and age indicators come from GitBucket.
 
+## Commit history
+
+The P3 Primer plugin loads [history.js](src/theme/primer/source-links/history.js) on [repository](http://localhost:8080/datenwerkstatt/civic-data/commits/main) and [file](http://localhost:8080/datenwerkstatt/civic-data/commits/main/README.md) history pages. It uses the existing day groups and links in the GitBucket 4.48 table. Without the script or when the expected table structure is missing, GitBucket keeps its original view. Pull request tabs are outside the hook.
+
+Open the diff via the title or abbreviated SHA. The copy button copies the full SHA with a manual fallback. The code icon opens the tree at that revision. Expand a longer description with the ellipsis button. The [timeline styles](src/theme/primer/components/history.css) move actions below the message and hide the timeline rail up to 767 px. Rebuild with the matching sibling Dockerfile that includes both script resources in the plugin.
+
 ## INTERLIS viewer
 
 The [viewer plugin](../gitbucket-interlis-plugin/README.md) supplies the responsive controls, localised labels and catalogue markup. Install the matching JAR on the target instance when updating those features. The Primer image supplies the [scoped component rules](src/theme/primer/components/plugins.css) and local SVG masks. The tree highlights the inspected element and identifies the current diagram scope with a focus icon. Link targets inside the inspector retain their link colour.
