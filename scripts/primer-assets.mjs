@@ -183,6 +183,9 @@ for (const [id, icon] of Object.entries({
   bold: 'bold', italic: 'italic', code: 'code', link: 'link', heading: 'heading',
   quote: 'quote', 'list-ul': 'list-unordered', 'list-ol': 'list-ordered', task: 'tasklist'
 })) addIcon(icon, '.gbp-w-form #markdown-' + id);
+for (const name of ['gear', 'people', 'git-branch', 'issue-opened', 'webhook', 'key', 'browser', 'alert', 'chevron-down', 'plus']) {
+  addIcon(name, '.gbp-rs-' + name);
+}
 icons.push(selectors.join(',\n') + ` {
   display: inline-block;
   content: "";

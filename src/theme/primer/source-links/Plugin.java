@@ -28,6 +28,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
                 script("release-form.js") + "\n" + script("editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues/milestones|milestone/[0-9]+)/?", script("milestones.js") + "\n" + script("labels.js")),
             new Tuple2<>("/[^/]+/[^/]+/issues/milestones/(?:new|[0-9]+/edit)/?", script("milestone-form.js")),
+            new Tuple2<>("/[^/]+/[^/]+/settings(?:/.*)?", script("settings.js")),
             new Tuple2<>("/[^/]+/[^/]+/wiki(?:/.*)?", script("wiki.js")),
             new Tuple2<>("/[^/]+/[^/]+/branches/?", script("branches.js")),
             new Tuple2<>("/[^/]+/[^/]+/compare(?:/.*)?", script("compare.js") + "\n" +

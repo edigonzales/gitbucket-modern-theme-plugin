@@ -2236,3 +2236,56 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer repository settings navigation and forms ' + colorScheme, async ({ page }) => {
+    test.skip(!primer);
+    test.setTimeout(90_000);
+    await login(page);
+    await page.emulateMedia({ colorScheme });
+    const base = '/mira/sql-katas/settings/';
+    const menu = page.locator('.gbp-rs > details');
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(base + 'options');
+    await expect(menu).toHaveJSProperty('open', true);
+    await checkOcticon(menu.locator('[aria-current]'), 'gear');
+    const access = page.locator('#gbp-issuesOption');
+    await access.selectOption('ALL');
+    await page.locator('[name=isPrivate][value=true]').check();
+    await expect(access).toHaveValue('PUBLIC');
+    await expect(access.locator('option[value=ALL]')).toHaveCount(0);
+    await access.selectOption('DISABLE');
+    await expect(page.locator('#externalIssuesUrl')).toBeEditable();
+    await expect(page.locator('input[name=issuesOption]:checked')).toHaveValue('DISABLE');
+    await page.setViewportSize({ width: 320, height: 820 });
+    await expect(menu).toHaveJSProperty('open', false);
+    await fits();
+    await menu.locator('summary').click();
+    await expect(menu.locator('nav a')).toHaveCount(8);
+    let warning = '';
+    page.once('dialog', async dialog => {
+      warning = dialog.type();
+      await dialog.accept();
+    });
+    await menu.locator('a[href$="/branches"]').click();
+    await page.waitForURL(base + 'branches', { timeout: 10_000 });
+    expect(warning).toBe('beforeunload');
+    for (const path of ['branches', 'collaborators', 'deploykey', 'pages', 'hooks', 'hooks/new', 'danger', 'branches/main', 'issues']) {
+      await page.goto(base + path);
+      await expect(menu.locator('a[aria-current]')).toHaveAttribute('href', base + path.split('/')[0]);
+      if (path === 'danger') {
+        await expect(page.locator('#gc-form .btn-default')).toBeVisible();
+        await expect(page.locator('.gbp-rs .btn-danger')).toHaveCount(3);
+      }
+      if (path === 'hooks/new') await expect(page.locator('#ctype')).toBeVisible();
+      if (path === 'branches/main') await expect(page.locator('form[name=branchProtection]')).toBeVisible();
+      if (path === 'issues') {
+        await page.locator('#new-field-button').click();
+        await page.locator('#fieldType-new').selectOption('enum');
+        await expect(page.locator('#constraints-new')).toBeVisible();
+      }
+      await fits();
+    }
+  });
+}

@@ -1,5 +1,12 @@
 # Theme verification record
 
+## P3 Primer repository settings, 2026-12-30
+
+Built with infra `512a9e8`. The eight settings pages, branch protection, webhook creation and editing, and issue field creation and editing fit at 320, 390, 768 and 1440 px in light and dark schemes. The settings tests passed in Chromium, Firefox and WebKit. All 49 runtime checks passed. The complete Chromium suite passed 58 tests with the retained-data admin write case skipped.
+
+- Compared [General](screenshots/primer/settings-options-1440-light.png), [Collaborators](screenshots/primer/settings-collaborators-390-light.png), [branch protection](screenshots/primer/settings-branches-main-390-light.png), [field editor](screenshots/primer/settings-edit-field-390-dark.png), [webhook editor](screenshots/primer/settings-edit-hook-1440-dark.png), [deploy keys](screenshots/primer/settings-deploykey-390-dark.png) and [Danger Zone](screenshots/primer/settings-danger-390-dark.png).
+- On an isolated volume saved public and private access, the external wiki URL, a Guest collaborator, branch protection, an issue field, a loopback webhook, a read-only deploy key and Pages settings. Confirmed the unsaved navigation prompt and checked the stock maintenance, transfer, rename and deletion confirmation handlers without executing those actions. Removed the disposable instance and volume.
+
 ## P3 Primer wiki, 2026-12-30
 
 Built with infra `93a22f1`. Checked the [reader](screenshots/primer/wiki-reader-1440-light.png), [mobile reader](screenshots/primer/wiki-reader-390-dark.png), [editor](screenshots/primer/wiki-edit-390-dark.png), [preview](screenshots/primer/wiki-preview-1440-light.png), [history](screenshots/primer/wiki-history-390-light.png) and [comparison](screenshots/primer/wiki-compare-390-dark.png). No document overflow at 320, 390, 768 and 1440 px in either colour scheme.
