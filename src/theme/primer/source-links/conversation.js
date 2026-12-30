@@ -57,11 +57,6 @@
       }
     }
 
-    // Preview hides the toolbar as well as the attachment hint. Reserve the
-    // full editor height only in preview, so Write can still shrink on resize.
-    new ResizeObserver(() => {
-      if (description.offsetHeight) editor.style.setProperty('--write-height', editor.offsetHeight + 'px');
-    }).observe(editor);
     return row;
   }
 

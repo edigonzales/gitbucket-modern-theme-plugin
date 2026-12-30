@@ -22,11 +22,12 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
             new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:commits/.+|pull/[0-9]+/commits/?)", script("history.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues|pulls)/?", script("issue-list.js")),
-            new Tuple2<>("/[^/]+/[^/]+/(?:(?:pull|issues)/[0-9]+|issues/new)/?", script("conversation.js")),
-            new Tuple2<>("/[^/]+/[^/]+/releases(?:/.*)?", script("releases.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:(?:pull|issues)/[0-9]+|issues/new)/?", script("conversation.js") + "\n" + script("editor.js")),
+            new Tuple2<>("/[^/]+/[^/]+/releases(?:/.*)?", script("releases.js") + "\n" +
+                script("release-form.js") + "\n" + script("editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/branches/?", script("branches.js")),
             new Tuple2<>("/[^/]+/[^/]+/compare(?:/.*)?", script("compare.js") + "\n" +
-                script("conversation.js") + "\n" + script("history.js") + "\n" + script("files.js")),
+                script("conversation.js") + "\n" + script("editor.js") + "\n" + script("history.js") + "\n" + script("files.js")),
             new Tuple2<>("/[^/]+/[^/]+/pull/[0-9]+/files/?", script("files.js"))
         )).toList();
     }

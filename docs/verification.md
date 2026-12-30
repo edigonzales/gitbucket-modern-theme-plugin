@@ -1,5 +1,15 @@
 # Theme verification record
 
+## P3 Primer release forms, 2026-12-30
+
+Built from theme base `e9dc83d` with infra `4af9b72`. Inspected [create on desktop](screenshots/primer/release-create-1440-light.png), [create on mobile](screenshots/primer/release-create-390-dark.png), [edit on desktop](screenshots/primer/release-edit-1024-dark.png) and [edit on mobile](screenshots/primer/release-edit-320-light.png) using real tags on a disposable instance of the rebuilt image. Both forms fit 320, 390, 768 and 1440 px in both modes.
+
+- Appended a changelog without losing existing Markdown. The 390 px Write and Preview panels both measured 409 px. Verified required-title validation and keyboard file selection. Simulated HTTP 413 and confirmed the upload error was visible and submission re-enabled.
+- Published a release with one CSV, added a second file on edit, then removed the first. Checked downloaded contents after each save. The existing file on a separate release returned HTTP 200 with the expected bytes via the corrected asset route. Cancel after removing it from the form kept the published attachment. Removed the disposable instance and volume afterwards.
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` succeeded. All 43 runtime checks passed. Served release, conversation and icon CSS matched the checkout.
+- The repeatable release form test uses browser response fixtures to avoid writes. The mobile layout tests measure related elements in one browser evaluation to avoid comparing different scroll offsets during resize.
+- `npm run test:image -- --output=/tmp/gb-rf3-out --browser=all --workers=1 --grep 'Primer release|Primer new issue|Primer compare'` passed 15 checks across Chromium, Firefox and WebKit. The full `npm run test:image -- --output=/tmp/gb-rf-full-out` passed 48 Chromium tests. The retained-data admin write test was skipped.
+
 ## P3 Primer release overview and detail, 2026-12-30
 
 Built with infra `d5a481b` on theme base `a396f00`. Inspected the [empty demo](screenshots/primer/releases-empty-1440-light.png) and used a separate disposable GitBucket instance for the [list](screenshots/primer/releases-list-1440-light.png), [mobile list](screenshots/primer/releases-list-390-dark.png), [detail](screenshots/primer/releases-detail-1024-dark.png) and [mobile detail](screenshots/primer/releases-detail-320-light.png). The temporary repository had three Git tags, two published releases, Markdown notes and two CSV assets. Both CSV downloads and both source archives returned 200. Verified guest restrictions, Create release for a plain tag, Edit navigation, and dismissed the delete confirmation. No retained repository data changed.

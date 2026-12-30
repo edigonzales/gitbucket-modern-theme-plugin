@@ -88,9 +88,14 @@ addIcon('download', ['.btn .octicon-cloud-download', 'interlis-viewer .ili-tools
 addIcon('history', '.btn .octicon-history');
 
 const discussion = ':is(#pullreq-tab + .tab-content,.gbp-issue-detail)';
-const toolbar = glyph => ':is(' + discussion + ' :is(.col-md-9 > form,.inline-comment-form),.gbp-new-issue) .navbar-btn .fa-' + glyph;
+const toolbar = glyph => ':is(' + discussion + ' :is(.col-md-9 > form,.inline-comment-form),.gbp-new-issue,.gbp-release-form) .navbar-btn .fa-' + glyph;
 addIcon('gear', '.gbp-new-issue .col-md-3 button.dropdown-toggle');
-addIcon('paperclip', '.gbp-new-issue .attachable .clickable');
+addIcon('paperclip', ':is(.gbp-new-issue,.gbp-release-form) .attachable .clickable');
+addIcon('tag', '.gbp-release-ref');
+addIcon('git-commit', '.gbp-insert');
+addIcon('package', '.gbp-asset-name');
+addIcon('trash', '.gbp-release-form #assets-list .remove');
+addIcon('upload', '.gbp-release-form #drop');
 for (const [glyph, name] of Object.entries({
   bold: 'bold', italic: 'italic', header: 'heading', 'quote-right': 'quote',
   'list-ol': 'list-ordered', 'check-square-o': 'tasklist',

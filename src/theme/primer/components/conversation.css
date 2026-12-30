@@ -245,14 +245,14 @@ div:has(+ .gbp-issue-summary) h1.body-title {
 }
 
 /* Includes GitBucket's AJAX line forms. */
-#pullreq-tab + .tab-content, .gbp-issue-detail, .gbp-new-issue {
+#pullreq-tab + .tab-content, .gbp-issue-detail, .gbp-new-issue, .gbp-release-form {
   --inner-radius: calc(var(--borderRadius-default) - 1px);
   /* Keep the submit dropup outside the single editor frame. */
   & :is(.col-md-9 > form, .inline-comment-form form) > .issue-comment-box {
     border: 0;
     & > .panel-body { padding: 0; }
   }
-  & :is(.col-md-9 > form > .issue-comment-box, .inline-comment-form form > .issue-comment-box, .gbp-new-issue > .col-md-9) {
+  & :is(.col-md-9 > form > .issue-comment-box, .inline-comment-form form > .issue-comment-box, .gbp-new-issue > .col-md-9, .gbp-release-fields) {
     & .tabbable {
       border: 1px solid var(--borderColor-default);
       border-radius: var(--borderRadius-default);
@@ -292,10 +292,27 @@ div:has(+ .gbp-issue-summary) h1.body-title {
   }
 
   @media (max-width: 767px) {
-    & :is(.col-md-9 > form, .inline-comment-form form, .gbp-new-issue > .col-md-9) .tabbable .navbar-nav { flex-basis: 100%; }
+    & :is(.col-md-9 > form, .inline-comment-form form, .gbp-new-issue > .col-md-9, .gbp-release-fields) .tabbable .navbar-nav { flex-basis: 100%; }
   }
 }
 
+.gbp-new-issue, .gbp-release-form {
+  & :is(#issue-title,#gbp-pr-title,#release-name) {
+    height: 40px;
+    font-size: 16px;
+    margin-bottom: 16px !important; /* GitBucket sets the bottom margin inline. */
+  }
+  & .tabbable:has(.tab-pane.active > .markdown-body) { min-height: var(--write-height); }
+  & .tabbable .tab-pane { margin-top: 0 !important; /* GitBucket inline tab spacing */ }
+  & :is(.col-md-9,.gbp-release-fields) .tabbable .attachable textarea {
+    min-height: 240px;
+    padding: 16px;
+    overflow-y: auto !important; /* The original autosizer caps the height at 500px. */
+  }
+  & .tab-pane > .markdown-body { min-height: 240px; }
+  & .attachable .clickable { display: flex; align-items: center; gap: 8px; }
+  & .attachable .clickable::before { flex-shrink: 0; }
+}
 h1:has(+ .gbp-new-issue) {
   font-size: 24px;
   line-height: 1.3;
@@ -315,21 +332,6 @@ h1:has(+ .gbp-new-issue) {
     & > .align-right { grid-column: 1; }
   }
   & .col-md-9 > label { display: block; margin-bottom: 8px; font-weight: 600; }
-  & :is(#issue-title,#gbp-pr-title) {
-    height: 40px;
-    font-size: 16px;
-    margin-bottom: 16px !important; /* GitBucket sets the bottom margin inline. */
-  }
-  & .tabbable:has(.tab-pane.active > .markdown-body) { min-height: var(--write-height); }
-  & .tabbable .tab-pane { margin-top: 0 !important; /* GitBucket inline tab spacing */ }
-  & .col-md-9 .tabbable .attachable textarea {
-    min-height: 240px;
-    padding: 16px;
-    overflow-y: auto !important; /* The original autosizer caps the height at 500px. */
-  }
-  & .tab-pane > .markdown-body { min-height: 240px; }
-  & .attachable .clickable { display: flex; align-items: center; gap: 8px; }
-  & .attachable .clickable::before { flex-shrink: 0; }
   & .col-md-3 button.dropdown-toggle[aria-label] {
     display: grid;
     place-items: center;

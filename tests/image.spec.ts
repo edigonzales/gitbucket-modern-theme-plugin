@@ -1633,9 +1633,10 @@ test('Primer new issue keeps the draft, editor height and mobile action order', 
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
     await expect.poll(() => editor.evaluate(el => el.style.getPropertyValue('--write-height') === el.offsetHeight + 'px')).toBe(true);
-    const before = (await editor.boundingBox())!;
-    const side = (await sidebar.boundingBox())!;
-    const action = (await submit.boundingBox())!;
+    // Take one layout snapshot so scroll anchoring during resize cannot skew relative positions.
+    const [before, side, action] = await form.evaluate(el =>
+      ['.tabbable', '.col-md-3', '.align-right input[type=submit]'].map(selector =>
+        el.querySelector(selector)!.getBoundingClientRect().toJSON()));
     if (width < 992) {
       expect(side.y).toBeGreaterThanOrEqual(before.y + before.height);
       expect(action.y).toBeGreaterThanOrEqual(side.y + side.height);
@@ -1735,8 +1736,9 @@ test('Primer compare shares the issue editor, commit timeline and files controls
       expect(box.width).toBeCloseTo(bounds.width, 0);
     }
     if (width < 992) {
-      const side = (await form.locator('.col-md-3').boundingBox())!;
-      expect((await toggle.boundingBox())!.y).toBeGreaterThanOrEqual(side.y + side.height);
+      const gap = await form.evaluate(el => el.querySelector('#submit-button + button')!.getBoundingClientRect().top -
+        el.querySelector('.col-md-3')!.getBoundingClientRect().bottom);
+      expect(gap).toBeGreaterThanOrEqual(0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
@@ -1904,5 +1906,65 @@ test('Primer releases distinguish tags, latest assets and detail actions', async
     await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
     await expect(latest.locator('details a').first()).toHaveText(filename);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('Primer release forms share editor styling and keep staged assets separate from downloads', async ({ page }) => {
+  test.skip(!primer);
+  const releases = repo + '/releases';
+  const detail = releases + '/v1.2';
+  const filename = 'parcel-' + 'results'.repeat(16) + '.csv';
+  // Supply just the form fragment on an empty release page. No repository writes.
+  const item = (id: string) => `<li><a href="${repo}/_release/v1.2/${id}">${filename}</a>
+    <a class="remove" href="#">(remove)</a><input type="hidden" name="file:${id}" value="${filename}"></li>`;
+  await page.route('**/civic-data/releases/v1.2/*', async route => {
+    const response = await route.fetch({ url: new URL(releases, route.request().url()).href });
+    const edit = route.request().url().endsWith('/edit');
+    const form = `<form method="post"><div><div>
+      <h3>${edit ? 'Update' : 'New'} release for v1.2</h3>
+      <span id="error-name"></span><input id="release-name" value="Parcel tools" class="form-control">
+      <div class="pull-right"><label for="insert-changelog-tag">Previous tag:</label>
+        <select id="insert-changelog-tag"><option>v1.1</option></select>
+        <input type="button" id="insert-changelog-button"></div>
+      <div class="tabbable"><div class="attachable"><textarea id="notes" name="content">Keep me</textarea></div></div>
+      <ul id="assets-list">${edit ? item('original') : ''}</ul>
+      <div><div id="drop"></div></div>
+      <div class="align-right"><input type="submit" class="btn btn-success" formaction="${detail}/${edit ? 'edit' : 'create'}"></div>
+    </div></div></form>`;
+    const body = (await response.text()).replace(/<table class="table table-bordered table-releases">[\s\S]*?<\/table>/, form);
+    await route.fulfill({ response, body });
+  });
+  for (const mode of ['create', 'edit']) {
+    const edit = mode === 'edit';
+    await page.goto(detail + '/' + mode);
+    const form = page.locator('.gbp-release-form');
+    await expect(form.getByLabel('Release title')).toHaveValue('Parcel tools');
+    await expect(form.getByLabel('Release notes')).toHaveValue('Keep me');
+    await expect(form.locator('.gbp-release-ref')).toHaveText('v1.2');
+    await expect(form.locator('input[type=submit]')).toHaveValue(edit ? 'Update release' : 'Publish release');
+    await expect(form.getByText('Cancel')).toHaveAttribute('href', edit ? detail : releases);
+    await checkOcticon(form.locator('#drop'), 'upload');
+    const count = form.locator('.gbp-assets-heading .badge');
+    await expect(count).toHaveText(edit ? '1' : '0');
+    if (edit) {
+      await expect(form.locator('a.gbp-asset-name')).toHaveAttribute('href', detail + '/assets/original');
+      await checkOcticon(form.locator('.remove'), 'trash');
+    }
+    const list = form.locator('#assets-list');
+    await list.evaluate((ul, html) => ul.insertAdjacentHTML('beforeend', html), item('new'));
+    await expect(count).toHaveText(edit ? '2' : '1');
+    await expect(list.locator('.gbp-pending')).toBeVisible();
+    await expect(list.locator('a.gbp-asset-name')).toHaveCount(edit ? 1 : 0);
+    await expect(list.locator('input[name="file:new"]')).toHaveValue(filename);
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const gap = await form.evaluate(el => el.querySelector('.tabbable')!.getBoundingClientRect().top -
+        el.querySelector('.gbp-changelog')!.getBoundingClientRect().bottom);
+      expect(gap).toBeGreaterThanOrEqual(0);
+    }
+    await list.locator('li').last().evaluate(el => el.remove());
+    await expect(count).toHaveText(edit ? '1' : '0');
   }
 });

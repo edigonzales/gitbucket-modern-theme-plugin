@@ -132,3 +132,104 @@
     & .gbp-release-downloads li .label { margin-left: 22px; }
   }
 }
+
+/* Release creation and editing share the Markdown frame with issues and PRs. */
+.gbp-release-form {
+  & .gbp-release-fields { overflow-wrap: anywhere; }
+  & :is(.gbp-release-back,.gbp-release-heading,.gbp-release-ref,.gbp-changelog,
+      .gbp-assets-heading,.align-right) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  & .gbp-release-back { width: fit-content; }
+  & .gbp-release-heading { flex-wrap: wrap; margin: 12px 0 20px; }
+  & h1 { margin: 0; font: 600 24px/1.3 var(--fontStack-sansSerif); }
+  & .gbp-release-ref {
+    padding: 2px 6px;
+    border-radius: var(--borderRadius-default);
+    font: 12px/20px var(--fontStack-monospace);
+    background: var(--bgColor-accent-muted);
+    color: var(--fgColor-link);
+    &::before { flex: none; }
+  }
+  & .gbp-release-label { display: block; margin-bottom: 8px; font-weight: 600; }
+  & #error-name { color: var(--fgColor-danger); }
+  & .gbp-changelog { flex-wrap: wrap; margin-bottom: 12px; }
+  & .gbp-changelog label { margin: 0; font-weight: 500; color: var(--fgColor-muted); }
+  & #insert-changelog-tag { min-width: 120px; max-width: 100%; }
+  & .gbp-insert { position: relative; }
+  & .gbp-insert::before { position: absolute; left: 10px; top: 8px; pointer-events: none; }
+  & #insert-changelog-button { padding-left: 32px; }
+  & .gbp-assets-heading { margin: 24px 0 10px; font-size: 16px; line-height: 24px; }
+  & #assets-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    border: var(--border-default);
+    border-radius: var(--borderRadius-default);
+    &:not(:has(li)) { display: none; }
+  }
+  & #assets-list li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 12px;
+    & + li { border-top: 1px solid var(--borderColor-muted); }
+  }
+  & .gbp-asset-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    font-weight: 600;
+    &::before { flex: none; position: relative; top: 2px; color: var(--fgColor-muted); }
+  }
+  & .gbp-pending { color: var(--fgColor-muted); font-size: 12px; }
+  & #assets-list .remove {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    color: var(--fgColor-muted);
+    border-radius: var(--borderRadius-default);
+    &:hover { text-decoration: none; color: var(--fgColor-danger); background: var(--bgColor-danger-muted); }
+  }
+  & #drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 20px 12px;
+    border: 1px dashed var(--borderColor-default);
+    border-radius: var(--borderRadius-default);
+    background: var(--bgColor-muted);
+    color: var(--fgColor-muted);
+    text-align: center;
+    &:is(:hover,:focus-visible,.dz-drag-hover) {
+      color: var(--fgColor-link);
+      border-color: var(--fgColor-accent);
+      background: var(--bgColor-accent-muted);
+    }
+    & .dz-preview { width: 100%; }
+    & .dz-progress { display: none; }
+    & .dz-error-message { color: var(--fgColor-danger); }
+  }
+  & .gbp-upload-status:not(:empty) { padding: 8px; color: var(--fgColor-muted); }
+  & .align-right {
+    margin-top: 24px !important;
+    padding-top: 16px;
+    border-top: var(--border-default);
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 600px) {
+    & .gbp-changelog { display: grid; grid-template-columns: minmax(0,1fr); }
+    & :is(#insert-changelog-tag,#insert-changelog-button) { width: 100%; }
+    & .gbp-insert::before { left: calc(50% - 66px); }
+    & #assets-list li { padding-inline: 8px; }
+  }
+}
