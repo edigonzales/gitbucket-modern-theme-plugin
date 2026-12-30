@@ -46,6 +46,10 @@ Below 750 px of list width, use the ellipsis to reveal the filters. At 460 px or
 
 Open issues use the green issue icon and closed issues use the purple check. Neither requires an API request. GitBucket 4.48 omits the merge outcome from the list markup. A nonempty Closed pull request list makes one read-only request to the local pull request API, using the active tab filters and page. Matching PR numbers get a purple merge or a red closed icon. A neutral closed icon means that the outcome could not be confirmed, for example if the API returned a different page. Open and empty lists require no extra request.
 
+## Creating issues
+
+The [new issue form](http://localhost:8080/datenwerkstatt/civic-data/issues/new) shares the discussion editor and sidebar styling. On screens narrower than 992 px the metadata follows the description and **Create issue** comes last. The desktop grid places the same submit control below the editor. The form keeps GitBucket's fields, custom validation, Markdown preview and upload handlers. Preview reserves the height of the editor including the toolbar and upload hint, and expands for longer content.
+
 ## Issue details and pull request conversations
 
 The [open issue](http://localhost:8080/datenwerkstatt/civic-data/issues/1), [closed issue](http://localhost:8080/datenwerkstatt/civic-data/issues/2) and [Conversation tab](http://localhost:8080/datenwerkstatt/civic-data/pull/3) share [conversation styles](src/theme/primer/components/conversation.css). GitBucket keeps its own forms and permissions. Avatars move inside comment headers on narrow screens.

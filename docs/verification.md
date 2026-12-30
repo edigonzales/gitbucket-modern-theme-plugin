@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer new issue form, 2026-12-30
+
+Built with infra `77e5710` and changes on theme base `5eb38b2`. Inspected an unsaved civic-data draft in [light](screenshots/primer/new-issue-1440-light.png) and [dark preview](screenshots/primer/new-issue-1440-dark-preview.png) at 1440 px and on emulated mobile screens at [390 px](screenshots/primer/new-issue-390-dark.png) and [320 px](screenshots/primer/new-issue-320-light.png). The second build reserves the complete editor height in Preview including the second toolbar row. At 320 px both views measured 430 px for the sample draft. Selected a label, priority and assignee locally. No issue was submitted and no file was uploaded.
+
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 40 runtime checks passed. The served conversation and icon CSS matched the checkout.
+- Playwright 1.66.1, `npm run test:image -- --output=/tmp/gb-new-issue2-out --browser=all --workers=2 --grep 'Primer new issue|Primer issue detail|Primer PR conversation'` exited 0 with 15 passes. Checked draft preservation, gear menus, editor height and action order at 320, 390, 768, 1024 and 1440 px. The WebKit test uses Option-Tab on macOS to include buttons.
+- `npm run test:image -- --output=/tmp/gb-new-full-out` exited 0 with 42 passes in Chromium. The disposable admin write test was skipped on retained data.
+
 ## P3 Primer issue details, 2026-12-30
 
 Built with infra `77e5710` and the discussion changes on theme base `3da0694`. Inspected the signed-in view of civic-data [open #1 in light](screenshots/primer/issue-detail-light.png) and [closed #2 in dark](screenshots/primer/issue-detail-dark.png) at 1440 px, [open #1 at 390 px](screenshots/primer/issue-detail-mobile-dark.png) and [closed #2 at 320 px](screenshots/primer/issue-detail-mobile-light.png). Emulated widths and colour schemes. After the first pass we moved mobile timestamps below the author to keep edit and delete actions inside the header.

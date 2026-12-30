@@ -1607,3 +1607,66 @@ test('Primer issue detail keeps actions inside cards and preserves drafts across
   await expect(draft).toHaveValue('**Local draft**');
   await draft.fill('');
 });
+
+test('Primer new issue keeps the draft, editor height and mobile action order', async ({ page, browserName }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/issues/new');
+  const form = page.locator('form:has(.gbp-new-issue)');
+  const title = form.getByLabel('Add a title', { exact: true });
+  const description = form.getByLabel('Add a description', { exact: true });
+  const editor = form.locator('.tabbable');
+  const sidebar = form.locator('.col-md-3');
+  const submit = form.getByRole('button', { name: 'Create issue', exact: true });
+  await expect(form.getByRole('heading', { name: 'Create new issue' })).toBeVisible();
+  await expect(title).toHaveCSS('height', '40px');
+  await expect(description).toHaveCSS('min-height', '240px');
+  await expect(submit).toHaveAttribute('type', 'submit');
+  await expect(submit).toHaveAttribute('onclick', /checkCustomFieldErrors/);
+  await checkOcticon(editor.locator('.attachable .clickable'), 'paperclip');
+  const tools = editor.locator('.navbar-btn i');
+  for (const [i, name] of ['bold','italic','code','link','heading','quote','list-unordered','list-ordered','tasklist'].entries()) {
+    await checkOcticon(tools.nth(i), name);
+  }
+  const draft = '**Unsaved draft**';
+  await title.fill('Example');
+  await description.fill(draft);
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    await expect.poll(() => editor.evaluate(el => el.style.getPropertyValue('--write-height') === el.offsetHeight + 'px')).toBe(true);
+    const before = (await editor.boundingBox())!;
+    const side = (await sidebar.boundingBox())!;
+    const action = (await submit.boundingBox())!;
+    if (width < 992) {
+      expect(side.y).toBeGreaterThanOrEqual(before.y + before.height);
+      expect(action.y).toBeGreaterThanOrEqual(side.y + side.height);
+    } else {
+      expect(side.x).toBeGreaterThan(before.x + before.width);
+      expect(action.x + action.width).toBeCloseTo(before.x + before.width, 0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await editor.getByText('Preview', { exact: true }).click();
+    await expect(editor.locator('.markdown-body strong')).toHaveText('Unsaved draft');
+    expect((await editor.boundingBox())!.height).toBeCloseTo(before.height, 0);
+    await editor.getByText('Write', { exact: true }).click();
+    await expect(description).toHaveValue(draft);
+    await expect(title).toHaveValue('Example');
+  }
+  for (const name of ['Labels', 'Priority', 'Milestone', 'Assignee']) {
+    const toggle = sidebar.getByRole('button', { name: 'Edit ' + name });
+    await checkOcticon(toggle, 'gear');
+    await toggle.click();
+    const menu = sidebar.locator('.open .dropdown-menu').first();
+    await expect(menu).toBeVisible();
+    const box = (await menu.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    await toggle.click();
+    await expect(menu).toBeHidden();
+  }
+  await sidebar.getByRole('button', { name: 'Edit Assignee' }).focus();
+  // WebKit on macOS uses Option-Tab to include buttons in keyboard navigation.
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+  await expect(submit).toBeFocused();
+});

@@ -63,7 +63,9 @@ addIcon('download', ['.btn .octicon-cloud-download', 'interlis-viewer .ili-tools
 addIcon('history', '.btn .octicon-history');
 
 const discussion = ':is(#pullreq-tab + .tab-content,.gbp-issue-detail)';
-const toolbar = glyph => discussion + ' :is(.col-md-9 > form,.inline-comment-form) .navbar-btn .fa-' + glyph;
+const toolbar = glyph => ':is(' + discussion + ' :is(.col-md-9 > form,.inline-comment-form),.gbp-new-issue) .navbar-btn .fa-' + glyph;
+addIcon('gear', '.gbp-new-issue .col-md-3 button.dropdown-toggle');
+addIcon('paperclip', '.gbp-new-issue .attachable .clickable');
 for (const [glyph, name] of Object.entries({
   bold: 'bold', italic: 'italic', header: 'heading', 'quote-right': 'quote',
   'list-ol': 'list-ordered', 'check-square-o': 'tasklist',
@@ -76,7 +78,7 @@ addIcon('x', discussion + ' .panel-heading .octicon-x');
 
 addIcon('issue-opened', '.gbp-issue-summary .label-success');
 addIcon('issue-closed', ['.gbp-issue-summary .label-important', '.gbp-issue-detail .discussion-item-close .octicon-circle-slash']);
-addIcon('milestone', '.gbp-issue-detail #label-milestone');
+addIcon('milestone', ':is(.gbp-issue-detail,.gbp-new-issue) #label-milestone');
 
 // Use the buttons themselves for actions whose textContent changes at runtime.
 const tab = action => 'interlis-viewer .ili-head a[data-action="' + action + '"]';
