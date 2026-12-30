@@ -146,6 +146,23 @@ addIcon('check-circle', viewer('.ili-status .ili-success'));
 addIcon('alert', [viewer('.ili-status .ili-warning'), viewer('.ili-diagnostics .alert-warning')]);
 addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error'), viewer('.ili-source-error > a')]);
 addIcon('tag', '.gbp-label-title');
+addIcon('milestone', ['.gbp-ms-heading', '.gbp-ms-empty', '.table-issues a.username .octicon-milestone',
+  '.dropdown-menu a.milestone[data-title] > i.octicon:not(.octicon-check)',
+  '.dropdown-menu a.milestone[data-title]:not(:has(> i.octicon))', '.dropdown-menu a.toggle-milestone:not([data-id=""])',
+  '.dropdown-menu a[href*="milestone="]:not([href*="milestone=none"]) > i.octicon:not(.octicon-check)',
+  '#pullreq-tab + .tab-content #label-milestone:has(a)']);
+addIcon('issue-closed', '.gbp-ms-issues .octicon-issue-closed');
+addIcon('issue-opened', '.gbp-ms-issues .octicon-issue-opened');
+addIcon('git-pull-request', '.gbp-ms-issues .octicon-git-pull-request');
+addIcon('comment', '.gbp-ms-issues .octicon-comment');
+addIcon('calendar', '.gbp-ms-date');
+addIcon('alert', '.gbp-ms-date.gbp-ms-late');
+addIcon('check-circle', '.gbp-ms-date.gbp-ms-closed');
+addIcon('kebab-horizontal', '.gbp-ms-more');
+addIcon('pencil', '.gbp-ms-actions a[href$="/edit"]');
+addIcon('trash', '.gbp-ms-actions .delete');
+addIcon('check', '.gbp-ms-actions a[href$="/close"]');
+addIcon('issue-reopened', '.gbp-ms-actions a[href$="/open"]');
 addIcon('flame', '.gbp-priority-title');
 addIcon('grabber', '.priority-sort-handle .octicon-grabber');
 addIcon('star', 'a.priority-default .octicon-star');

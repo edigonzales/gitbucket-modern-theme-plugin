@@ -26,6 +26,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
             new Tuple2<>("/[^/]+/[^/]+/(?:(?:pull|issues)/[0-9]+|issues/new)/?", script("labels.js") + "\n" + script("conversation.js") + "\n" + script("editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/releases(?:/.*)?", script("releases.js") + "\n" +
                 script("release-form.js") + "\n" + script("editor.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:issues/milestones|milestone/[0-9]+)/?", script("milestones.js") + "\n" + script("labels.js")),
             new Tuple2<>("/[^/]+/[^/]+/branches/?", script("branches.js")),
             new Tuple2<>("/[^/]+/[^/]+/compare(?:/.*)?", script("compare.js") + "\n" +
                 script("labels.js") + "\n" + script("conversation.js") + "\n" + script("editor.js") + "\n" + script("history.js") + "\n" + script("files.js")),

@@ -2072,3 +2072,64 @@ test('Primer priorities show an editable preview and keep mobile actions in view
   await page.goto(repo + '/pull/3');
   await expect(page.locator('a.priority[data-name="highest"] .gbp-priority')).toHaveText('highest');
 });
+
+test('Primer milestones keep state links and responsive progress without writing repository data', async ({ page }) => {
+  test.skip(!primer);
+  const path = repo + '/issues/milestones';
+  await page.goto(path);
+  await checkOcticon(page.locator('.gbp-ms-heading'), 'milestone');
+  await expect(page.locator('.gbp-ms-more')).toHaveCount(0);
+  await page.locator('.gbp-ms-states a[href$=closed]').click();
+  await expect(page.locator('.gbp-ms-states [aria-current]')).toContainText('Closed');
+
+  // Use the actual empty repository shell with representative 4.48 milestone rows.
+  function row(id: number, date: string, percent: number) {
+    return `<tr><td><div class="milestone row">
+      <div class="col-md-4"><a href="${repo}/milestone/${id}" class="milestone-title">Release ${id}</a>
+        <div><span class="muted">${date}</span></div></div>
+      <div class="col-md-8"><div class="progress" style="height:12px">
+        <div class="progress-bar" role="progressbar" aria-valuenow="${percent}" style="width:${percent}%"></div></div>
+        <div><div>${percent}% complete 1 open 3 closed</div><div class="milestone-menu"></div></div></div></div>
+        <div class="milestone-description markdown-body"><p>Keep <strong>markup</strong></p></div></td></tr>`;
+  }
+  const rows = row(1, 'No due date', 50) + row(2, 'Due by 2028-03-10', 75) + row(3, 'Due by 2027-02-01', 25);
+  await page.route('**/civic-data/issues/milestones', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/(<tr>\s*<th>\s*<a class="button-link[\s\S]*?<tbody>)[\s\S]*?<\/tbody>/,
+      '$1' + rows + '</tbody>');
+    await route.fulfill({ response, body });
+  });
+  await page.goto(path);
+  const sort = page.getByLabel('Sort milestones');
+  const titles = page.locator('.milestone-title');
+  for (const [key, order] of [['due', '321'], ['-due', '231'], ['percent', '312'], ['-percent', '213']]) {
+    await sort.selectOption(key);
+    await expect(titles).toHaveText([...order].map(id => 'Release ' + id));
+  }
+  await expect(page.locator('.gbp-ms-stats a').nth(1)).toHaveAttribute('href', /milestone\/2\?state=closed$/);
+  await expect(page.locator('.milestone-description strong').first()).toHaveText('markup');
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+    await expect(page.locator('.progress').first()).toHaveCSS('height', '8px');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+
+  // The same packaged script enhances the detail route. Reuse a single row
+  // with GitBucket's separate issue navigation and empty issue table.
+  await page.route('**/civic-data/milestone/2', async route => {
+    const response = await route.fetch({ url: new URL(path, route.request().url()).href });
+    const detail = `<table class="table table-issues"><tbody>${row(2, 'Due by 2028-03-10', 75)}</tbody></table>
+      <ul class="nav nav-pills"><li class="active"><a href="?state=open">Open</a></li>
+        <li><a href="?state=closed">Closed</a></li></ul>
+      <table class="table table-issues"><thead><tr><th></th></tr></thead><tbody>
+        <tr><td>No issues and pull requests to show.</td></tr></tbody></table>`;
+    const body = (await response.text()).replace(/<table class="table table-bordered table-hover table-issues">[\s\S]*?<\/table>/, detail);
+    await route.fulfill({ response, body });
+  });
+  await page.goto(repo + '/milestone/2');
+  await expect(page.locator('.gbp-ms-detail h1')).toHaveText('Release 2');
+  await expect(page.locator('.gbp-ms-heading')).toHaveAttribute('href', path);
+  await expect(page.locator('.gbp-ms-issues [aria-current]')).toHaveText('Open');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
+});

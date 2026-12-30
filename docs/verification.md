@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer milestones, 2026-12-30
+
+Built from theme base `3ce5669` with infra `b90f597`. Inspected the overview on [desktop](screenshots/primer/milestones-1440-light.png) and [mobile](screenshots/primer/milestones-390-dark.png), plus the detail with [open](screenshots/primer/milestone-detail-320-light.png) and [closed](screenshots/primer/milestone-detail-1024-dark.png) issues.
+
+- Used a disposable instance with four milestones and eight issues. Verified 0%, 25% and 75% progress, an overdue date, missing date, closed state, Markdown, four sort orders, open and closed count links, select all, edit navigation, close, reopen and delete cancellation. Tested milestone filtering in both issue and pull request lists. Removed the instance and volume afterwards.
+- Checked guest and writer layouts for the overview and two details at 320, 390, 768, 1024 and 1440 px in light and dark modes. All progress bars measured 8 px high and the page width stayed within the viewport. The retained demo has no milestones. The automated test uses browser-only responses to cover populated views without modifying it.
+- Primer asset generation and verification, Compose validation, image rebuild and all 46 runtime checks passed. Served milestone CSS matched the checkout. All 12 targeted milestone and issue/PR list checks passed across Chromium, Firefox and WebKit. The extended detail test also passed on all three engines. The full Chromium suite passed 53 tests with the retained-data admin write test skipped.
+
 ## P3 Primer priorities, 2026-12-30
 
 Built from theme base `a144a0c` with infra `594f753`. Inspected [desktop](screenshots/primer/priorities-1440-light.png), [mobile](screenshots/primer/priorities-390-dark.png), [creation](screenshots/primer/priorities-create-320-light.png) and [editing](screenshots/primer/priorities-edit-390-dark.png). Checked the 1024 px dark form, both list filters and a 390 px issue with an assigned priority.
