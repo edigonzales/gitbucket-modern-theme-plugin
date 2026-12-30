@@ -1,5 +1,12 @@
 # Theme verification record
 
+## P3 Primer wiki, 2026-12-30
+
+Built with infra `93a22f1`. Checked the [reader](screenshots/primer/wiki-reader-1440-light.png), [mobile reader](screenshots/primer/wiki-reader-390-dark.png), [editor](screenshots/primer/wiki-edit-390-dark.png), [preview](screenshots/primer/wiki-preview-1440-light.png), [history](screenshots/primer/wiki-history-390-light.png) and [comparison](screenshots/primer/wiki-compare-390-dark.png). No document overflow at 320, 390, 768 and 1440 px in either colour scheme.
+
+- On disposable data created and edited Guide, compared two revisions and added a custom sidebar and footer. Verified the expanded index showed only Guide as current, a saved Ace theme survived a system mode change and cancelling a dirty draft triggered a warning. Guest access on the seeded repository showed no editing controls.
+- 48 runtime checks passed. The Chromium image suite passed 56 tests with the admin write case skipped. After refining the index highlight and custom sidebar visibility, ran the wiki subset again across Chromium, Firefox and WebKit.
+
 ## P3 Primer milestone forms and bug badge, 2026-12-30
 
 Built from theme base `bf1db07` with infra `6d2dbc7`. Inspected [new](screenshots/primer/milestone-new-1440-light.png), [calendar](screenshots/primer/milestone-new-390-dark.png), [preview](screenshots/primer/milestone-edit-1024-dark.png) and [mobile editing](screenshots/primer/milestone-edit-320-light.png). Both forms fit at 320, 390, 768, 1024 and 1440 px with the calendar open and closed in both colour schemes.

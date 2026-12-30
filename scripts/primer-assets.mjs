@@ -176,6 +176,13 @@ addIcon('issue-opened', '.gbp-label-count');
 addIcon('pencil', '.gbp-label-edit');
 addIcon('trash', '.gbp-label-delete');
 addIcon('sync', '.gbp-label-random');
+for (const name of ['history', 'pencil', 'plus', 'kebab-horizontal', 'file', 'chevron-down', 'gear', 'copy', 'link', 'check', 'trash']) {
+  addIcon(name, '.gbp-w-' + name);
+}
+for (const [id, icon] of Object.entries({
+  bold: 'bold', italic: 'italic', code: 'code', link: 'link', heading: 'heading',
+  quote: 'quote', 'list-ul': 'list-unordered', 'list-ol': 'list-ordered', task: 'tasklist'
+})) addIcon(icon, '.gbp-w-form #markdown-' + id);
 icons.push(selectors.join(',\n') + ` {
   display: inline-block;
   content: "";

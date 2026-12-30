@@ -2181,3 +2181,58 @@ test('Primer milestone form preserves Markdown, validates dates and guards draft
   expect(warning.type()).toBe('beforeunload');
   await expect(page.locator('#description')).toHaveValue(draft);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer wiki reader, editor and revisions ' + colorScheme, async ({ page }) => {
+    test.skip(!primer);
+    await login(page);
+    await page.emulateMedia({ colorScheme });
+    const wiki = repo + '/wiki';
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({ width, height: 850 });
+      await page.goto(wiki);
+      const pages = page.locator('.gbp-w-pages');
+      await expect(pages).toHaveJSProperty('open', width >= 768);
+      if (width < 768) {
+        // Stock GitBucket applies this inline style when a custom sidebar exists.
+        await page.locator('#pages-index').evaluate(el => el.style.display = 'none');
+        await pages.locator('summary').click();
+      }
+      const current = page.locator('#pages-index [aria-current=page]');
+      await checkOcticon(current, 'file');
+      await expect(current).toHaveText('Home');
+      const bounds = await pages.boundingBox();
+      const search = await page.locator('.gbp-w-search').boundingBox();
+      expect(search!.x + search!.width).toBeLessThan(bounds!.x + bounds!.width);
+      await expect(page.locator('.gbp-w-search [name=q]')).toBeVisible();
+      await expect(page.locator('#repository-url-copy')).toBeVisible();
+      await fits();
+      await page.locator('.gbp-w-kebab-horizontal').click();
+      await expect(page.locator('.gbp-w-actions .dropdown-menu a')).toHaveCount(2);
+      await page.keyboard.press('Escape');
+      await page.locator('.gbp-w-meta .gbp-w-history').click();
+      await expect(page.locator('#compare')).toBeDisabled();
+      await page.locator('input[name=commitId]').first().check();
+      await expect(page.locator('#compare')).toBeDisabled();
+      await expect(page.locator('.gbp-w-revisions tbody td:last-child').first()).toHaveText(/^[a-f0-9]{7}$/);
+      await fits();
+      await page.locator('.gbp-w-actions .gbp-w-pencil').click();
+      await expect(page.locator('#editor')).toHaveClass(colorScheme === 'dark' ? /ace_dark/ : /ace-github/);
+      await checkOcticon(page.locator('#markdown-bold'), 'bold');
+      await page.locator('.gbp-w-gear').click();
+      await expect(page.locator('#wrap')).toBeVisible();
+      await fits();
+      await page.keyboard.press('Escape');
+      await page.locator('#btn-preview').click();
+      await expect(page.locator('#preview .gbp-w-markdown')).toContainText('civic-data');
+      await expect(page.locator('#markdown-toolbar')).toBeHidden();
+      await page.locator('#btn-code').click();
+      await expect(page.locator('#editor')).toBeVisible();
+      await page.goto(wiki + '/_new');
+      await expect(page.locator('#wiki-title')).toBeEditable();
+      await expect(page.locator('#delete')).toHaveCount(0);
+      await fits();
+    }
+  });
+}
