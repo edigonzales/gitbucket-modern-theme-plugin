@@ -126,3 +126,5 @@ table.table:is(.gbp-label-table, #new-label-table, #new-priority-table) {
     &.table-issues > tbody > tr > td, &.table-issues > thead > tr > th { padding: 8px !important; }
   }
 }
+/* Slightly deepen the stock bug red for white 12px type. */
+.gbp-bug-red { background-color: #df2424 !important; }

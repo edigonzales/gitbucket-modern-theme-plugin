@@ -2022,6 +2022,8 @@ test('Primer labels preview uses list geometry and fits mobile editors', async (
   await page.locator('#cancel-new').click();
   await page.locator('.gbp-label-edit').first().click();
   await expect(preview).toHaveText('bug');
+  await expect(preview).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(page.locator('tr[data-name="bug"] .milestone .gbp-label-pill')).toHaveCSS('color', 'rgb(255, 255, 255)');
   await checkOcticon(page.locator('.gbp-label-random'), 'sync');
   await page.locator('.label-edit-cancel').click();
   await expect(preview).toHaveCount(0);
@@ -2132,4 +2134,50 @@ test('Primer milestones keep state links and responsive progress without writing
   await expect(page.locator('.gbp-ms-heading')).toHaveAttribute('href', path);
   await expect(page.locator('.gbp-ms-issues [aria-current]')).toHaveText('Open');
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '75');
+});
+
+test('Primer milestone form preserves Markdown, validates dates and guards drafts', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  const path = repo + '/issues/milestones/new';
+  // Never allow a write if the date validation regresses.
+  await page.route('**/milestones/new', route => route.request().method() === 'POST' ? route.abort() : route.continue());
+  await page.goto(path);
+  const editor = page.locator('.gbp-mf-editor');
+  const date = page.locator('#dueDate');
+  const toggle = page.getByRole('button', { name: 'Choose due date' });
+  const draft = 'Publish **datasets** and migration guide.';
+  await checkOcticon(toggle, 'calendar');
+  await page.locator('#title').fill('Release 1.2');
+  await page.locator('#description').fill(draft);
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 880 });
+    await page.emulateMedia({ colorScheme: width === 390 ? 'dark' : 'light' });
+    const height = (await editor.boundingBox())!.height;
+    await editor.getByText('Preview', { exact: true }).click();
+    await expect(editor.locator('.gbp-mf-preview strong')).toHaveText('datasets');
+    expect((await editor.boundingBox())!.height).toEqual(height);
+    await editor.getByText('Write', { exact: true }).click();
+    await expect(page.locator('#description')).toHaveValue(draft);
+    await toggle.click();
+    const calendar = page.locator('.datepicker-days');
+    await expect(calendar).toBeVisible();
+    await expect(date).toHaveValue('');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await calendar.locator('.day:not(.old,.new)').nth(14).click();
+    await expect(date).toHaveValue(/^\d{4}-\d{2}-15$/);
+    await page.getByRole('button', { name: 'Clear due date' }).click();
+    await expect(date).toHaveValue('');
+  }
+  await date.fill('2027-02-31');
+  await page.locator('#title').click();
+  await page.locator('.gbp-mf input[type=submit]').click();
+  await expect(page.locator('#error-dueDate')).toContainText('YYYY-MM-DD');
+  const dialog = page.waitForEvent('dialog');
+  const cancel = page.getByText('Cancel', { exact: true }).click();
+  const warning = await dialog;
+  await warning.dismiss();
+  await cancel;
+  expect(warning.type()).toBe('beforeunload');
+  await expect(page.locator('#description')).toHaveValue(draft);
 });

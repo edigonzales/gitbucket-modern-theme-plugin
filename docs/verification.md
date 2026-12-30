@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer milestone forms and bug badge, 2026-12-30
+
+Built from theme base `bf1db07` with infra `6d2dbc7`. Inspected [new](screenshots/primer/milestone-new-1440-light.png), [calendar](screenshots/primer/milestone-new-390-dark.png), [preview](screenshots/primer/milestone-edit-1024-dark.png) and [mobile editing](screenshots/primer/milestone-edit-320-light.png). Both forms fit at 320, 390, 768, 1024 and 1440 px with the calendar open and closed in both colour schemes.
+
+- On a disposable instance verified creation, editing, clearing the date, invalid dates, closing and reopening, required title, dirty cancellation and successful saves. After a simulated preview HTTP 503 the retry rendered Markdown and submitting from Preview preserved the source. Removed the instance and its volume.
+- White on the stock bug badge's displayed red has a 4.76 to 1 contrast ratio. Verified both modes, unchanged stored colour and automatic foreground selection after renaming.
+- Assets regenerated and checked, Compose validated, image rebuilt and 47 runtime checks passed. Served form CSS matched the checkout. Six targeted form and label tests passed across Chromium, Firefox and WebKit. Full Chromium suite passed 54 tests with the retained-data admin write case skipped.
+
 ## P3 Primer milestones, 2026-12-30
 
 Built from theme base `3ce5669` with infra `b90f597`. Inspected the overview on [desktop](screenshots/primer/milestones-1440-light.png) and [mobile](screenshots/primer/milestones-390-dark.png), plus the detail with [open](screenshots/primer/milestone-detail-320-light.png) and [closed](screenshots/primer/milestone-detail-1024-dark.png) issues.

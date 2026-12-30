@@ -1,0 +1,123 @@
+form.gbp-mf {
+  max-width: 850px;
+  & h1 { margin: 10px 0 22px; font-size: 24px; line-height: 32px; font-weight: 600; }
+  & fieldset { min-width: 0; margin: 0 0 16px; }
+  & label { display: block; margin-bottom: 6px; font-weight: 600; }
+  & label span, & .gbp-mf-hint { color: var(--fgColor-muted); font-weight: 400; }
+  & [hidden] { display: none !important; }
+  & #title, & #description { width: 100% !important; }
+  & .error:not(:empty) { display: block; margin-top: 6px; color: var(--fgColor-danger); }
+  & .input-group.date { display: flex; position: relative; align-items: center; width: 210px !important; }
+  & #dueDate.form-control {
+    width: 100%;
+    padding-inline: 34px;
+    border-radius: 6px;
+    border: var(--border-default);
+    z-index: 0;
+  }
+  & button {
+    border: 0;
+    background: transparent;
+    color: var(--fgColor-muted);
+    border-radius: 6px;
+    &:hover { color: var(--fgColor-default); background: var(--control-bgColor-hover); }
+    &:focus-visible { outline: 2px solid var(--fgColor-accent); outline-offset: -2px; }
+  }
+  & :is(.gbp-mf-picker,.gbp-mf-clear) {
+    position: absolute;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    top: 1px;
+  }
+  & .gbp-mf-picker { left: 1px; }
+  & .gbp-mf-clear { right: 1px; }
+  & .bootstrap-datetimepicker-widget.dropdown-menu {
+    width: min(296px, calc(100vw - 36px));
+    min-width: 0;
+    max-height: none;
+    padding: 8px;
+    background: var(--bgColor-default);
+    color: var(--fgColor-default);
+    border: var(--border-default);
+    border-radius: 8px;
+    box-shadow: var(--shadow-floating-medium);
+    &::before, &::after { display: none; }
+    & table { width: 100%; table-layout: fixed; }
+    & .datepicker :is(th,td) { height: 32px; line-height: 32px; border-radius: 6px; padding: 0; }
+    & .datepicker :is(.dow,.old,.new,.disabled) { color: var(--fgColor-muted); }
+    & .datepicker .dow { font-size: 12px; font-weight: 500; }
+    & .datepicker :is(th[data-action],td.day,td span):hover { background: var(--control-bgColor-hover); }
+    & .datepicker td.today { box-shadow: inset 0 0 0 1px var(--fgColor-accent); }
+    & .datepicker td.today::before { display: none; }
+    & .datepicker :is(td.day,td span).active {
+      background: var(--bgColor-accent-emphasis);
+      color: var(--fgColor-onEmphasis);
+      text-shadow: none;
+    }
+    & .datepicker :is(.prev,.next) span { top: 0; }
+  }
+  & .gbp-mf-editor { border: var(--border-default); border-radius: 6px; }
+  & .gbp-mf-tabs, & .gbp-mf-hint {
+    display: flex;
+    align-items: center;
+    background: var(--bgColor-muted);
+    gap: 6px;
+    padding: 0 8px;
+  }
+  & .gbp-mf-tabs {
+    border-bottom: var(--border-default);
+    border-radius: 5px 5px 0 0;
+    & button { position: relative; padding: 9px 12px; color: var(--fgColor-default); }
+    & [aria-pressed=true] { font-weight: 600; }
+    & [aria-pressed=true]::after {
+      content: "";
+      position: absolute;
+      inset: auto 4px -1px;
+      height: 2px;
+      background: var(--underlineNav-borderColor-active);
+    }
+  }
+  & #description, & .gbp-mf-preview {
+    padding: 12px;
+    min-height: 150px;
+    border: 0;
+    border-radius: 0;
+    line-height: 1.5;
+    overflow: auto;
+    resize: vertical;
+    background: var(--bgColor-default);
+  }
+  & #description:focus { outline: 2px solid var(--fgColor-accent); outline-offset: -2px; }
+  & .gbp-mf-hint {
+    border-top: var(--border-default);
+    border-radius: 0 0 5px 5px;
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+  & > hr { display: none; }
+  & .gbp-mf-actions {
+    float: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    & .btn { margin: 0; }
+    & :is(#close,#open) {
+      margin-right: auto;
+      color: var(--fgColor-muted);
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      &:hover { background: var(--control-bgColor-hover); color: var(--fgColor-default); }
+    }
+  }
+  @media (max-width: 540px) {
+    & .input-group.date { width: 100% !important; }
+    & .gbp-mf-actions :is(#close,#open) { order: 1; width: 100%; text-align: left; padding-left: 0; }
+  }
+}

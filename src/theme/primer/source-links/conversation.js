@@ -96,6 +96,8 @@
         code.classList.toggle('gbp-event-label', Boolean(style?.backgroundColor));
         code.style.backgroundColor = style?.backgroundColor || '';
         code.style.color = style?.color || '';
+        code.classList.toggle('gbp-bug-red', code.textContent.trim().toLowerCase() === 'bug' &&
+          style?.backgroundColor === 'rgb(252, 41, 41)');
       }
     };
     syncLabels();
