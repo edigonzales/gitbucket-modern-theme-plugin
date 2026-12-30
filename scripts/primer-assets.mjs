@@ -186,6 +186,10 @@ for (const [id, icon] of Object.entries({
 for (const name of ['gear', 'people', 'git-branch', 'issue-opened', 'webhook', 'key', 'browser', 'alert', 'chevron-down', 'plus']) {
   addIcon(name, '.gbp-rs-' + name);
 }
+for (const name of ['rss', 'repo', 'lock', 'git-pull-request', 'git-pull-request-closed', 'git-merge',
+  'issue-opened', 'issue-closed', 'git-branch', 'trash', 'tag', 'comment', 'git-commit', 'dot', 'repo-forked']) {
+  addIcon(name, '.gbp-dash-' + name);
+}
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
 addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
 addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');

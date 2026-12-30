@@ -1,5 +1,4 @@
-/* Shared repository issue and pull request lists. The dashboard uses
-   GitBucket's table template without this wrapper. */
+/* Shared repository and dashboard issue and pull request lists. */
 .gbp-list-index {
   container-type: inline-size;
   --list-inset: 16px;

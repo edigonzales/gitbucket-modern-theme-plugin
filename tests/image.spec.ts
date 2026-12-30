@@ -2394,3 +2394,77 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await fits();
   });
 }
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer dashboard feed, guest access and lists ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const dash = page.locator('.gbp-dashboard');
+    const side = page.locator('.gbp-dash-side');
+    const filter = dash.getByLabel('Filter activity');
+    const fits = async () => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      expect(await dash.locator('.nav-tabs').evaluate(t => t.getBoundingClientRect().height)).toBeLessThan(48);
+    };
+    await page.goto('/');
+    await expect(dash.locator('.nav-tabs a')).toHaveCount(1);
+    await expect(side.locator('a[href$="/new"],a[href$="/dashboard/repos"]')).toHaveCount(0);
+    await expect(page.locator('a[href*="mira/field-notes"]')).toHaveCount(0);
+    await expect(dash.locator('a[href="/activities.atom"]')).toBeVisible();
+    await filter.selectOption('comments');
+    await expect(dash.locator('.block:visible').first()).toContainText('commented');
+    await filter.selectOption('all');
+    await fits();
+    await login(page);
+    await page.goto('/');
+    await expect(side.locator('a[href$="/new"]')).toBeVisible();
+    await expect(side.locator('a[href$="/dashboard/repos"]')).toBeVisible();
+    await expect(side.locator('a[href$="/mira/field-notes"]')).toBeVisible();
+    const blocks = dash.locator('.container > .block, .gbp-dash-group > .block');
+    const total = await blocks.count();
+    const groups = dash.locator('.gbp-dash-group');
+    for (const group of await groups.all()) {
+      const children = group.locator(':scope > .block');
+      expect(await children.count()).toBeGreaterThan(1);
+      await expect(group.locator('summary')).toContainText(String(await children.count()));
+      await group.locator('summary').click();
+      await expect(children.first()).toBeVisible();
+    }
+    for (const value of ['repos','git','issues','pulls','comments']) {
+      await filter.selectOption(value);
+      await expect(dash.locator('.block:visible').first()).toBeVisible();
+      await fits();
+    }
+    await filter.selectOption('all');
+    await expect(dash.locator('.block:visible')).toHaveCount(total);
+    await page.setViewportSize({width:320,height:780});
+    await fits();
+    await dash.locator('.gbp-dash-more summary').click();
+    await dash.locator('.gbp-dash-popup a[href="/dashboard/issues"]').click();
+    await expect(dash.locator('.gbp-list-row').first()).toBeVisible();
+    await expect(dash.locator('.gbp-dash-context').first()).toContainText('datenwerkstatt/civic-data');
+    await expect(dash.locator('.gbp-list-row time').first()).toHaveAttribute('title', /UTC$/);
+    await expect(dash.locator('.gbp-list-labels').first()).toHaveCSS('display','flex');
+    await dash.locator('.gbp-list-more').click();
+    await expect(dash.locator('#table-issues-control')).toBeVisible();
+    await fits();
+    await dash.locator('.nav-pills a').last().click();
+    await expect(dash.locator('.gbp-list-status').first()).toHaveAttribute('data-state','done');
+    await page.goto('/dashboard/pulls');
+    await expect(dash.locator('.gbp-list-status').first()).toHaveAttribute('data-state','open');
+    await fits();
+    await page.goto('/dashboard/repos');
+    const row = dash.locator('.block[data-owner=mira]').filter({hasText:'field-notes'});
+    await expect(row.locator('.gbp-dash-visibility')).toHaveText('Private');
+    expect(await row.evaluate(e => e.querySelector('.repository-icon')!.getBoundingClientRect().right <
+      e.querySelector('.block-header')!.getBoundingClientRect().left)).toBe(true);
+    await dash.getByLabel('Filter repositories').fill('field-notes');
+    await expect(dash.locator('.block:visible')).toHaveCount(1);
+    await dash.locator('#owner-dropdown button').click();
+    await dash.locator('#owner-dropdown a[data-name=datenwerkstatt]').click();
+    await expect(dash.getByText('No matching repositories')).toBeVisible();
+    await dash.getByLabel('Filter repositories').fill('');
+    await expect(dash.locator('.block:visible').first()).toContainText('civic-data');
+    await fits();
+  });
+}

@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer dashboard, 2026-12-30
+
+Built with infra `ef62cf3`. The full image suite passed 64 cases and skipped the disposable admin write test on retained data. All four Primer assets and 52 runtime checks passed. The six dashboard cases passed in Chromium, Firefox and WebKit with light and dark colour schemes. Guest checks covered the absence of the private fixture and personal shortcuts. Authenticated checks covered activity filters, expanding groups, repository filtering and personal issue and pull request lists.
+
+Checked the personal feed, repositories, issues, pull requests and guest feed in Chromium at 1440, 1024, 768, 390, 375 and 320 CSS pixels in both modes. No page overflow or wrapping of the navigation row. The activity selector now fits the longest option and moves below the heading at narrow widths.
+
+[Desktop feed](screenshots/primer/dashboard-feed-1440-light.png) · [Mobile feed](screenshots/primer/dashboard-feed-390-dark.png) · [Expanded group](screenshots/primer/dashboard-group-390-dark.png) · [Guest](screenshots/primer/dashboard-guest-390-dark.png) · [More](screenshots/primer/dashboard-more-320-light.png) · [Repositories](screenshots/primer/dashboard-repos-390-dark.png) · [Issues](screenshots/primer/dashboard-issues-1440-light.png) · [Pull requests](screenshots/primer/dashboard-pulls-390-dark.png)
+
 ## P3 Primer site administration, 2026-12-30
 
 Built with infra `a3a01d9`. The admin CSS and packaged JAR in the disposable and regular instances had identical SHA-256 checksums. `npm run primer:check` and `./scripts/smoke-test.sh --primer` passed (four generated assets, 51 runtime checks).
