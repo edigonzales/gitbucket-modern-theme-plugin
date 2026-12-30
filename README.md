@@ -50,6 +50,10 @@ Open issues use the green issue icon and closed issues use the purple check. Nei
 
 The [release form](src/theme/primer/source-links/release-form.js) keeps the selected tag fixed and uses GitBucket's original changelog, Markdown preview, validation and upload handlers. The release assets area is separate from Markdown attachments. Existing downloads use the release detail route and the stored file ID. A new upload stays marked Pending until the release is saved. Cancel returns to the list when creating and to the release when editing. The [shared editor](src/theme/primer/source-links/editor.js) preserves the Write panel height in Preview on release, issue and pull request forms.
 
+[Site administration](src/theme/primer/source-links/admin.js) shares the account navigation, groups system options inside the existing tabs and keeps the stock user and group forms. Search filters the loaded accounts locally. The bundled source-links plugin cannot be uninstalled from the read-only image. The INTERLIS settings link appears only if installed.
+
+In Data export / import, search narrows the visible tables. Select all and Clear selection apply to the entire list and the count includes hidden selections. The database viewer keeps GitBucket's own SQL mode, query execution and Auto Run Query setting. It uses Ace's GitHub and Tomorrow Night palettes as the system appearance changes. On phones, open Tables to browse the schema.
+
 [Personal settings](src/theme/primer/source-links/account-settings.js) group profile, notifications, syntax highlighting, access, webhooks and account removal. On phones a disclosure replaces the sidebar. The profile keeps GitBucket's avatar uploader and a single save action. SSH keys appear when enabled on the server. Personal and repository webhooks share [the same enhancement](src/theme/primer/source-links/settings-hooks.js).
 
 [Syntax highlighting](src/theme/primer/source-links/syntax.js) follows the system with the default GitHub v2 palette. Other choices reuse the selected local Prettify colours for the preview, standard file view and Blame. The surrounding interface, diffs and INTERLIS viewer keep their own colours.

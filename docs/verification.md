@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 Primer site administration, 2026-12-30
+
+Built with infra `a3a01d9`. The admin CSS and packaged JAR in the disposable and regular instances had identical SHA-256 checksums. `npm run primer:check` and `./scripts/smoke-test.sh --primer` passed (four generated assets, 51 runtime checks).
+
+- Playwright 1.66.1, `npm run test:image -- --fully-parallel --workers=2` exited 0 (62 Chromium passes, one admin write skipped). A parallel Firefox run timed out resizing during navigation. After waiting for the destination heading before resizing, `npm run test:image -- --browser=all --workers=2 --grep 'Primer site administration' --timeout=30000` exited 0 (six passes in Chromium, Firefox and WebKit).
+- Checked 12 states at widths 320, 390, 768, 1024 and 1440 px in light and dark modes with Chromium. No document overflow. Checked the radio labels separately at 320 px after removing Bootstrap offsets.
+- Captures include [users](screenshots/primer/admin-users-1440-light.png), [mobile users](screenshots/primer/admin-users-390-dark.png), [new user](screenshots/primer/admin-newuser-1440-light.png), [edit group](screenshots/primer/admin-editgroup-390-dark.png), [system](screenshots/primer/admin-system-1440-light.png), [authentication](screenshots/primer/admin-systemauthentication-390-dark.png), [plugins](screenshots/primer/admin-plugins-390-dark.png), [INTERLIS](screenshots/primer/admin-interlis-390-dark.png), [data](screenshots/primer/admin-data-390-dark.png), [SQL](screenshots/primer/admin-dbviewer-1440-light.png) and [mobile SQL](screenshots/primer/admin-dbviewer-390-dark.png).
+- On isolated storage created and edited users and groups, checked image upload, deactivation, member and manager roles, the unsaved draft prompt, INTERLIS persistence, and a read-only SQL query with literal values. The isolated admin write test passed with `DISPOSABLE_GITBUCKET=yes`. Removed the disposable container and volume. No data imports, plugin removal, account deletion or live external authentication checks.
+
 ## P3 Primer personal settings, 2026-12-30
 
 Built with infra `a579b3b`. All 50 runtime checks passed. Chromium passed 60 tests with one admin write skipped. The personal settings tests passed in Chromium, Firefox and WebKit in both colour schemes.

@@ -186,6 +186,12 @@ for (const [id, icon] of Object.entries({
 for (const name of ['gear', 'people', 'git-branch', 'issue-opened', 'webhook', 'key', 'browser', 'alert', 'chevron-down', 'plus']) {
   addIcon(name, '.gbp-rs-' + name);
 }
+addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
+addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
+addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');
+for (const name of ['people', 'gear', 'plug', 'package', 'database', 'terminal', 'table', 'server']) {
+  addIcon(name, '.gbp-admin-' + name);
+}
 for (const name of ['person', 'bell', 'code', 'key', 'passkey-fill', 'webhook', 'alert', 'pencil', 'chevron-down']) {
   addIcon(name, '.gbp-account-' + name);
 }

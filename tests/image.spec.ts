@@ -2336,3 +2336,61 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer site administration ' + colorScheme, async ({ page }) => {
+    test.skip(!primer);
+    await login(page, true);
+    await page.emulateMedia({ colorScheme });
+    const admin = page.locator('.gbp-admin');
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.goto('/admin/users');
+    await expect(admin.locator('header')).toContainText('Site administration');
+    const search = admin.getByPlaceholder('Find a user or group');
+    await search.fill('missing-+');
+    await expect(admin.getByText('No matching accounts')).toBeVisible();
+    await search.fill('root');
+    await expect(admin.locator('a[href$="/root/_edituser"]')).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await admin.locator('header + details summary').click();
+    await admin.locator('nav a[href$="/admin/system"]').click();
+    await expect(admin.getByText('Instance information')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await admin.locator('#tab-system label.radio').evaluateAll(labels =>
+      labels.every(label => label.getBoundingClientRect().right <= innerWidth))).toBe(true);
+    await expect(admin.getByText(/The Docker image sets/)).toBeVisible();
+    for (const key of ['integrations', 'authentication']) {
+      await admin.locator('a[href="#' + key + '"]').click();
+      await expect(admin.locator('#tab-' + key)).toBeVisible();
+      await fits();
+    }
+    for (const path of ['users/_newuser', 'users/_newgroup', 'users/root/_edituser', 'plugins', 'interlis', 'data']) {
+      await page.goto('/admin/' + path);
+      await expect(admin.locator('h1')).toBeVisible();
+      if (path.startsWith('users/')) await expect(admin.locator('fieldset.border-top [type=submit]')).toBeVisible();
+      if (path.endsWith('_edituser')) {
+        await expect(admin.locator('#password')).toBeHidden();
+        await admin.locator('.gbp-account-fold summary').click();
+        await expect(admin.locator('#password')).toBeVisible();
+      }
+      if (path === 'plugins') await expect(admin.locator('#source-links .uninstall-plugin')).toBeDisabled();
+      await fits();
+    }
+    await admin.getByText('Clear selection').click();
+    await expect(admin.locator('[name=tableNames]:checked')).toHaveCount(0);
+    await admin.getByPlaceholder('Find a table').fill('account');
+    await expect(admin.locator('.checkbox:visible').first()).toContainText('ACCOUNT');
+    await admin.getByText('Select all').click();
+    await expect(admin.locator('[name=tableNames]:not(:checked)')).toHaveCount(0);
+    await page.goto('/admin/dbviewer');
+    await expect(admin.locator('#table-tree')).toBeHidden();
+    await admin.getByRole('button', {name:'Tables'}).click();
+    await admin.getByPlaceholder('Find a table').fill('account');
+    await expect(admin.locator('#table-tree .jstree-anchor:visible').first()).toContainText('ACCOUNT');
+    const palette = colorScheme === 'light' ? /ace-github/ : /ace-tomorrow-night/;
+    await expect(admin.locator('#editor')).toHaveClass(palette);
+    await page.emulateMedia({ colorScheme: colorScheme === 'light' ? 'dark' : 'light' });
+    await expect(admin.locator('#editor')).not.toHaveClass(palette);
+    await fits();
+  });
+}
