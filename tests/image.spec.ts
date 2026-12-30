@@ -252,6 +252,31 @@ async function checkIssueIndent(page: Page) {
   expect(Math.abs(title!.x - metadata!.x)).toBeLessThanOrEqual(1);
 }
 
+async function checkListLabels(row: Locator, mobile: boolean) {
+  const group = row.locator('.gbp-list-labels');
+  await expect(group).toBeVisible();
+  // Read one layout frame while the page is resizing between breakpoints.
+  const [title, labels, meta] = await row.evaluate(el =>
+    ['.issue-title', '.gbp-list-labels', '.small.muted'].map(selector =>
+      el.querySelector(selector)!.getBoundingClientRect().toJSON()));
+  if (mobile) {
+    expect(labels.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(Math.abs(labels.x - title.x)).toBeLessThan(1);
+    expect(labels.y + labels.height).toBeLessThanOrEqual(meta.y);
+  } else {
+    expect(labels.x).toBeGreaterThanOrEqual(title.x + title.width);
+    expect(labels.y).toBeLessThan(title.y + title.height);
+  }
+}
+
+async function checkEmptyList(list: Locator) {
+  const empty = list.locator('.gbp-list-empty');
+  await expect(empty).toBeVisible();
+  await expect(empty).toHaveCSS('display', 'block', { pseudo: 'before' });
+  await expect(empty).toHaveCSS('width', '24px', { pseudo: 'before' });
+  await expect(list.locator('.gbp-list-head input[type=checkbox], #table-issues-batchedit')).toHaveCount(0);
+}
+
 test('Primer keeps the repository header and collapsed counts stable', async ({ page, browserName }) => {
   test.skip(!primer);
   await page.goto(repo);
@@ -331,6 +356,7 @@ test('Primer uses a single divider and rounds empty repository lists', async ({ 
 
 test('Primer keeps issue filters inside the viewport and preserves filtering', async ({ page }) => {
   test.skip(!primer);
+  const more = page.locator('.gbp-list-more');
   const filters = page.locator('#table-issues-control');
   const toggles = filters.locator('.dropdown-toggle');
   const menu = filters.locator('.open > .dropdown-menu');
@@ -340,17 +366,23 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
     await page.emulateMedia({ colorScheme: width === 1024 || width === 320 ? 'dark' : 'light' });
     await page.goto(repo + '/issues');
     await expect(toggles).toHaveCount(6);
+    await expect(page.locator('.gbp-list-head input[type=checkbox]')).toHaveCount(0);
+    if (width < 1024) {
+      await expect(filters).toBeHidden();
+      await more.press('Enter');
+    }
+    await expect(filters).toBeVisible();
     if (width === 1440) await checkOcticon(page.locator('.table-issues .octicon-comment').first(), 'comment');
     const border = await page.locator('#search-btn').evaluate(el => getComputedStyle(el).borderColor);
     await expect(page.locator('#search-filter-form input[name=q]')).toHaveCSS('border-color', border);
     if (width >= 768) await expect(page.locator('#navbar-search-input')).toHaveCSS('border-color', border);
     await checkIssueIndent(page);
-    const statuses = page.locator('.nav-pills > li > a:has(> .badge)');
+    const statuses = page.locator('.gbp-list-head .nav-pills > li > a:has(> .badge)');
     await expect(statuses).toHaveCount(2);
     for (const link of await statuses.all()) {
       await expect(link).toHaveCSS('height', '32px');
       expect(Math.abs(await centerY(link) - await centerY(link.locator('.badge')))).toBeLessThanOrEqual(1);
-      if (width === 1440) expect(await centerY(link)).toBeCloseTo(await centerY(page.locator('#search-btn')), 0);
+      if (width >= 1024) expect(await centerY(link)).toBeCloseTo(await centerY(toggles.first()), 0);
     }
     await expect(page.locator('.nav-pills > li.active > a').first()).toHaveCSS('box-shadow', 'none');
     expect(await page.locator('.sidebar-menu > li.active').first().evaluate(el =>
@@ -379,6 +411,9 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
   await expect(menu.locator('a:visible')).toHaveText(['bug']);
   await menu.locator('a:visible').click();
   await expect(page).toHaveURL(/labels=bug/);
+  await expect(page.locator('.gbp-list-empty')).toContainText('No issues to show.');
+  await checkEmptyList(page.locator('.gbp-list-index'));
+  await more.click();
   await toggles.filter({ hasText: 'Label' }).click();
   const check = menu.locator('a').filter({ hasText: 'bug' }).locator('.octicon-check');
   await expect(check).toBeVisible();
@@ -389,6 +424,52 @@ test('Primer keeps issue filters inside the viewport and preserves filtering', a
   await expect(check).toHaveCSS('color', 'rgb(145, 152, 161)');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(check).toHaveCSS('color', 'rgb(89, 99, 110)');
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/issues\?state=open$/);
+  await expect(page.locator('.gbp-list-row').first()).toBeVisible();
+});
+
+test('Primer issue list shares label layout and bulk actions and preserves closed filters', async ({ page }) => {
+  test.skip(!primer);
+  const requests: string[] = [];
+  page.on('request', req => { if (req.url().includes('/api/v3/repos/') && req.url().includes('/pulls')) requests.push(req.url()); });
+  await login(page);
+  await page.goto(repo + '/issues');
+  const list = page.locator('.gbp-list-index');
+  const row = list.locator('.gbp-list-row').first();
+  const header = list.locator('.gbp-list-head');
+  const icon = row.locator('.gbp-list-status');
+  await expect(list.getByRole('textbox', { name: 'Search issues' })).toBeVisible();
+  await expect(list.getByRole('link', { name: 'New issue' })).toHaveAttribute('href', repo + '/issues/new');
+  await checkOcticon(icon, 'issue-opened');
+  await expect(row.locator('.gbp-list-labels .label-color')).toHaveCount(2);
+  await expect(row.locator('.avatar-mini')).toHaveCSS('border-radius', '50%');
+  await expect(row.locator('.small.muted')).toHaveText(/#1 · mira opened /);
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    await checkIssueIndent(page);
+    await checkListLabels(row, width < 768);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
+    expect(Math.abs(await centerY(row.locator('.avatar-mini')) - await centerY(row.locator('.issue-comment-count')))).toBeLessThan(1);
+  }
+  const all = header.getByRole('checkbox', { name: 'Select all issues' });
+  await all.check();
+  await expect(row.locator('input')).toBeChecked();
+  await expect(header.locator('#table-issues-batchedit')).toBeVisible();
+  await all.uncheck();
+  await header.getByRole('link', { name: /Closed/ }).click();
+  await checkOcticon(icon, 'issue-closed');
+  await expect(icon).toHaveAccessibleName('Closed');
+  await expect(row.locator('a.issue-title')).toHaveAttribute('href', repo + '/issues/2');
+  await page.goto(repo + '/issues?q=is%3Aclosed%20label%3Abug');
+  await checkEmptyList(list);
+  await list.getByRole('link', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/issues\?state=closed$/);
+  await expect(icon).toHaveAccessibleName('Closed');
+  expect(requests).toHaveLength(0);
 });
 
 test('Primer preserves bulk actions and pull request tab positions', async ({ page }) => {
@@ -1374,22 +1455,23 @@ test('Primer pull list keeps the shared header, menus and rows aligned', async (
   test.skip(!primer);
   await login(page);
   await page.goto(repo + '/pulls');
-  const list = page.locator('.gbp-pr-index');
-  const header = list.locator('.gbp-pr-head');
-  const row = list.locator('.gbp-pr-row').first();
-  const more = header.locator('.gbp-pr-more');
+  const list = page.locator('.gbp-list-index');
+  const header = list.locator('.gbp-list-head');
+  const row = list.locator('.gbp-list-row').first();
+  const more = header.locator('.gbp-list-more');
   const controls = header.locator('#table-issues-control');
   const menu = controls.locator('.open > .dropdown-menu');
   const all = header.locator('input[type=checkbox]');
   await expect(header.locator('.nav-pills .active a')).toContainText('Open');
   await expect(list.getByRole('textbox', { name: 'Search pull requests' })).toBeVisible();
-  await checkOcticon(row.locator('.gbp-pr-status'), 'git-pull-request');
+  await checkOcticon(row.locator('.gbp-list-status'), 'git-pull-request');
   await expect(row.locator('.small.muted')).toHaveText(/#3 · mira opened /);
   await expect(row.locator('.label-color')).toHaveCSS('padding-left', '8px');
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
     await checkIssueIndent(page);
+    if (width !== 768) await checkListLabels(row, width <= 390);
     const x = async (el: Locator) => (await el.boundingBox())!.x;
     expect(Math.abs(await x(all) - await x(row.locator('input')))).toBeLessThan(1);
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
@@ -1429,8 +1511,11 @@ test('Primer pull list keeps the shared header, menus and rows aligned', async (
   await expect(page).toHaveURL(/labels=enhancement/);
   await expect(row).toBeVisible();
   await header.getByText('Closed', { exact: false }).first().click();
-  await expect(list.locator('.gbp-pr-empty')).toContainText('No pull requests to show.');
-  await expect(header.locator('#table-issues-batchedit, input[type=checkbox]')).toHaveCount(0);
+  await expect(list.locator('.gbp-list-empty')).toContainText('No pull requests to show.');
+  await checkEmptyList(list);
+  await list.getByRole('link', { name: 'Clear filters' }).click();
+  await expect(page).toHaveURL(/\/pulls\?state=closed$/);
+  await expect(list.getByRole('link', { name: 'Clear filters' })).toHaveCount(0);
 });
 
 test('Primer pull list shows merge outcomes by number with a neutral fallback', async ({ page }) => {
@@ -1447,10 +1532,10 @@ test('Primer pull list shows merge outcomes by number with a neutral fallback', 
     json: [{ number: 10, state: 'closed', merged: !merged }, { number: 3, state: 'closed', merged }],
   }));
   await page.goto(repo + '/pulls?state=closed');
-  const icon = page.locator('.gbp-pr-status');
+  const icon = page.locator('.gbp-list-status');
   await expect(icon).toHaveAccessibleName('Merged');
   await checkOcticon(icon, 'git-merge');
-  await expect(page.locator('.gbp-pr-head input[type=checkbox]')).toHaveCount(0);
+  await expect(page.locator('.gbp-list-head input[type=checkbox]')).toHaveCount(0);
   merged = false;
   await page.reload();
   await expect(icon).toHaveAccessibleName('Closed without merging');

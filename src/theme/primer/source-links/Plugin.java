@@ -21,7 +21,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
         return CollectionConverters.asScala(java.util.List.of(
             new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:commits/.+|pull/[0-9]+/commits/?)", script("history.js")),
-            new Tuple2<>("/[^/]+/[^/]+/pulls/?", script("pulls.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:issues|pulls)/?", script("issue-list.js")),
             new Tuple2<>("/[^/]+/[^/]+/pull/[0-9]+/?", script("conversation.js")),
             new Tuple2<>("/[^/]+/[^/]+/pull/[0-9]+/files/?", script("files.js"))
         )).toList();

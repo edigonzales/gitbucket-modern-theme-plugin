@@ -1,9 +1,9 @@
-/* Only the repository pull list gets this wrapper. Issues and the dashboard
-   use the same GitBucket table template without the enhancements. */
-.gbp-pr-index {
+/* Shared repository issue and pull request lists. The dashboard uses
+   GitBucket's table template without this wrapper. */
+.gbp-list-index {
   container-type: inline-size;
-  --pr-inset: 16px;
-  --pr-radius: calc(var(--borderRadius-default) - 1px);
+  --list-inset: 16px;
+  --list-radius: calc(var(--borderRadius-default) - 1px);
 
   & #search-filter-form {
     float: none !important;
@@ -19,17 +19,17 @@
 
   & table.table-issues { width: 100%; table-layout: fixed; }
   & table.table-issues > thead > tr > th {
-    padding: 8px var(--pr-inset);
-    border-radius: var(--pr-radius) var(--pr-radius) 0 0;
+    padding: 8px var(--list-inset);
+    border-radius: var(--list-radius) var(--list-radius) 0 0;
   }
-  & .gbp-pr-head, & .nav-pills, & #table-issues-control, & #table-issues-batchedit {
+  & .gbp-list-head, & .nav-pills, & #table-issues-control, & #table-issues-batchedit {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
   }
-  & .gbp-pr-head { gap: 12px; }
-  & .gbp-pr-head > input[type=checkbox] { margin: 0; }
+  & .gbp-list-head { gap: 12px; }
+  & .gbp-list-head > input[type=checkbox] { margin: 0; }
   & .nav-pills { gap: 4px; font-weight: 400; margin: 0 -6px; }
   & .nav-pills::before, & .nav-pills::after { content: none; }
   & .nav-pills > li > a { padding: 6px; color: var(--fgColor-muted); }
@@ -38,11 +38,11 @@
     color: var(--fgColor-default);
     background: var(--control-transparent-bgColor-hover);
   }
-  & .gbp-pr-filters, & #table-issues-batchedit { margin-left: auto; }
+  & .gbp-list-filters, & #table-issues-batchedit { margin-left: auto; }
   & #table-issues-control, & #table-issues-batchedit { gap: 4px; width: auto; }
-  & .gbp-pr-head .btn-group { margin: 0; }
+  & .gbp-list-head .btn-group { margin: 0; }
   & #table-issues-control .dropdown-toggle { padding-inline: 8px; }
-  & .gbp-pr-more {
+  & .gbp-list-more {
     display: none;
     background: transparent;
     color: var(--fgColor-muted);
@@ -52,44 +52,51 @@
     height: var(--gbp-control-height);
     margin-left: auto;
   }
-  & .gbp-pr-more:is(:hover,[aria-expanded=true]) { background: var(--control-transparent-bgColor-hover); }
-  & table:has(tbody input:checked) :is(.nav-pills,.gbp-pr-more,.gbp-pr-filters) { display: none; }
+  & .gbp-list-more:is(:hover,[aria-expanded=true]) { background: var(--control-transparent-bgColor-hover); }
+  & table:has(tbody input:checked) :is(.nav-pills,.gbp-list-more,.gbp-list-filters) { display: none; }
 
-  & table.table-issues > tbody > tr > td { padding-inline: var(--pr-inset); }
-  & table.table-issues > tbody > tr:last-child > td { border-radius: 0 0 var(--pr-radius) var(--pr-radius); }
+  & table.table-issues > tbody > tr > td { padding-inline: var(--list-inset); }
+  & table.table-issues > tbody > tr:last-child > td { border-radius: 0 0 var(--list-radius) var(--list-radius); }
   & table.table-issues > tbody > tr:hover { background: transparent; }
   & table.table-issues > tbody > tr:hover > td { background: var(--bgColor-muted); }
-  & table.table-issues td.gbp-pr-empty {
+  & table.table-issues td.gbp-list-empty {
     background: var(--bgColor-default) !important;
     color: var(--fgColor-muted);
-    padding: 32px var(--pr-inset) !important;
+    padding: 32px var(--list-inset) !important;
   }
-  & .gbp-pr-empty::before { display: block; width: 24px; height: 24px; margin: 0 auto 10px; }
-  & .gbp-pr-empty a { display: block; margin-top: 4px; }
-  & .gbp-pr-row {
+  & .gbp-list-empty::before { display: block; width: 24px; height: 24px; margin: 0 auto 10px; }
+  & .gbp-list-empty a { display: block; margin-top: 4px; }
+  & .gbp-list-row {
     display: grid;
     grid-template-columns: 16px minmax(0, 1fr) auto;
     column-gap: 8px;
     align-items: start;
     overflow-wrap: anywhere;
   }
-  & .gbp-pr-row:has(> input) { grid-template-columns: 17px 16px minmax(0, 1fr) auto; }
-  & .gbp-pr-row > input { margin: 5px 0 0; justify-self: start; }
-  & .gbp-pr-status { display: flex; color: var(--fgColor-muted); margin-top: 4px; }
-  & .gbp-pr-status[data-state=open] { color: var(--fgColor-success); }
-  & .gbp-pr-status[data-state=closed] { color: var(--fgColor-danger); }
-  & .gbp-pr-status[data-state=merged] { color: var(--fgColor-done); }
-  & .gbp-pr-main { grid-column: -3; grid-row: 1; }
-  & .gbp-pr-main .label-color.small { padding: 1px 8px !important; line-height: 18px; }
-  & .gbp-pr-row > .muted.small {
+  & .gbp-list-row:has(> input) { grid-template-columns: 17px 16px minmax(0, 1fr) auto; }
+  & .gbp-list-row > input { margin: 5px 0 0; justify-self: start; }
+  & .gbp-list-status { display: flex; color: var(--fgColor-muted); margin-top: 4px; }
+  & .gbp-list-status[data-state=open] { color: var(--fgColor-success); }
+  & .gbp-list-status[data-state=closed] { color: var(--fgColor-danger); }
+  & .gbp-list-status:is([data-state=merged],[data-state=done]) { color: var(--fgColor-done); }
+  & .gbp-list-main { grid-column: -3; grid-row: 1; }
+  & .gbp-list-labels {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    max-width: 100%;
+    vertical-align: middle;
+  }
+  & .gbp-list-main .label-color.small { padding: 1px 8px !important; line-height: 18px; }
+  & .gbp-list-row > .muted.small {
     grid-column: -3;
     grid-row: 2;
     margin-left: 0 !important;
     font-size: 12px;
     line-height: 18px;
   }
-  & .gbp-pr-row > .muted.small > span:has(a) { margin: 0 0 0 12px !important; }
-  & .gbp-pr-row > .pull-right {
+  & .gbp-list-row > .muted.small > span:has(a) { margin: 0 0 0 12px !important; }
+  & .gbp-list-row > .pull-right {
     grid-column: -2;
     grid-row: 1 / 3;
     align-self: center;
@@ -100,7 +107,7 @@
     max-width: 140px;
     gap: 6px;
   }
-  & .gbp-pr-row .avatar-mini { border-radius: 50%; }
+  & .gbp-list-row .avatar-mini { border-radius: 50%; }
   & .issue-comment-count {
     display: inline-flex;
     align-items: center;
@@ -116,29 +123,31 @@
 
   /* Use the available list width, including when the sidebar is expanded. */
   @container (max-width: 749px) {
-    & .gbp-pr-more { display: grid; place-items: center; }
-    & .gbp-pr-more[aria-expanded=false] + .gbp-pr-filters { display: none; }
-    & .gbp-pr-filters { width: 100%; }
+    & .gbp-list-more { display: grid; place-items: center; }
+    & .gbp-list-more[aria-expanded=false] + .gbp-list-filters { display: none; }
+    & .gbp-list-filters { width: 100%; }
     & #table-issues-control, & #table-issues-batchedit {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     & #table-issues-batchedit { flex: 1; }
-    & .gbp-pr-head .btn-group > .dropdown-toggle { width: 100%; padding-inline: 4px; }
-    & .gbp-pr-head .btn-group > ul.dropdown-menu {
+    & .gbp-list-head .btn-group > .dropdown-toggle { width: 100%; padding-inline: 4px; }
+    & .gbp-list-head .btn-group > ul.dropdown-menu {
       left: 0;
       right: auto;
       transform: none;
-      max-width: calc(100cqi - 2 * var(--pr-inset) - 28px);
+      max-width: calc(100cqi - 2 * var(--list-inset) - 28px);
     }
-    & .gbp-pr-head .btn-group:nth-of-type(even) > ul.dropdown-menu { left: auto; right: 0; }
+    & .gbp-list-head .btn-group:nth-of-type(even) > ul.dropdown-menu { left: auto; right: 0; }
   }
   @container (max-width: 460px) {
-    & table.table-issues { --pr-inset: 10px; }
-    & .gbp-pr-head { gap: 8px; }
-    & .gbp-pr-row:has(> input) { grid-template-columns: 13px 16px minmax(0, 1fr) auto; }
-    & .gbp-pr-main { grid-column: -3 / -1; }
-    & .gbp-pr-row > .pull-right { grid-row: 2; max-width: 86px; margin-top: 2px; }
+    & table.table-issues { --list-inset: 10px; }
+    & .gbp-list-head { gap: 8px; }
+    & .gbp-list-row:has(> input) { grid-template-columns: 13px 16px minmax(0, 1fr) auto; }
+    & .gbp-list-main { grid-column: -3 / -1; }
+    & .gbp-list-labels { display: flex; margin-top: 5px; }
+    & .gbp-list-row > .pull-right { grid-row: 2; max-width: 86px; }
+    & .gbp-list-row > :is(.muted.small,.pull-right) { margin-top: 6px !important; }
     & .nav-pills { gap: 0; }
     & .nav-pills > li > a { gap: 4px; }
   }

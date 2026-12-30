@@ -88,10 +88,15 @@ addIcon('x', ['.ili-search button', '.ili-detail-head button', 'dialog .ili-dism
 addIcon('dash', viewer('.ili-zoom [data-action="out"]'));
 addIcon('plus', viewer('.ili-zoom [data-action="in"]'));
 addIcon('focus-center', [viewer('.ili-zoom [data-action="fit"]'), viewer('.ili-scope')]);
-addIcon('kebab-horizontal', [viewer('.ili-tools .ili-more'), '.gbp-file-more', '.gbp-pr-more']);
-addIcon('git-pull-request', ['.gbp-pr-status[data-state=open]', '.gbp-pr-empty']);
-addIcon('git-pull-request-closed', ['.gbp-pr-status[data-state=closed]', '.gbp-pr-status[data-state=unknown]']);
-addIcon('git-merge', '.gbp-pr-status[data-state=merged]');
+addIcon('kebab-horizontal', [viewer('.ili-tools .ili-more'), '.gbp-file-more', '.gbp-list-more']);
+for (const [type, icon] of [['pulls', 'git-pull-request'], ['issues', 'issue-opened']]) {
+  // Let the component size and centre the empty-state icon independently.
+  const list = ':where(.gbp-list-index[data-type=' + type + ']) ';
+  addIcon(icon, [list + '.gbp-list-status[data-state=open]', list + '.gbp-list-empty']);
+}
+addIcon('issue-closed', '.gbp-list-status[data-state=done]');
+addIcon('git-pull-request-closed', ['.gbp-list-status[data-state=closed]', '.gbp-list-status[data-state=unknown]']);
+addIcon('git-merge', '.gbp-list-status[data-state=merged]');
 addIcon('file-diff', '.gbp-files-bar #toggle-file-list');
 addIcon('file-code', '.gbp-view-file');
 addIcon('chevron-down', ['.gbp-list-chevron', '.gbp-toggle-diff[aria-expanded="true"]']);

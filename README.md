@@ -38,11 +38,13 @@ The P3 Primer plugin loads [history.js](src/theme/primer/source-links/history.js
 
 Open the diff via the title or abbreviated SHA. The copy button copies the full SHA with a manual fallback. The code icon opens the tree at that revision. Expand a longer description with the ellipsis button. The [timeline styles](src/theme/primer/components/history.css) move actions below the message and hide the timeline rail up to 767 px. Rebuild with the matching sibling Dockerfile that includes all script resources in the plugin.
 
-## Pull request list
+## Issue and pull request lists
 
-The [repository list](http://localhost:8080/datenwerkstatt/civic-data/pulls) uses [pulls.js](src/theme/primer/source-links/pulls.js) and [pulls.css](src/theme/primer/components/pulls.css). The status tabs share the table header with GitBucket's filters. Below 750 px of available list width the ellipsis reveals those filters. Selecting rows switches to the original bulk actions. The Issues and dashboard tables keep their existing layout.
+[Issues](http://localhost:8080/datenwerkstatt/civic-data/issues) and [Pull requests](http://localhost:8080/datenwerkstatt/civic-data/pulls) share [issue-list.js](src/theme/primer/source-links/issue-list.js) and [issue-list.css](src/theme/primer/components/issue-list.css). GitBucket's search form, filter menus and bulk actions stay in place. The dashboard uses the original table. On empty filtered lists, **Clear filters** returns to the selected Open or Closed tab.
 
-GitBucket 4.48 omits the merge outcome from the list markup. A nonempty Closed page makes one read-only request to the local pull request API, using the active tab filters and page. Matching PR numbers get a purple merge or a red closed icon. A neutral closed icon means that the outcome could not be confirmed, for example if the API returned a different page. Open and empty lists require no extra request.
+Below 750 px of list width, use the ellipsis to reveal the filters. At 460 px or less, labels wrap on their own line below the title. Entries without labels leave no gap. Both thresholds use the space available after the sidebar.
+
+Open issues use the green issue icon and closed issues use the purple check. Neither requires an API request. GitBucket 4.48 omits the merge outcome from the list markup. A nonempty Closed pull request list makes one read-only request to the local pull request API, using the active tab filters and page. Matching PR numbers get a purple merge or a red closed icon. A neutral closed icon means that the outcome could not be confirmed, for example if the API returned a different page. Open and empty lists require no extra request.
 
 ## Pull request conversation
 
