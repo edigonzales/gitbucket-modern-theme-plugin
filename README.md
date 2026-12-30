@@ -46,9 +46,11 @@ Below 750 px of list width, use the ellipsis to reveal the filters. At 460 px or
 
 Open issues use the green issue icon and closed issues use the purple check. Neither requires an API request. GitBucket 4.48 omits the merge outcome from the list markup. A nonempty Closed pull request list makes one read-only request to the local pull request API, using the active tab filters and page. Matching PR numbers get a purple merge or a red closed icon. A neutral closed icon means that the outcome could not be confirmed, for example if the API returned a different page. Open and empty lists require no extra request.
 
-## Pull request conversation
+## Issue details and pull request conversations
 
-The [conversation styles](src/theme/primer/components/conversation.css) keep the original GitBucket forms and permissions. Avatars move inside comment headers on narrow screens. On the [Conversation tab](http://localhost:8080/datenwerkstatt/civic-data/pull/3), [conversation.js](src/theme/primer/source-links/conversation.js) matches label events to the current sidebar by exact name. Historical labels without a match keep their original text. The script suppresses only a duplicate plain-text success detail in the dynamically loaded merge guide.
+The [open issue](http://localhost:8080/datenwerkstatt/civic-data/issues/1), [closed issue](http://localhost:8080/datenwerkstatt/civic-data/issues/2) and [Conversation tab](http://localhost:8080/datenwerkstatt/civic-data/pull/3) share [conversation styles](src/theme/primer/components/conversation.css). GitBucket keeps its own forms and permissions. Avatars move inside comment headers on narrow screens.
+
+On issues, [conversation.js](src/theme/primer/source-links/conversation.js) groups existing cards and events into a timeline and reads the current priority colour from the sidebar. On both page types it matches label events to the current sidebar by exact name. Historical labels without a match keep their original text. Only pull requests use the merge guide and its duplicate summary check.
 
 ## Files Changed
 

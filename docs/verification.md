@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer issue details, 2026-12-30
+
+Built with infra `77e5710` and the discussion changes on theme base `3da0694`. Inspected the signed-in view of civic-data [open #1 in light](screenshots/primer/issue-detail-light.png) and [closed #2 in dark](screenshots/primer/issue-detail-dark.png) at 1440 px, [open #1 at 390 px](screenshots/primer/issue-detail-mobile-dark.png) and [closed #2 at 320 px](screenshots/primer/issue-detail-mobile-light.png). Emulated widths and colour schemes. After the first pass we moved mobile timestamps below the author to keep edit and delete actions inside the header.
+
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 40 runtime checks passed. The served conversation and icon CSS matched the checkout.
+- Playwright 1.66.1, `npm run test:image -- --output=/tmp/gb-details-out --browser=all --workers=2 --grep 'Primer issue detail|Primer PR conversation'` exited 0 with 12 passes across Chromium, Firefox and WebKit. Checked guest permissions, status icons, timeline, action placement, sidebar avatars and unsaved Markdown preview. Simulated a priority refresh in the DOM. A separate Chromium pass opened the four sidebar menus and the comment action menu at 320, 390, 1024 and 1440 px. All menus stayed within the viewport.
+- `npm run test:image -- --output=/tmp/gb-detail-full-out` exited 0 with 41 Chromium passes. The disposable admin write test was skipped on retained data.
+
 ## P3 Primer repository issues and mobile labels, 2026-12-30
 
 Built and started the Primer image with infra `77e5710` and the shared list changes on theme base `20be848`. Inspected civic-data issues in [light](screenshots/primer/issues-light.png) and [dark](screenshots/primer/issues-dark.png), [closed issues](screenshots/primer/issues-closed.png) and [pull requests](screenshots/primer/pulls-index-dark.png) at 1440 px. Checked the [empty filtered list](screenshots/primer/issues-empty.png) at 1024 px. Mobile captures show [issues at 320 px](screenshots/primer/issues-mobile-light.png), [issues at 390 px](screenshots/primer/issues-mobile-dark.png), [expanded filters](screenshots/primer/issues-filter.png), [pull requests at 320 px](screenshots/primer/pulls-labels-dark.png) and [pull requests at 390 px](screenshots/primer/pulls-labels-light.png). Colour schemes, phone sizes and touch input were emulated.

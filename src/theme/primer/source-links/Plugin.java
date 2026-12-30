@@ -9,7 +9,7 @@ import scala.jdk.javaapi.CollectionConverters;
 public final class Plugin extends gitbucket.core.plugin.Plugin {
     public String pluginId() { return "source-links"; }
     public String pluginName() { return "Source links"; }
-    public String description() { return "Share source lines and browse commit and pull request timelines."; }
+    public String description() { return "Share source lines and browse commit, issue and pull request timelines."; }
 
     private static <T> Seq<T> single(T value) {
         return CollectionConverters.asScala(java.util.List.of(value)).toList();
@@ -22,7 +22,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
             new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:commits/.+|pull/[0-9]+/commits/?)", script("history.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues|pulls)/?", script("issue-list.js")),
-            new Tuple2<>("/[^/]+/[^/]+/pull/[0-9]+/?", script("conversation.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:pull|issues)/[0-9]+/?", script("conversation.js")),
             new Tuple2<>("/[^/]+/[^/]+/pull/[0-9]+/files/?", script("files.js"))
         )).toList();
     }

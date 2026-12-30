@@ -1545,3 +1545,65 @@ test('Primer pull list shows merge outcomes by number with a neutral fallback', 
   await expect(icon).toHaveAttribute('data-state', 'unknown');
   await expect(page.locator('.issue-title')).toBeVisible();
 });
+
+test('Primer issue detail uses the shared timeline without PR controls', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/issues/2');
+  const thread = page.locator('.gbp-thread');
+  await expect(thread.locator('#issueContent')).toBeVisible();
+  await expect(page.locator('#merge-pull-request, .gbp-issue-detail form textarea')).toHaveCount(0);
+  await checkOcticon(page.locator('.gbp-issue-summary .issue-status'), 'issue-closed');
+  await checkOcticon(thread.locator('.discussion-item-close .octicon-circle-slash'), 'issue-closed');
+  await checkOcticon(page.locator('#label-milestone'), 'milestone');
+  await expect(thread.locator('a[href="#comment-2"]')).toBeVisible();
+  // Emulate an AJAX refresh locally without assigning a priority.
+  const priority = page.locator('#label-priority');
+  await priority.evaluate(el => {
+    const link = document.createElement('a');
+    link.className = 'issue-priority';
+    link.style.backgroundColor = '#fc2929';
+    link.textContent = 'high';
+    el.replaceChildren(link);
+  });
+  await expect(priority.locator('a')).toHaveCSS('background-color', 'rgb(252, 41, 41)', { pseudo: 'before' });
+});
+
+test('Primer issue detail keeps actions inside cards and preserves drafts across modes', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  for (const id of [1, 2]) {
+    await page.goto(repo + '/issues/' + id);
+    const summary = page.locator('.gbp-issue-summary');
+    await checkOcticon(summary.locator('.issue-status'), id === 1 ? 'issue-opened' : 'issue-closed');
+    await expect(summary).toContainText('·');
+    await expect(page.locator('#label-assigned img').first()).toHaveCSS('width', '24px');
+    const card = page.locator('.gbp-thread > .panel').first();
+    await expect(card.locator('.panel-body')).toHaveCSS('border-bottom-left-radius', '5px');
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(summary.locator('.username')).toHaveCSS('color', await page.locator('body').evaluate(el => getComputedStyle(el).color));
+      for (const width of [1440, 1024, 768, 390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expect(card.locator('.panel-heading img').first()).toHaveCSS('width', width >= 768 ? '40px' : '24px');
+        await expect(page.locator('h1.body-title')).toHaveCSS('font-size', width >= 768 ? '32px' : '22px');
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+        const actions = page.locator('.gbp-thread .panel-heading .pull-right a');
+        expect(await actions.count()).toBeGreaterThan(0);
+        expect(await actions.evaluateAll(links => links.every(link => {
+          const box = link.getBoundingClientRect();
+          const head = link.closest('.panel-heading')!.getBoundingClientRect();
+          return box.bottom <= head.bottom && box.right <= head.right;
+        }))).toBe(true);
+      }
+    }
+  }
+  const editor = page.locator('.gbp-issue-detail .col-md-9 > form .tabbable');
+  await checkOcticon(editor.locator('.fa-bold'), 'bold');
+  const draft = editor.locator('textarea');
+  await draft.fill('**Local draft**');
+  await editor.getByText('Preview', { exact: true }).click();
+  await expect(editor.locator('.markdown-body strong')).toHaveText('Local draft');
+  await editor.getByText('Write', { exact: true }).click();
+  await expect(draft).toHaveValue('**Local draft**');
+  await draft.fill('');
+});
