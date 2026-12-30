@@ -10,15 +10,17 @@
   const activity = tabs?.querySelector('a[href$="?tab=activity"]');
   const snippets = tabs?.querySelector('a[href$="/_profile"]');
   const active = tabs?.querySelector('.active a');
-  if (!repo || !handle || !active || tabs.querySelector('a[href$="?tab=members"]')) return;
-  const view = active === repo ? 'repos' : active === activity ? 'feed' : active === snippets ? 'snippets' : null;
+  const members = tabs?.querySelector('a[href$="?tab=members"]');
+  if (!repo || !handle || !active) return;
+  const view = active === members ? 'members' : active === repo ? 'repos' : active === activity ? 'feed' : active === snippets ? 'snippets' : null;
   if (!view) return;
 
   const layout = document.createElement('div');
   layout.className = 'gbp-profile-layout';
   root.before(layout);
-  const card = document.createElement('aside');
-  card.className = 'gbp-person';
+  const card = document.createElement(members ? 'header' : 'aside');
+  card.className = members ? 'gbp-org' : 'gbp-person';
+  if (members) layout.classList.add('gbp-group-layout');
   card.append(...side.childNodes);
   layout.append(card, root);
   document.body.classList.add('gbp-profile-page');
@@ -28,7 +30,7 @@
   name.textContent = info.textContent.trim() || handle.textContent;
   info.replaceChildren(name);
   if (name.textContent !== handle.textContent) info.append(handle);
-  const edit = tabs.querySelector('a[href$="/_edit"]');
+  const edit = tabs.querySelector(members ? 'a[href$="/_editgroup"]' : 'a[href$="/_edit"]');
   if (edit) {
     const item = edit.closest('li');
     identity.nextElementSibling.after(edit);
@@ -42,17 +44,27 @@
   details.querySelector('.octicon-home')?.classList.replace('octicon-home', 'octicon-link');
   details.querySelector('.octicon-clock')?.classList.replace('octicon-clock', 'octicon-calendar');
 
+  if (members) {
+    const date = details.querySelector('.octicon-calendar')?.nextSibling;
+    if (date?.nodeType === Node.TEXT_NODE) date.textContent = date.textContent.replace('Joined on', 'Created on');
+    const avatar = identity.querySelector('.image');
+    if (avatar) card.prepend(avatar);
+    card.prepend(name);
+    if (info.contains(handle)) name.append(handle);
+    identity.remove();
+    details.className = 'gbp-org-details';
+  }
   root.dataset.profile = view;
   const panel = document.createElement('div');
   panel.className = 'container';
   while (tabs.nextSibling) panel.append(tabs.nextSibling);
   root.append(panel);
   const rows = panel.querySelectorAll(':scope > .block .repository-content');
-  if (view === 'repos') {
+  if (view === 'repos' || view === 'members') {
     const count = document.createElement('span');
     count.className = 'gbp-profile-count';
-    count.textContent = rows.length;
-    repo.append(count);
+    count.textContent = view === 'members' ? panel.querySelectorAll(':scope > .block').length : rows.length;
+    active.append(count);
   }
   for (const node of [...panel.childNodes]) {
     if (node.nodeType === Node.TEXT_NODE && /^No (repositories|snippets|activity)/i.test(node.textContent.trim())) {

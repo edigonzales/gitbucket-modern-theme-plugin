@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer group profiles, 2026-12-30
+
+Built with infra `9b65049`. All four generated assets and 53 runtime checks passed. The full image suite passed 68 tests and skipped the disposable admin write case. Chromium, Firefox and WebKit passed the six group cases in light and dark modes. Chromium layout checks covered 1280, 1024, 768, 390, 375 and 320 CSS pixels with both colour schemes. No horizontal overflow or wrapped navigation row was observed.
+
+The guest view uses the original group. Browser-only fixtures extend the signed-in view with a second repository, a second role and an SQL snippet to check sorting, combined filters and highlighting without writing group data.
+
+[Guest](screenshots/primer/group-profile-guest390light.png) · [Members](screenshots/primer/group-profile-members1280light.png) · [Mobile members](screenshots/primer/group-profile-members390dark.png) · [Repositories](screenshots/primer/group-profile-repos1280dark.png) · [Small screen](screenshots/primer/group-profile-repos320light.png) · [Snippet](screenshots/primer/group-profile-snippets390dark.png)
+
 ## P3 Primer user profiles, 2026-12-30
 
 Built with infra `9b65049`. All twelve profile cases passed in Chromium, Firefox and WebKit. The full suite passed 66 tests on rerun with the disposable admin write test skipped. A diff comment preview timed out once during the concurrent run. All four generated assets and 53 runtime checks passed. Checked guest and owner views, search combined with visibility, activity grouping, More navigation and group profile isolation. Chromium layout checks covered 1280, 1024, 768, 390, 375 and 320 CSS pixels in light and dark modes without page overflow. A disposable GitBucket instance served an SQL snippet for a visual check in both modes. The retained instance supplied the empty snippet view.

@@ -2507,3 +2507,68 @@ for (const colorScheme of ['light','dark'] as const) {
     await expect(profile).toHaveCount(0);
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer group profile, members, sorting and code preview ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await page.goto('/datenwerkstatt?tab=members');
+    const header = page.locator('.gbp-org');
+    await expect(header.locator('h1')).toHaveText('datenwerkstatt');
+    await expect(header.locator('img.avatar')).toHaveCSS('width','100px');
+    await expect(header.locator('.btn')).toHaveCount(0);
+    await expect(page.locator('.gbp-role').first()).toHaveText('Manager');
+    await expect(page.getByLabel('Member role')).toHaveCount(0);
+    await login(page);
+    // Add a second member, repository and a code fixture only in the browser.
+    await page.route('**/gist/datenwerkstatt/demo', route => route.fulfill({
+      contentType:'text/html', body:'<pre class="prettyprint blob">SELECT 1 AS total;</pre>'
+    }));
+    await page.route(/\/(?:datenwerkstatt(?:\?tab=members)?|gist\/datenwerkstatt\/_profile)$/, async route => {
+      const response = await route.fetch();
+      const url = route.request().url();
+      const extra = url.endsWith('members')
+        ? '<div class="block"><div class="block-header"><a href="/alex"><img class="avatar-mini" src="/alex/_avatar"></a> <a href="/alex">alex</a></div></div>'
+        : url.endsWith('_profile')
+          ? '<div class="block"><div class="repository-icon"><i class="octicon-gist"></i></div><div class="repository-content"><div class="block-header"><a href="/gist/datenwerkstatt/demo">query.sql</a></div></div></div>'
+          : '<div class="block"><div class="repository-icon"></div><div class="repository-content"><div class="block-header"><a href="/datenwerkstatt/alpha">alpha</a></div><span class="muted"><span data-toggle="tooltip" title="2023-01-01 00:00:00">3 years ago</span></span></div></div>';
+      const html = await response.text();
+      const body = url.endsWith('_profile') ? html.replace('No snippets',extra) : html.replace(/(<ul class="nav nav-tabs"[^>]*>[\s\S]*?<\/ul>)/, '$1' + extra);
+      await route.fulfill({response,body});
+    });
+    await page.goto('/datenwerkstatt');
+    await expect(header.locator('a[href="/datenwerkstatt/_editgroup"]')).toBeVisible();
+    const names = page.locator('.gbp-profile-repo:visible .block-header a');
+    const sort = page.getByLabel('Sort repositories');
+    await expect(names.first()).toHaveText('civic-data');
+    await sort.selectOption('name');
+    await expect(names.first()).toHaveText('alpha');
+    await page.getByLabel('Filter repositories').fill('alpha');
+    await sort.selectOption('updated');
+    await expect(names).toHaveText(['alpha']);
+    await page.getByLabel('Filter repositories').clear();
+    await expect(names.first()).toHaveText('civic-data');
+    await page.setViewportSize({width:320,height:800});
+    const avatar = header.locator('img.avatar');
+    await expect(avatar).toHaveCSS('width','64px');
+    const details = header.locator('.gbp-org-details');
+    expect((await details.boundingBox())!.width).toBeGreaterThan(270);
+    expect((await details.boundingBox())!.y).toBeGreaterThan((await avatar.boundingBox())!.y + 63);
+    await page.locator('.nav-tabs a[href$="?tab=members"]').click();
+    await expect(page.locator('.gbp-profile-count')).toHaveText('2');
+    const role = page.getByLabel('Member role');
+    const search = page.getByLabel('Find a member');
+    await role.selectOption('Member');
+    await expect(page.locator('.gbp-member:visible')).toContainText('alex');
+    await search.fill('MiRa');
+    await expect(page.getByText('No matching members')).toBeVisible();
+    await role.selectOption('Manager');
+    await expect(page.locator('.gbp-member:visible')).toContainText('mira');
+    await page.locator('.gbp-dash-more summary').click();
+    await page.locator('.gbp-dash-popup a[href$="/_profile"]').click();
+    await expect(page.locator('.gbp-preview')).toHaveText('SELECT 1 AS total;');
+    await expect(page.locator('.gbp-preview span').first()).toBeVisible();
+    await expect(header.locator('h1')).toHaveText('datenwerkstatt');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}

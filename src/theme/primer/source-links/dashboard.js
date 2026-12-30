@@ -9,7 +9,7 @@
   if (!current) return;
   const profile = root.dataset.profile;
   const page = profile || current.pathname.split('/dashboard/')[1]?.split('/')[0] || 'feed';
-  const icons = profile ? {repos:'repo', feed:'pulse', snippets:'code'} : {feed:'rss', repos:'repo', issues:'issue-opened', pulls:'git-pull-request'};
+  const icons = profile ? {repos:'repo', feed:'pulse', members:'people', snippets:'code'} : {feed:'rss', repos:'repo', issues:'issue-opened', pulls:'git-pull-request'};
   if (!icons[page]) return;
   const el = (tag, cls, text = '') => {
     const node = document.createElement(tag);
@@ -32,7 +32,7 @@
   for (const a of links) {
     if (profile) {
       const tab = new URL(a.href).searchParams.get('tab');
-      a.classList.add('gbp-dash-' + (tab === 'activity' ? icons.feed : tab === 'repositories' ? icons.repos : icons.snippets));
+      a.classList.add('gbp-dash-' + (tab === 'members' ? icons.members : tab === 'activity' ? icons.feed : tab === 'repositories' ? icons.repos : icons.snippets));
       continue;
     }
     const key = a.pathname.split('/dashboard/')[1]?.split('/')[0] || 'feed';
@@ -87,6 +87,52 @@
   }
   const empty = el('p', 'gbp-dash-empty');
   empty.setAttribute('role', 'status');
+  if (page === 'members') {
+    const people = [];
+    for (const row of panel.querySelectorAll(':scope > .block')) {
+      const header = row.querySelector('.block-header');
+      const link = header?.querySelector('a:not(:has(img))');
+      if (!link) continue;
+      // The manager marker is plain text after the user link in GitBucket 4.48.
+      const marker = link.nextSibling;
+      const manager = marker?.nodeType === Node.TEXT_NODE && marker.textContent.trim() === '(Manager)';
+      if (manager) marker.remove();
+      const role = manager ? 'Manager' : 'Member';
+      header.append(el('span','gbp-role',role));
+      row.classList.add('gbp-member');
+      row.dataset.role = role;
+      people.push({row, role, name:link.textContent.trim().toLowerCase()});
+    }
+    if (!people.length) return;
+    const tools = el('div','gbp-dash-tools');
+    const input = el('input','form-control');
+    input.type = 'search';
+    input.placeholder = 'Find a member…';
+    input.setAttribute('aria-label','Find a member');
+    tools.append(input);
+    const roles = el('select','form-control');
+    roles.setAttribute('aria-label','Member role');
+    roles.add(new Option('All roles','all'));
+    if (new Set(people.map(person => person.role)).size > 1) {
+      roles.add(new Option('Managers','Manager'));
+      roles.add(new Option('Members','Member'));
+      tools.append(roles);
+    }
+    panel.prepend(tools);
+    empty.textContent = 'No matching members';
+    panel.append(empty);
+    function filterMembers() {
+      const query = input.value.trim().toLowerCase();
+      for (const {row, name, role} of people) {
+        row.hidden = !name.includes(query) || (roles.value !== 'all' && role !== roles.value);
+      }
+      empty.hidden = people.some(person => !person.row.hidden);
+    }
+    input.addEventListener('input',filterMembers);
+    roles.addEventListener('change',filterMembers);
+    filterMembers();
+    return;
+  }
   if (page === 'repos') {
     const owner = panel.querySelector('#owner-dropdown');
     if (!owner && !profile) return;
@@ -128,6 +174,30 @@
         if (rows.some(row => row.classList.contains(key))) type.add(new Option(label,key));
       }
       type.addEventListener('change',filter);
+    }
+    if (root.closest('.gbp-group-layout') && rows.length > 1) {
+      const sort = el('select','form-control');
+      sort.setAttribute('aria-label','Sort repositories');
+      const entries = rows.map(row => {
+        const time = row.querySelector('.muted [data-toggle=tooltip]');
+        return {row, name:row.querySelector('.block-header a')?.textContent.trim() || '',
+          updated:time?.getAttribute('data-original-title') || time?.title || ''};
+      });
+      const dated = entries.every(entry => /^\d{4}-\d{2}-\d{2} /.test(entry.updated));
+      sort.add(dated ? new Option('Last updated','updated') : new Option('Default order','default'));
+      sort.add(new Option('Name','name'));
+      const collator = new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+      function reorder() {
+        const ordered = entries.slice();
+        if (sort.value === 'name') ordered.sort((a,b) => collator.compare(a.name,b.name));
+        if (sort.value === 'updated') ordered.sort((a,b) => b.updated.localeCompare(a.updated));
+        controls.after(...ordered.map(entry => entry.row));
+        rows.splice(0,rows.length,...ordered.map(entry => entry.row));
+        filter();
+      }
+      controls.append(sort);
+      sort.addEventListener('change',reorder);
+      reorder();
     }
     empty.textContent = 'No matching repositories';
     panel.append(empty);
