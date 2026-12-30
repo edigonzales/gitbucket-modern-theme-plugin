@@ -337,21 +337,19 @@ test('Primer keeps the repository header and collapsed counts stable', async ({ 
   await expect(name).toHaveCSS('background-color', /^rgb\(/);
 });
 
-test('Primer uses a single divider and rounds empty repository lists', async ({ page }) => {
+test('Primer keeps one branch divider and a rounded empty release panel', async ({ page }) => {
   test.skip(!primer);
-  for (const list of ['branches', 'releases']) {
-    await page.goto(repo + '/' + list);
-    const table = page.locator('table.branches, table.table-releases');
-    const head = table.locator('thead th').first();
-    await expect(table).toHaveCSS('border-width', '1px');
-    await expect(head).toHaveCSS('border-bottom-width', '0px');
-    if (await table.locator('tbody > tr').count()) {
-      await expect(table.locator('tbody td').first()).toHaveCSS('border-top-width', '1px');
-    } else {
-      await expect(head).toHaveCSS('border-bottom-left-radius', '6px');
-      await expect(head).toHaveCSS('border-bottom-right-radius', '6px');
-    }
-  }
+  await page.goto(repo + '/branches');
+  const table = page.locator('table.branches');
+  await expect(table).toHaveCSS('border-width', '1px');
+  await expect(table.locator('thead th').first()).toHaveCSS('border-bottom-width', '0px');
+  await expect(table.locator('tbody td').first()).toHaveCSS('border-top-width', '1px');
+  await page.goto(repo + '/releases');
+  const empty = page.locator('.gbp-release-empty');
+  await expect(empty).toHaveCSS('border-width', '1px');
+  await expect(empty).toHaveCSS('border-radius', '6px');
+  await expect(empty).toContainText('There aren’t any releases yet');
+  await expect(page.locator('.gbp-release-page input, .gbp-release-page a')).toHaveCount(0);
 });
 
 test('Primer keeps issue filters inside the viewport and preserves filtering', async ({ page }) => {
@@ -1830,5 +1828,81 @@ test('Primer branches fit long names and retain GitBucket actions in both modes'
       await expect(table.locator('.gbp-count-label').first()).toBeVisible();
       await expect(table.locator('.gbp-branch-author').first()).toBeVisible();
     }
+  }
+});
+
+test('Primer releases distinguish tags, latest assets and detail actions', async ({ page }) => {
+  test.skip(!primer);
+  // Exercise the 4.48 template variants on the empty demo page without writing to the repo.
+  const path = repo + '/releases';
+  const sha = 'a'.repeat(40);
+  const filename = 'export-' + 'parcel'.repeat(18) + '.zip';
+  const row = (tag: string, name = '', detail = false) => `
+    <div class="col-md-2 text-right">
+      <a class="strong" href="${repo}/tree/${tag}">${tag}</a>
+      <a class="monospace" href="${repo}/commit/${sha}">aaaaaaa</a>
+      <span class="muted">yesterday</span>
+    </div>
+    <div class="col-md-10"><div class="markdown-body">
+      ${!name ? '<div>Tag notes</div>' : `
+        <h3>${detail ? name + '<div class="pull-right"><form id="delete-form"><a id="edit">Edit</a></form></div>'
+          : '<a href="' + path + '/' + tag + '">' + name + '</a>'}</h3>
+        <p class="muted">Demo released this yesterday</p>
+        <h2>Changes</h2><ul><li>Keep this list</li></ul>`}
+      <ul ${detail ? 'id="attachedFiles"' : ''}>
+        ${name ? `<li><a href="${path}/${tag}/assets/id"><i class="octicon octicon-file"></i>${filename}</a><span class="label label-default">11 bytes</span></li>` : ''}
+        <li><a href="${repo}/archive/${tag}.zip">Source code (zip)</a></li>
+      </ul>
+    </div></div>`;
+  await page.route('**/api/v3/repos/**/releases/latest', route => route.fulfill({ json: { tag_name: 'v2' } }));
+  await page.route('**/civic-data/releases*', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(/<table class="table table-bordered table-releases">[\s\S]*?<\/table>/,
+      '<table class="table-releases"><tbody>' + [row('v3'), row('v2', 'Parcel tools'), row('v1', 'Initial')]
+        .map(content => '<tr><td>' + content + '</td></tr>').join('') + '</tbody></table>');
+    await route.fulfill({ response, body });
+  });
+  await page.route('**/civic-data/releases/v2', async route => {
+    const response = await route.fetch({ url: new URL(path, route.request().url()).href });
+    const body = (await response.text()).replace(/<table class="table table-bordered table-releases">[\s\S]*?<\/table>/,
+      '<div class="row">' + row('v2','Parcel tools',true) + '</div>');
+    await route.fulfill({ response, body });
+  });
+  await page.goto(path);
+  const cards = page.locator('.gbp-release-card:visible');
+  const latest = page.locator('.gbp-release-card:has(.gbp-release-latest)');
+  await expect(cards).toHaveCount(3);
+  await expect(latest.locator('h2.gbp-release-name')).toHaveText('Parcel tools');
+  await expect(latest.locator('.gbp-release-count')).toHaveText('2');
+  await expect(latest.locator('details')).toHaveJSProperty('open', true);
+  await expect(cards.last().locator('details')).toHaveJSProperty('open', false);
+  await expect(cards.first().locator('.gbp-release-archives a')).toHaveAttribute('href', repo + '/archive/v3.zip');
+  const search = page.locator('.gbp-release-search input');
+  for (const term of ['PARCEL','v2']) {
+    await search.fill(term);
+    await expect(cards).toHaveCount(1);
+    await expect(latest).toBeVisible();
+  }
+  await search.fill('missing');
+  await expect(cards).toHaveCount(0);
+  await expect(page.locator('.gbp-release-status')).toContainText('No matching');
+  await search.fill('');
+  await latest.locator('summary').press('Enter');
+  await expect(latest.locator('details')).toHaveJSProperty('open', false);
+  await latest.locator('h2 a').click();
+  await expect(page.locator('.gbp-release-back')).toHaveAttribute('href', path);
+  await expect(page.locator('#delete-form #edit')).toBeVisible();
+  await expect(latest.locator('.markdown-body li')).toHaveText('Keep this list');
+  await checkOcticon(latest.locator('.octicon-file'), 'package');
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (value: string) => { document.body.dataset.sha = value; } },
+  }));
+  await latest.locator('.gbp-release-copy').click();
+  await expect(page.locator('body')).toHaveAttribute('data-sha', sha);
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    await expect(latest.locator('details a').first()).toHaveText(filename);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });

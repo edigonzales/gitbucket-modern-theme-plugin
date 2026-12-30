@@ -1,5 +1,14 @@
 # Theme verification record
 
+## P3 Primer release overview and detail, 2026-12-30
+
+Built with infra `d5a481b` on theme base `a396f00`. Inspected the [empty demo](screenshots/primer/releases-empty-1440-light.png) and used a separate disposable GitBucket instance for the [list](screenshots/primer/releases-list-1440-light.png), [mobile list](screenshots/primer/releases-list-390-dark.png), [detail](screenshots/primer/releases-detail-1024-dark.png) and [mobile detail](screenshots/primer/releases-detail-320-light.png). The temporary repository had three Git tags, two published releases, Markdown notes and two CSV assets. Both CSV downloads and both source archives returned 200. Verified guest restrictions, Create release for a plain tag, Edit navigation, and dismissed the delete confirmation. No retained repository data changed.
+
+- Tested light and dark modes at 1440, 390 and 320 px for horizontal overflow on all three views. Intercepting the latest API with a 404 suppressed the badge and kept all four downloads accessible.
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 43 runtime checks passed. Served release, icon and theme styles matched the source.
+- `npm run test:image -- --output=/tmp/gb-releases-out --browser=all --workers=2 --grep 'Primer releases|rounded empty release'` passed 6 tests in Chromium, Firefox and WebKit. Automated checks insert sample release markup into the local response so that regular test runs need no repository writes.
+- `npm run test:image -- --output=/tmp/gb-rel-full-out` passed 47 Chromium tests. The admin write test was skipped on retained data.
+
 ## P3 Primer branch overview, 2026-12-30
 
 Built with infra `0119e89` on theme base `5db9b56`. Inspected civic-data as a contributor in [desktop light](screenshots/primer/branches-1440-light.png), [desktop dark](screenshots/primer/branches-1024-dark.png), [mobile light](screenshots/primer/branches-320-light.png) and [mobile dark](screenshots/primer/branches-390-dark.png). Verified that feature/parcel-metrics shows 0 behind and 1 ahead and links to the main...feature/parcel-metrics comparison. Also checked the single-branch guest view. Intercepted browser responses simulated draft, merged and closed pull requests, protected branches, long names, large counts and a delete confirmation that was dismissed. No branches were modified.

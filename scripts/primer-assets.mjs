@@ -45,6 +45,16 @@ for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 't
 }
 addIcon('git-compare', '.gbp-compare-title');
 addIcon('git-branch', '.gbp-branches-title');
+addIcon('release', '.gbp-release-title');
+addIcon('release', '.gbp-release-empty', 24);
+addIcon('arrow-left', '.gbp-release-back');
+addIcon('search', '.gbp-release-search');
+addIcon('tag', '.gbp-release-header .octicon-tag');
+addIcon('git-commit', '.gbp-release-commit .octicon-git-commit');
+addIcon('package', '.gbp-release-downloads .octicon-file');
+addIcon('file-zip', '.gbp-release-page .octicon-file-zip');
+addIcon('chevron-down', '.gbp-release-downloads[open] > summary');
+addIcon('chevron-right', '.gbp-release-downloads:not([open]) > summary');
 addIcon('search', '.gbp-branch-search');
 addIcon('trash', '.gbp-branches .octicon-trashcan');
 addIcon('shield', '.gbp-branches .octicon-shield');
@@ -62,7 +72,7 @@ addIcon('release', '.sidebar-menu a[href$="/releases"] > .menu-icon.octicon-tag'
 addIcon('file-directory-fill', '.file-icon .octicon-file-directory');
 addIcon('file', ['.file-icon .octicon-file-text', '#readme .octicon-file']);
 addIcon('repo', ['.head .octicon-repo', '.menu-icon.octicon-repo', '.sidebar-menu .repo-link .octicon-repo']);
-addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy', ':is(.gbp-copy-sha,.gbp-copy-path,.gbp-copy-branch):not(.gbp-copied)']);
+addIcon('copy', ['.head .octicon-clippy', '#repository-url-copy .octicon-clippy', ':is(.gbp-copy-sha,.gbp-copy-path,.gbp-copy-branch,.gbp-release-copy):not(.gbp-copied)']);
 addIcon('desktop-download', '#repository-clone-url .octicon-desktop-download');
 addIcon('comment', '.table-issues .octicon-comment');
 addIcon('git-commit', '.gbp-day > h3');
@@ -70,7 +80,7 @@ addIcon('ellipsis', '.gbp-expand');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', ['#pull-request-form .dropdown-menu a[aria-pressed=true]', '#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', ':is(.gbp-copy-sha,.gbp-copy-path,.gbp-copy-branch).gbp-copied']);
+addIcon('check', ['#pull-request-form .dropdown-menu a[aria-pressed=true]', '#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', ':is(.gbp-copy-sha,.gbp-copy-path,.gbp-copy-branch,.gbp-release-copy).gbp-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');
