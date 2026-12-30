@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer priorities, 2026-12-30
+
+Built from theme base `a144a0c` with infra `594f753`. Inspected [desktop](screenshots/primer/priorities-1440-light.png), [mobile](screenshots/primer/priorities-390-dark.png), [creation](screenshots/primer/priorities-create-320-light.png) and [editing](screenshots/primer/priorities-edit-390-dark.png). Checked the 1024 px dark form, both list filters and a 390 px issue with an assigned priority.
+
+- The disposable instance persisted drag and keyboard moves and the default after reload. Created, edited and deleted priorities, verified duplicate names, the 255-character description limit, random colour, cancellation, empty state and creation after deleting the last entry. Created an issue with a priority and followed its filtered count link. Removed the instance and its volume.
+- GitBucket 4.48 still calls jQuery's removed size() method in the priority delete and count callbacks. The priorities route restores that method only if missing.
+- Regenerated and verified Primer assets, rebuilt the image and passed 45 runtime checks. Served priorities CSS matched the checkout. All 12 targeted priority and label tests passed in Chromium, Firefox and WebKit. The full Chromium run passed 52 tests with the retained-data admin write case skipped.
+
 ## P3 Primer repository labels, 2026-12-30
 
 Built from theme base `a3ddf9b` with infra `594f753`. Reviewed [the list](screenshots/primer/labels-list-1440-light.png), [mobile creation](screenshots/primer/labels-create-390-dark.png), [editing](screenshots/primer/labels-edit-1024-dark.png) and [narrow editing](screenshots/primer/labels-edit-320-light.png). No page overflow at these sizes. Issue and pull request badges, the sidebar and matching timeline events measured 22 px high at weight 600.

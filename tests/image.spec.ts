@@ -2026,3 +2026,49 @@ test('Primer labels preview uses list geometry and fits mobile editors', async (
   await page.locator('.label-edit-cancel').click();
   await expect(preview).toHaveCount(0);
 });
+
+test('Primer priorities retain rank, issue filters and guest permissions', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/issues/priorities');
+  await checkOcticon(page.locator('.gbp-priority-title'), 'flame');
+  await expect(page.locator('#new-priority-button, .priority-sort-handle, .gbp-label-delete, a.priority-default')).toHaveCount(0);
+  await expect(page.locator('.priority-row .gbp-priority')).toHaveText(['highest', 'very high', 'high', 'important', 'default']);
+  await expect(page.locator('.gbp-default')).toHaveText('Default');
+  await expect(page.locator('.gbp-label-count').first()).toHaveAttribute('href', /issues\?priority=highest&state=open$/);
+  for (const path of ['/issues', '/pulls']) {
+    await page.goto(repo + path);
+    const filter = page.locator('.dropdown-menu a[href*="priority=highest"] .gbp-priority').first();
+    await expect(filter).toHaveText('highest');
+  }
+});
+
+test('Primer priorities show an editable preview and keep mobile actions in view', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/issues/priorities');
+  await checkOcticon(page.locator('.priority-sort-handle i').first(), 'grabber');
+  await expect(page.locator('.priority-default-selected')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#new-priority-button').click();
+  await page.locator('#priorityName-new').fill('Needs review');
+  await page.locator('#priorityColor-new').fill('#8250df');
+  const preview = page.locator('.gbp-label-form .gbp-priority');
+  await expect(preview).toHaveText('Needs review');
+  await expect(preview).toHaveCSS('background-color', 'rgb(130, 80, 223)', { pseudo: 'before' });
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.locator('#submit-new')).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    expect(await page.locator('.gbp-label-form').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await page.locator('#cancel-new').click();
+  await page.locator('.gbp-label-edit').first().click();
+  await expect(preview).toHaveText('highest');
+  await page.locator('.priority-edit-cancel').click();
+  await page.goto(repo + '/issues/new');
+  await page.locator('[title="Edit Priority"]').click();
+  await page.locator('a.priority[data-name="highest"]').click();
+  await expect(page.locator('#label-priority .gbp-priority')).toHaveText('highest');
+  await page.goto(repo + '/pull/3');
+  await expect(page.locator('a.priority[data-name="highest"] .gbp-priority')).toHaveText('highest');
+});

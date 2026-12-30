@@ -32,7 +32,7 @@
   & label { margin: 0; color: var(--fgColor-muted); font-weight: 500; gap: 4px; }
   & select { font-weight: 500; color: var(--fgColor-default); }
 }
-table.table:is(.gbp-label-table, #new-label-table) {
+table.table:is(.gbp-label-table, #new-label-table, #new-priority-table) {
   table-layout: fixed;
   border: var(--border-default);
   border-radius: var(--borderRadius-default);
@@ -46,7 +46,7 @@ table.table:is(.gbp-label-table, #new-label-table) {
   & > thead > tr > th { border-radius: 5px 5px 0 0; background: var(--bgColor-muted); }
   & > tbody > tr[hidden] { display: none; }
   & > tbody > tr:not(:has(~ tr:not([hidden]))) > td { border-radius: 0 0 5px 5px; }
-  &#new-label-table > tbody > tr > td { border-radius: 5px; }
+  &:is(#new-label-table, #new-priority-table) > tbody > tr > td { border-radius: 5px; }
   &.gbp-label-table > tbody > tr > td { border-top: var(--border-default); }
   & > tbody > tr:hover > td:not(:has(form)) { background: var(--bgColor-muted); }
   & > tbody > .gbp-label-empty > td {
@@ -94,7 +94,7 @@ table.table:is(.gbp-label-table, #new-label-table) {
     & label, & .error { grid-column: 1 / -1; margin: 0; }
     & .error:empty { display: none; }
     & input.form-control, & .input-group { float: none !important; width: 100% !important; margin: 0 !important; }
-    & [id^="labelName-"] { grid-column: 1 / -1; }
+    & :is([id^="labelName-"], [id^="priorityName-"], [id^="description-"]) { grid-column: 1 / -1; }
     & .input-group { display: flex; }
     & .input-group input { min-width: 0; font-family: var(--fontStack-monospace); }
     & .input-group-addon {
@@ -116,7 +116,7 @@ table.table:is(.gbp-label-table, #new-label-table) {
   }
 }
 @media (max-width: 991px) {
-  table.table:is(.gbp-label-table, #new-label-table) .gbp-label-form {
+  table.table:is(.gbp-label-table, #new-label-table, #new-priority-table) .gbp-label-form {
     grid-template-columns: minmax(0, 1fr);
     & .pull-right { margin-top: 0; }
   }

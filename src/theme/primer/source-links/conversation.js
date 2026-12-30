@@ -83,19 +83,6 @@
     if (count?.nodeType === Node.TEXT_NODE) count.data = count.data.replace(/^\s*-\s*/, ' · ');
   }
 
-  if (!tab) {
-    // GitBucket replaces the priority link after editing the sidebar.
-    const priority = root.querySelector('#label-priority');
-    if (priority) {
-      const syncPriority = () => {
-        const link = priority.querySelector('.issue-priority');
-        if (link?.style.backgroundColor) link.style.setProperty('--priority-color', link.style.backgroundColor);
-      };
-      syncPriority();
-      new MutationObserver(syncPriority).observe(priority, { childList: true });
-    }
-  }
-
   const comments = root.querySelector('#comment-list, .gbp-thread');
   if (!comments) return;
 

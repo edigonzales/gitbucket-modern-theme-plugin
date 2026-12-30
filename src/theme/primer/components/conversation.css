@@ -22,22 +22,6 @@ div:has(+ .gbp-issue-summary) h1.body-title {
   & .col-md-3 .strong { font-size: 12px; font-weight: 600; }
   & #label-milestone { display: inline-flex; align-items: center; gap: 6px; color: var(--fgColor-muted); }
   & #label-milestone::before { flex-shrink: 0; }
-  & #label-priority .issue-priority {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 0;
-    background: transparent !important;
-    color: var(--fgColor-default) !important;
-    &::before {
-      content: "";
-      flex: 0 0 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: var(--priority-color, var(--fgColor-muted));
-      box-shadow: inset 0 0 0 1px var(--borderColor-muted);
-    }
-  }
   @media (max-width: 991px) {
     & > .col-md-3 { margin-top: 24px; }
   }
