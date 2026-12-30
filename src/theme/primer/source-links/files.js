@@ -1,7 +1,7 @@
 // GitBucket 4.48 renders individual PR diffs asynchronously, including when
 // whitespace settings change. Leave its controls, links and handlers intact.
 (() => {
-  const tab = document.querySelector('#pullreq-tab + .tab-content');
+  const tab = document.querySelector('#pullreq-tab + .tab-content, .gbp-compare-files');
   const list = tab?.querySelector('#commit-file-list');
   const toggle = tab?.querySelector('#toggle-file-list');
   const controls = tab?.querySelector(':scope > .pull-right:has(#btn-unified)');

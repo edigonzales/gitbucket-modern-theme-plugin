@@ -43,6 +43,13 @@ function addIcon(name, target, size = 16) {
 for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 'tag', 'flame', 'milestone']) {
   addIcon(name, '.menu-icon.octicon-' + name);
 }
+addIcon('git-compare', '.gbp-compare-title');
+addIcon('arrow-left', '.gbp-compare-arrow');
+addIcon('check-circle', '.gbp-merge-state .octicon-check');
+addIcon('x-circle', '.gbp-merge-state .octicon-x');
+for (const [glyph, name] of Object.entries({commit: 'git-commit', diff: 'diff', comment: 'comment', organization: 'people'})) {
+  addIcon(name, '.gbp-compare-stats .octicon-' + glyph);
+}
 addIcon('release', '.sidebar-menu a[href$="/releases"] > .menu-icon.octicon-tag');
 addIcon('file-directory-fill', '.file-icon .octicon-file-directory');
 addIcon('file', ['.file-icon .octicon-file-text', '#readme .octicon-file']);
@@ -55,7 +62,7 @@ addIcon('ellipsis', '.gbp-expand');
 addIcon('diff', '.commit-message .octicon-diff');
 addIcon('home', '.user-panel + div .octicon-home');
 addIcon('clock', '.user-panel + div .octicon-clock');
-addIcon('check', ['#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', ':is(.gbp-copy-sha,.gbp-copy-path).gbp-copied']);
+addIcon('check', ['#pull-request-form .dropdown-menu a[aria-pressed=true]', '#merge-pull-request .merge-indicator .octicon-check', '.dropdown-menu .octicon-check', 'interlis-viewer .ili-source-copy.ili-copied', '.gbp-copy-source.gbp-copied', ':is(.gbp-copy-sha,.gbp-copy-path).gbp-copied']);
 addIcon('three-bars', '.main-header .navbar .sidebar-toggle', 24);
 addIcon('search', [':is(#search-filter-form .fa-search, .btn .octicon-search)', 'interlis-viewer .ili-search']);
 addIcon('repo-forked', '.headbar .btn .octicon-repo-forked');

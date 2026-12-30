@@ -1,6 +1,58 @@
 // Repository, file and pull request history use similar 4.48 tables. Validate the
 // complete table before moving any links, tooltips or status widgets.
 (() => {
+  const comparison = document.querySelector('.gbp-compare-commits');
+  if (comparison) {
+    // Compare only supplies a group date, author, subject and SHA.
+    const groups = [];
+    for (const table of comparison.querySelectorAll(':scope > table')) {
+      const heading = table.previousElementSibling;
+      if (!heading?.matches('.muted')) return;
+      const rows = [];
+      for (const row of table.rows) {
+        const [author, subject, link] = row.cells;
+        const sha = link?.querySelector('a.monospace');
+        const id = sha?.pathname.match(/\/commit\/([0-9a-f]{40})$/)?.[1];
+        if (!id || !subject) return;
+        rows.push({ author, subject, sha, id });
+      }
+      groups.push({ heading, rows });
+    }
+    if (!groups.length) return;
+    const timeline = document.createElement('div');
+    timeline.className = 'gbp-history';
+    for (const { heading, rows } of groups) {
+      const day = document.createElement('section');
+      day.className = 'gbp-day';
+      const title = document.createElement('h3');
+      title.textContent = heading.textContent.trim();
+      const list = document.createElement('ol');
+      for (const { author, subject, sha, id } of rows) {
+        const item = document.createElement('li');
+        const message = document.createElement('div');
+        const summary = document.createElement('div');
+        summary.className = 'gbp-summary';
+        const target = document.createElement(subject.querySelector('a') ? 'span' : 'a');
+        target.className = 'gbp-subject';
+        if (target.tagName === 'A') target.href = sha.href;
+        subject.querySelector('.monospace')?.classList.remove('monospace');
+        target.append(...subject.childNodes);
+        summary.append(target);
+        const meta = document.createElement('div');
+        meta.className = 'gbp-byline';
+        author.querySelector('.octicon-git-commit')?.remove();
+        author.querySelector('img')?.classList.add('avatar');
+        meta.append(...author.childNodes);
+        message.append(summary, meta);
+        item.append(message, commitTools(sha, id));
+        list.append(item);
+      }
+      day.append(title, list);
+      timeline.append(day);
+    }
+    comparison.replaceChildren(timeline);
+    return;
+  }
   const table = document.querySelector('.head + table.table-bordered, #pullreq-tab + .tab-content > table.table-bordered');
   if (!table?.rows.length) return;
   const entries = [];
@@ -81,6 +133,15 @@
     const timestamp = stamp?.title || stamp?.dataset.originalTitle;
     if (timestamp?.startsWith(list.dataset.date + ' ')) stamp.textContent = 'at ' + timestamp.slice(11, 16);
 
+    const tools = commitTools(sha, id, browse);
+    // Keep signature badges and tag links next to the author, even on phones.
+    meta.append(...actions.querySelectorAll(':scope > span'));
+    item.append(message, tools);
+    list.append(item);
+  }
+  table.replaceWith(timeline);
+
+  function commitTools(sha, id, browse) {
     const tools = document.createElement('div');
     tools.className = 'gbp-commit-tools';
     const copy = iconButton('gbp-copy-sha', 'Copy full SHA');
@@ -104,17 +165,16 @@
     sha.className = 'gbp-sha';
     sha.textContent = sha.textContent.trim();
     sha.title = id;
-    browse.className = 'gbp-browse';
-    browse.title = 'Browse files at this commit';
-    browse.setAttribute('aria-label', browse.title);
-    browse.textContent = '';
-    tools.append(sha, copy, browse);
-    // Keep signature badges and tag links next to the author, even on phones.
-    meta.append(...actions.querySelectorAll(':scope > span'));
-    item.append(message, tools);
-    list.append(item);
+    tools.append(sha, copy);
+    if (browse) {
+      browse.className = 'gbp-browse';
+      browse.title = 'Browse files at this commit';
+      browse.setAttribute('aria-label', browse.title);
+      browse.textContent = '';
+      tools.append(browse);
+    }
+    return tools;
   }
-  table.replaceWith(timeline);
 
   function iconButton(className, label) {
     const button = document.createElement('button');

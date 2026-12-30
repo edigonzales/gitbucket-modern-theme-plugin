@@ -315,7 +315,7 @@ h1:has(+ .gbp-new-issue) {
     & > .align-right { grid-column: 1; }
   }
   & .col-md-9 > label { display: block; margin-bottom: 8px; font-weight: 600; }
-  & #issue-title {
+  & :is(#issue-title,#gbp-pr-title) {
     height: 40px;
     font-size: 16px;
     margin-bottom: 16px !important; /* GitBucket sets the bottom margin inline. */

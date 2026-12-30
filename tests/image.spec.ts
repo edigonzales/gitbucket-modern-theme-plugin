@@ -1670,3 +1670,84 @@ test('Primer new issue keeps the draft, editor height and mobile action order', 
   await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
   await expect(submit).toBeFocused();
 });
+
+test('Primer compare keeps branch menus usable and reports real mergeability', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/compare/main...main');
+  await expect(page.locator('.gbp-compare-title')).toHaveText('Compare changes');
+  await expect(page.locator('.gbp-merge-state')).toBeHidden();
+  const edit = page.locator('#compare-edit');
+  const buttons = edit.locator('.btn-group > button:visible');
+  await expect(buttons).toHaveCount(2);
+  await buttons.last().click();
+  await edit.locator('.forked-branch[data-branch="feature/parcel-metrics"]').click();
+  await expect(page.locator('.gbp-compare-title')).toHaveText('Open a pull request');
+  const state = page.locator('.check-conflict');
+  await expect(state).toContainText('Able to merge');
+  const checked = page.waitForResponse(r => r.url().includes('/mergecheck'));
+  await page.locator('#check-conflict-button').click();
+  expect((await checked).ok()).toBeTruthy();
+  await expect(state).toContainText('Able to merge');
+  const forks = page.locator('.gbp-forks');
+  await forks.click();
+  await expect(buttons).toHaveCount(4);
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const button of await buttons.all()) {
+      await button.click();
+      const menu = edit.locator('.dropdown-menu:visible');
+      await expect(menu).toBeVisible();
+      const box = (await menu.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await forks.click();
+  await expect(buttons).toHaveCount(2);
+});
+
+test('Primer compare shares the issue editor, commit timeline and files controls', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/compare/main...feature/parcel-metrics');
+  const form = page.locator('#pull-request-form');
+  const description = form.getByLabel('Add a description', { exact: true });
+  await expect(form.getByLabel('Add a title', { exact: true })).toHaveValue(/municipality totals/);
+  await description.fill('**Unsaved draft**');
+  await form.getByText('Preview', { exact: true }).click();
+  await expect(form.locator('.tabbable strong').filter({ hasText: 'Unsaved draft' })).toBeVisible();
+  await form.getByText('Write', { exact: true }).click();
+  const toggle = form.getByLabel('Pull request type');
+  await toggle.click();
+  await form.locator('#draft-request').press('Enter');
+  await expect(form.locator('#is-draft')).toHaveValue('true');
+  await expect(form.locator('#submit-button')).toHaveValue('Create draft request');
+  await expect(page.locator('.gbp-compare-stats td')).toHaveCount(4);
+  await expect(page.locator('.gbp-compare-commits .gbp-sha')).toHaveText('6b31232');
+  await expect(page.locator('.gbp-compare-files .gbp-files-total')).toHaveText('+42−0');
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    const bounds = (await form.boundingBox())!;
+    for (const area of ['.gbp-compare','.gbp-compare-stats','.gbp-compare-commits','.gbp-compare-files']) {
+      const box = (await page.locator(area).boundingBox())!;
+      expect(box.x).toBeCloseTo(bounds.x, 0);
+      expect(box.width).toBeCloseTo(bounds.width, 0);
+    }
+    if (width < 992) {
+      const side = (await form.locator('.col-md-3').boundingBox())!;
+      expect((await toggle.boundingBox())!.y).toBeGreaterThanOrEqual(side.y + side.height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await toggle.click();
+  await form.locator('#pull-request').click();
+  await expect(form.locator('#is-draft')).toHaveValue('false');
+  await expect(description).toHaveValue('**Unsaved draft**');
+  await page.locator('#toggle-file-list').click();
+  await expect(page.locator('#commit-file-list li')).toHaveCount(3);
+  await page.locator('#btn-split').click();
+  await expect(page.locator('.diffText table.diff:not(.inlinediff)').first()).toBeVisible();
+});

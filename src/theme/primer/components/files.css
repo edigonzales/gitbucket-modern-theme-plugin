@@ -1,5 +1,6 @@
-/* Pull requests only. The commit and comparison screens also use diff-outside. */
-#pullreq-tab + .tab-content:has(> .gbp-files-bar) {
+/* Shared by PR review and branch comparison. */
+#pullreq-tab + .tab-content:has(> .gbp-files-bar), .gbp-compare-files:has(> .gbp-files-bar) {
+  --inner-radius: calc(var(--borderRadius-default) - 1px);
   & .gbp-files-bar, & .gbp-files-actions, & #toggle-file-list,
   & .gbp-files-total, & .diffstat {
     display: flex;

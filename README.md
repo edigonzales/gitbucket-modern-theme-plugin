@@ -48,6 +48,8 @@ Open issues use the green issue icon and closed issues use the purple check. Nei
 
 ## Creating issues
 
+The [pull request comparison](http://localhost:8080/datenwerkstatt/civic-data/compare/main...feature/parcel-metrics) shows the base and head branches with GitBucket's merge check. **Compare across forks** reveals the repository selectors. They stay visible when the repositories differ. Signed-in contributors can switch between a regular request and a draft in the editor. On mobile the submit action follows the metadata. The comparison reuses the daily commit timeline and Files changed controls. GitBucket supplies dates at day precision here.
+
 The [new issue form](http://localhost:8080/datenwerkstatt/civic-data/issues/new) shares the discussion editor and sidebar styling. On screens narrower than 992 px the metadata follows the description and **Create issue** comes last. The desktop grid places the same submit control below the editor. The form keeps GitBucket's fields, custom validation, Markdown preview and upload handlers. Preview reserves the height of the editor including the toolbar and upload hint, and expands for longer content.
 
 ## Issue details and pull request conversations

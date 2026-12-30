@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer pull request comparison, 2026-12-30
+
+Built from theme base `d7aa132` with infra `1976534`. Inspected the civic-data comparison of main and feature/parcel-metrics at [1440 px](screenshots/primer/compare-1440-light.png), [1024 px](screenshots/primer/compare-1024-dark.png), [390 px](screenshots/primer/compare-390-dark.png) and [320 px](screenshots/primer/compare-320-files-light.png). The selector, form, statistics, history and diff had matching edges at each width. The draft menu fits at 320 px. Verified the read-only guest view and an authenticated merge check. Simulated a different fork name and a failed merge check in Chromium via intercepted responses. No fork or pull request was created.
+
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 41 runtime checks passed. Served theme, comparison, conversation, files and icon CSS matched the checkout.
+- `npm run test:image -- --output=/tmp/gb-prform3-out --browser=all --workers=2 --grep 'Primer compare|Primer new issue|Primer PR files|Primer history shares'` passed 18 tests across Chromium, Firefox and WebKit. Covered branch selection, merge recheck, draft switching, preview, mobile order, commit SHA and split diff.
+- `npm run test:image -- --output=/tmp/gb-prform-full-out` passed 44 Chromium tests. Skipped the admin write case on retained data.
+
 ## P3 Primer new issue form, 2026-12-30
 
 Built with infra `77e5710` and changes on theme base `5eb38b2`. Inspected an unsaved civic-data draft in [light](screenshots/primer/new-issue-1440-light.png) and [dark preview](screenshots/primer/new-issue-1440-dark-preview.png) at 1440 px and on emulated mobile screens at [390 px](screenshots/primer/new-issue-390-dark.png) and [320 px](screenshots/primer/new-issue-320-light.png). The second build reserves the complete editor height in Preview including the second toolbar row. At 320 px both views measured 430 px for the sample draft. Selected a label, priority and assignee locally. No issue was submitted and no file was uploaded.
