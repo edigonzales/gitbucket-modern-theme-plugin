@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer group forms and Service Hooks, 2026-12-30
+
+Built with infra `bcf5dec`. The full image suite passed 70 tests and skipped the disposable admin write case. All four generated assets and 54 runtime checks passed. Chromium, Firefox and WebKit passed 12 light and dark group form and personal settings cases. Checked creation, editing, hook list and new hook in Chromium from 320 to 1280 CSS pixels. The populated hook list and edit form were also checked at 320, 390 and 1280 in both modes. No horizontal page overflow was observed.
+
+A disposable instance on loopback accepted a new group with an uploaded PNG and two managers. The edited role persisted across reload. Removing the final manager role showed the warning. A loopback webhook was created with JSON and Push, then updated to include Create. No external delivery or destructive actions were tested.
+
+[Create](screenshots/primer/group-form-New1280light.png) · [Edit](screenshots/primer/group-form-Edit1280light.png) · [Mobile](screenshots/primer/group-form-Edit390dark.png) · [Members](screenshots/primer/group-form-Members390dark.png) · [Hook list](screenshots/primer/group-form-HookList390dark.png) · [New hook](screenshots/primer/group-form-HookNew1280light.png) · [Edit hook](screenshots/primer/group-form-HookEdit390dark.png)
+
 ## P3 Primer group profiles, 2026-12-30
 
 Built with infra `9b65049`. All four generated assets and 53 runtime checks passed. The full image suite passed 68 tests and skipped the disposable admin write case. Chromium, Firefox and WebKit passed the six group cases in light and dark modes. Chromium layout checks covered 1280, 1024, 768, 390, 375 and 320 CSS pixels with both colour schemes. No horizontal overflow or wrapped navigation row was observed.

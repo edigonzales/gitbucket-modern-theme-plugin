@@ -36,6 +36,8 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
                 script("dashboard.js") + "\n" + script("issue-list.js") + "\n" + script("labels.js")),
             new Tuple2<>("/admin/(?:users(?:/.*)?|system|plugins|data|dbviewer|interlis)/?", script("admin.js")),
             new Tuple2<>("/[^/]+/[^/]+/settings(?:/.*)?", script("settings-hooks.js") + "\n" + script("settings.js")),
+            new Tuple2<>("/(?:groups/new|[^/]+/_editgroup)/?",
+                script("group-form.js") + "\n" + script("account-settings.js")),
             new Tuple2<>("/[^/]+/_(?:edit|danger_zone|preferences|notifications|application|personalToken|gpg|ssh|hooks(?:/.*)?)/?",
                 script("settings-hooks.js") + "\n" + script("account-settings.js") + "\n" + script("syntax.js")),
             new Tuple2<>("/[^/]+/[^/]+/wiki(?:/.*)?", script("wiki.js")),

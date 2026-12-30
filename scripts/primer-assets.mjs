@@ -196,7 +196,7 @@ addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');
 for (const name of ['people', 'gear', 'plug', 'package', 'database', 'terminal', 'table', 'server']) {
   addIcon(name, '.gbp-admin-' + name);
 }
-for (const name of ['person', 'bell', 'code', 'key', 'passkey-fill', 'webhook', 'alert', 'pencil', 'chevron-down']) {
+for (const name of ['person', 'organization', 'person-add', 'x', 'bell', 'code', 'key', 'passkey-fill', 'webhook', 'alert', 'pencil', 'chevron-down']) {
   addIcon(name, '.gbp-account-' + name);
 }
 icons.push(selectors.join(',\n') + ` {

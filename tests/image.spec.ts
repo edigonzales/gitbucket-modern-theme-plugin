@@ -2572,3 +2572,49 @@ for (const colorScheme of ['light', 'dark'] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer group forms and service hooks ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    await page.goto('/groups/new');
+    const root = page.locator('.gbp-group-settings');
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await root.locator('#groupName').fill('geodata');
+    await expect(root.locator('#group-name-help')).toContainText('/geodata');
+    await expect(root.locator('.gbp-initial')).toHaveText('G');
+    await expect(root.locator('#delete')).toHaveCount(0);
+    const user = root.getByLabel('Find a user');
+    await user.pressSequentially('alex');
+    await expect(root.locator('.typeahead .active')).toBeVisible();
+    await user.press('Enter');
+    await expect(root.locator('#members')).toHaveValue('mira:true,alex:false');
+    await user.fill('alex');
+    await root.getByLabel('Add member').click();
+    await expect(root.locator('#error-members')).toContainText('already');
+    await root.getByLabel('Role for mira').selectOption('false');
+    await expect(root.locator('.gbp-manager-warning')).toBeVisible();
+    await root.getByLabel('Role for alex').selectOption('true');
+    await expect(root.locator('.gbp-manager-warning')).toBeHidden();
+    await expect(root.locator('#members')).toHaveValue('mira:false,alex:true');
+    await page.setViewportSize({width:320,height:800});
+    await fits();
+    await root.getByLabel('Remove alex').click();
+    await expect(root.locator('.gbp-group-count')).toHaveText('1');
+    await expect(root.locator('.gbp-manager-warning')).toBeVisible();
+    await page.goto('/datenwerkstatt/_editgroup');
+    await expect(root.locator('#groupName')).toHaveJSProperty('readOnly',true);
+    await expect(root.locator('#avatar img')).toHaveCSS('width','80px');
+    await expect(root.locator('.gbp-group-danger #delete')).toHaveAttribute('href','/datenwerkstatt/_deletegroup');
+    await fits();
+    await root.locator('header + details summary').click();
+    await root.locator('nav a[href$="/_hooks"]').click();
+    await root.locator('a[href$="/_hooks/new"]').click();
+    await expect(root.locator('h1')).toHaveText('New webhook');
+    await expect(root.locator('.gbp-group-actions a')).toHaveAttribute('href','/datenwerkstatt/_hooks');
+    await root.locator('#ctype').selectOption('json');
+    await expect(root.locator('input[name="events.push"]')).toBeChecked();
+    await fits();
+  });
+}
