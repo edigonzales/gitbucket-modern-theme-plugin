@@ -1,5 +1,11 @@
 # Theme verification record
 
+## P3 Primer user profiles, 2026-12-30
+
+Built with infra `9b65049`. All twelve profile cases passed in Chromium, Firefox and WebKit. The full suite passed 66 tests on rerun with the disposable admin write test skipped. A diff comment preview timed out once during the concurrent run. All four generated assets and 53 runtime checks passed. Checked guest and owner views, search combined with visibility, activity grouping, More navigation and group profile isolation. Chromium layout checks covered 1280, 1024, 768, 390, 375 and 320 CSS pixels in light and dark modes without page overflow. A disposable GitBucket instance served an SQL snippet for a visual check in both modes. The retained instance supplied the empty snippet view.
+
+[Profile](screenshots/primer/user-profile-repos1280light.png) · [Guest](screenshots/primer/user-profile-guest390dark.png) · [Small screen](screenshots/primer/user-profile-repos320light.png) · [Activity](screenshots/primer/user-profile-activity1280light.png) · [Mobile activity](screenshots/primer/user-profile-activity390dark.png) · [Empty snippets](screenshots/primer/user-profile-snippets390dark.png) · [SQL](screenshots/primer/user-profile-code1200light.png) · [Mobile SQL](screenshots/primer/user-profile-code390dark.png)
+
 ## P3 Primer dashboard, 2026-12-30
 
 Built with infra `ef62cf3`. The full image suite passed 64 cases and skipped the disposable admin write test on retained data. All four Primer assets and 52 runtime checks passed. The six dashboard cases passed in Chromium, Firefox and WebKit with light and dark colour schemes. Guest checks covered the absence of the private fixture and personal shortcuts. Authenticated checks covered activity filters, expanding groups, repository filtering and personal issue and pull request lists.

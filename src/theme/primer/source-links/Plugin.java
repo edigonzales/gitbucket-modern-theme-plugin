@@ -28,6 +28,9 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
                 script("release-form.js") + "\n" + script("editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues/milestones|milestone/[0-9]+)/?", script("milestones.js") + "\n" + script("labels.js")),
             new Tuple2<>("/[^/]+/[^/]+/issues/milestones/(?:new|[0-9]+/edit)/?", script("milestone-form.js")),
+            new Tuple2<>("/(?:[^/]+|gist/[^/]+/_profile)/?",
+                script("profile.js") + "\nif (document.body.classList.contains('gbp-profile-page')) {\n" +
+                script("dashboard.js") + "\n" + script("syntax.js") + "\n}"),
             new Tuple2<>("/(?:dashboard/repos/?)?", script("dashboard.js")),
             new Tuple2<>("/dashboard/(?:issues|pulls)(?:/(?:created_by|assigned|mentioned))?/?",
                 script("dashboard.js") + "\n" + script("issue-list.js") + "\n" + script("labels.js")),

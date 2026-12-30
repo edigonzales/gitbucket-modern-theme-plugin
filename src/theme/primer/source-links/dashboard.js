@@ -7,8 +7,9 @@
   const links = [...tabs.querySelectorAll('li > a')];
   const current = tabs.querySelector('.active a');
   if (!current) return;
-  const page = current.pathname.split('/dashboard/')[1]?.split('/')[0] || 'feed';
-  const icons = {feed:'rss', repos:'repo', issues:'issue-opened', pulls:'git-pull-request'};
+  const profile = root.dataset.profile;
+  const page = profile || current.pathname.split('/dashboard/')[1]?.split('/')[0] || 'feed';
+  const icons = profile ? {repos:'repo', feed:'pulse', snippets:'code'} : {feed:'rss', repos:'repo', issues:'issue-opened', pulls:'git-pull-request'};
   if (!icons[page]) return;
   const el = (tag, cls, text = '') => {
     const node = document.createElement(tag);
@@ -19,12 +20,21 @@
   root.classList.add('gbp-dashboard');
   root.dataset.dashboard = page;
   const heading = el('div', 'gbp-dash-heading');
-  heading.append(el('h1', '', 'Dashboard'));
+  if (!profile) heading.append(el('h1', '', 'Dashboard'));
   const bar = el('div', 'gbp-dash-bar');
   tabs.before(heading, bar);
   bar.append(tabs);
   current.setAttribute('aria-current', 'page');
+  if (profile) {
+    if (page === "feed") bar.after(heading);
+    else heading.remove();
+  }
   for (const a of links) {
+    if (profile) {
+      const tab = new URL(a.href).searchParams.get('tab');
+      a.classList.add('gbp-dash-' + (tab === 'activity' ? icons.feed : tab === 'repositories' ? icons.repos : icons.snippets));
+      continue;
+    }
     const key = a.pathname.split('/dashboard/')[1]?.split('/')[0] || 'feed';
     a.classList.add('gbp-dash-' + (icons[key] || 'dot'));
   }
@@ -34,7 +44,7 @@
     const summary = el('summary', '', 'More');
     summary.append(el('span', 'caret'));
     const nav = el('nav', 'gbp-dash-popup');
-    nav.setAttribute('aria-label', 'More dashboard views');
+    nav.setAttribute('aria-label', profile ? 'More profile views' : 'More dashboard views');
     more.append(summary, nav);
     bar.append(more);
     const first = current === links[0] ? links[1] : links[0];
@@ -79,38 +89,58 @@
   empty.setAttribute('role', 'status');
   if (page === 'repos') {
     const owner = panel.querySelector('#owner-dropdown');
-    if (!owner) return;
-    const rows = [...panel.querySelectorAll('.block[data-owner]')];
+    if (!owner && !profile) return;
+    const rows = [...panel.querySelectorAll(profile ? ':scope > .block:has(.repository-content)' : '.block[data-owner]')];
     const controls = el('div', 'gbp-dash-tools');
     const input = el('input', 'form-control');
     input.type = 'search';
     input.placeholder = 'Find a repository';
     input.setAttribute('aria-label', 'Filter repositories');
-    owner.before(controls);
-    controls.append(input, owner);
-    if (create) controls.append(newRepo());
+    let type;
+    if (profile) {
+      if (!rows.length) return;
+      type = el('select','form-control');
+      type.setAttribute('aria-label','Repository type');
+      type.add(new Option('All types','all'));
+      panel.prepend(controls);
+      controls.append(input, type);
+    } else {
+      owner.before(controls);
+      controls.append(input, owner);
+    }
+    if (!profile && create) controls.append(newRepo());
     for (const row of rows) {
       const icon = row.querySelector('.repository-icon');
       const title = row.querySelector('.block-header');
       if (!icon || !title) continue;
       const locked = row.querySelector('.octicon-lock');
       const fork = icon.querySelector('.octicon-repo-forked');
+      if (profile) {
+        row.classList.add('gbp-profile-repo', locked ? 'private' : 'public');
+        if (fork) row.classList.add('fork');
+      }
       icon.replaceChildren(el('span', 'gbp-dash-' + (fork ? 'repo-forked' : 'repo')));
       title.querySelector('.octicon-lock')?.remove();
       title.append(el('span', 'gbp-dash-visibility', locked ? 'Private' : 'Public'));
+    }
+    if (type) {
+      for (const [key,label] of Object.entries({public:'Public',private:'Private',fork:'Forks'})) {
+        if (rows.some(row => row.classList.contains(key))) type.add(new Option(label,key));
+      }
+      type.addEventListener('change',filter);
     }
     empty.textContent = 'No matching repositories';
     panel.append(empty);
     function filter() {
       const query = input.value.trim().toLowerCase();
-      for (const row of rows) row.hidden = !row.textContent.toLowerCase().includes(query);
+      for (const row of rows) row.hidden = (type && type.value !== 'all' && !row.classList.contains(type.value)) || !row.textContent.toLowerCase().includes(query);
       // GitBucket independently toggles display for its owner dropdown.
       const last = rows.findLast(row => !row.hidden && row.style.display !== 'none');
       for (const row of rows) row.classList.toggle('gbp-dash-last', row === last);
       empty.hidden = !!last;
     }
     input.addEventListener('input', filter);
-    owner.addEventListener('click', () => queueMicrotask(filter));
+    owner?.addEventListener('click', () => queueMicrotask(filter));
     filter();
   }
   if (page !== 'feed') return;
@@ -122,7 +152,7 @@
   for (const [key, label] of Object.entries(filters)) select.add(new Option(label, key));
   const tools = el('div', 'gbp-dash-tools');
   tools.append(select);
-  const atom = panel.querySelector('a[href$="/activities.atom"]');
+  const atom = panel.querySelector('a[href$=".atom"]:has(img[alt="activities"]), a[href$="/activities.atom"]');
   if (atom) {
     const holder = atom.parentElement;
     atom.className = 'btn btn-default gbp-dash-rss';
@@ -158,7 +188,8 @@
     ['edited','repos','repo'], ['renamed','repos','repo'], ['transferred','repos','repo']
   ];
   const groups = [];
-  const base = current.pathname;
+  if (profile && !panel.querySelector(':scope > .block')) return;
+  const base = profile ? current.pathname.slice(0, current.pathname.lastIndexOf('/') + 1) : current.pathname;
   for (const block of panel.querySelectorAll(':scope > .block')) {
     const time = block.querySelector('.muted.small');
     const line = time?.nextElementSibling;
@@ -183,11 +214,11 @@
     const icon = el('i', 'gbp-dash-' + glyph);
     icon.setAttribute('aria-hidden','true');
     line.prepend(icon);
-    for (const link of line.querySelectorAll('a[href*="/tree/"],a[href*="/commit/"]')) link.classList.add('gbp-dash-code');
+    for (const link of line.querySelectorAll('a[href*="/tree/"],a[href*="/commit/"]')) link.classList.add('gbp-dash-ref');
     const text = [...line.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
     if (action === 'deleted branch' && text?.nodeType === Node.TEXT_NODE) {
       const branch = text.textContent.trim().match(/^deleted branch (.+) at$/);
-      if (branch) text.replaceWith('deleted branch ', el('code', 'gbp-dash-code', branch[1]), ' at ');
+      if (branch) text.replaceWith('deleted branch ', el('code', 'gbp-dash-ref', branch[1]), ' at ');
     }
     block.classList.add('gbp-dash-event');
     line.before(avatar, by);

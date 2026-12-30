@@ -70,9 +70,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await check('#filter-box', 'outline-width', '2px');
     await page.goto('/mira');
     await check('.user-panel .info', 'color', text);
-    await check('.user-panel + div p', 'color', muted);
-    await checkOcticon(page.locator('.user-panel + div .octicon-home'), 'home');
-    await checkOcticon(page.locator('.user-panel + div .octicon-clock'), 'clock');
+    await check('.gbp-person .user-panel + div p', 'color', text);
+    await checkOcticon(page.locator('.user-panel + div .octicon-link'), 'link');
+    await checkOcticon(page.locator('.user-panel + div .octicon-calendar'), 'calendar');
     await page.goto(repo);
     await checkOcticon(page.locator('#readme .octicon-file'), 'file');
     for (const glyph of ['flame', 'milestone']) {
@@ -2466,5 +2466,44 @@ for (const colorScheme of ['light','dark'] as const) {
     await dash.getByLabel('Filter repositories').fill('');
     await expect(dash.locator('.block:visible').first()).toContainText('civic-data');
     await fits();
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer user profile, repository filters and snippets ' + colorScheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/mira');
+    const profile = page.locator('.gbp-person');
+    await expect(profile.locator('h1')).toHaveText('Mira Beispiel');
+    await expect(profile.locator('.avatar')).toHaveCSS('width','160px');
+    await expect(profile.locator('a[href$="/_edit"]')).toHaveCount(0);
+    await expect(page.locator('.gbp-profile-repo.private')).toHaveCount(0);
+    await expect(page.locator('.gbp-profile-count')).toHaveText(String(await page.locator('.gbp-profile-repo').count()));
+    await login(page);
+    await page.goto('/mira');
+    await expect(profile.locator('a[href="/mira/_edit"]')).toBeVisible();
+    const search = page.getByLabel('Filter repositories');
+    await page.getByLabel('Repository type').selectOption('private');
+    await expect(page.locator('.gbp-profile-repo:visible')).toContainText('field-notes');
+    await search.fill('sql-katas');
+    await expect(page.getByText('No matching repositories')).toBeVisible();
+    await page.getByLabel('Repository type').selectOption('all');
+    await expect(page.locator('.gbp-profile-repo:visible')).toContainText('sql-katas');
+    await page.setViewportSize({ width:320, height:780 });
+    await expect(profile.locator('.avatar')).toHaveCSS('width','72px');
+    await page.locator('.gbp-dash-bar a[href$="?tab=activity"]:visible').click();
+    await expect(page.locator('.gbp-dash-rss')).toHaveAttribute('href','/mira.atom');
+    await page.getByLabel('Filter activity').selectOption('git');
+    await page.locator('.gbp-dash-group summary').first().click();
+    await expect(page.locator('.gbp-dash-group[open] .block').first()).toBeVisible();
+    await page.locator('.gbp-dash-more summary').click();
+    await page.locator('.gbp-dash-popup a[href="/gist/mira/_profile"]').click();
+    await expect(profile.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-profile=snippets] a[href*="/gist/_new"]')).toBeVisible();
+    await expect(page.locator('.nav-tabs .active a')).toHaveCSS('font-weight','600');
+    await expect(page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).resolves.toBe(true);
+    await page.goto('/datenwerkstatt');
+    await expect(profile).toHaveCount(0);
   });
 }

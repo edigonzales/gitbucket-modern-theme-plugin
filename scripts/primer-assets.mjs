@@ -118,7 +118,7 @@ addIcon('flowchart', [tab('diagram'), detail('graph')]);
 addIcon('arrow-down-right', 'interlis-viewer .ili-catalog .ili-table th[scope="rowgroup"]');
 addIcon('book', ['.menu-icon.octicon-book', tab('catalog'), detail('book')]);
 addIcon('list-unordered', ['interlis-viewer .ili-tools .octicon-list-unordered', toolbar('list-ul')]);
-addIcon('link', [toolbar('link'), 'interlis-viewer .ili-tools button[data-action="share"]', 'interlis-viewer .ili-source-copy:not(.ili-copied)', '.gbp-copy-source:not(.gbp-copied)']);
+addIcon('link', ['.gbp-person .octicon-link', toolbar('link'), 'interlis-viewer .ili-tools button[data-action="share"]', 'interlis-viewer .ili-source-copy:not(.ili-copied)', '.gbp-copy-source:not(.gbp-copied)']);
 addIcon('screen-full', 'interlis-viewer .ili-tools button[data-action="full"]');
 addIcon('screen-normal', 'interlis-viewer.ili-full .ili-tools button[data-action="full"]');
 const viewer = selector => 'interlis-viewer ' + selector;
@@ -155,7 +155,7 @@ addIcon('issue-closed', '.gbp-ms-issues .octicon-issue-closed');
 addIcon('issue-opened', '.gbp-ms-issues .octicon-issue-opened');
 addIcon('git-pull-request', '.gbp-ms-issues .octicon-git-pull-request');
 addIcon('comment', '.gbp-ms-issues .octicon-comment');
-addIcon('calendar', ['.gbp-ms-date', '.gbp-mf-picker']);
+addIcon('calendar', ['.gbp-person .octicon-calendar', '.gbp-ms-date', '.gbp-mf-picker']);
 addIcon('x', '.gbp-mf-clear');
 addIcon('chevron-left', '.gbp-mf .datepicker .prev span');
 addIcon('chevron-right', '.gbp-mf .datepicker .next span');
@@ -187,7 +187,7 @@ for (const name of ['gear', 'people', 'git-branch', 'issue-opened', 'webhook', '
   addIcon(name, '.gbp-rs-' + name);
 }
 for (const name of ['rss', 'repo', 'lock', 'git-pull-request', 'git-pull-request-closed', 'git-merge',
-  'issue-opened', 'issue-closed', 'git-branch', 'trash', 'tag', 'comment', 'git-commit', 'dot', 'repo-forked']) {
+  'issue-opened', 'issue-closed', 'git-branch', 'trash', 'tag', 'comment', 'git-commit', 'dot', 'pulse', 'code', 'file-code', 'repo-forked']) {
   addIcon(name, '.gbp-dash-' + name);
 }
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');

@@ -50,6 +50,10 @@ Open issues use the green issue icon and closed issues use the purple check. Nei
 
 The [release form](src/theme/primer/source-links/release-form.js) keeps the selected tag fixed and uses GitBucket's original changelog, Markdown preview, validation and upload handlers. The release assets area is separate from Markdown attachments. Existing downloads use the release detail route and the stored file ID. A new upload stays marked Pending until the release is saved. Cancel returns to the list when creating and to the release when editing. The [shared editor](src/theme/primer/source-links/editor.js) preserves the Write panel height in Preview on release, issue and pull request forms.
 
+[User profiles](src/theme/primer/source-links/profile.js) share dashboard navigation, repository search and activity grouping. The profile column moves above the tabs on phones. Counts and type filters reflect the repositories rendered for the viewer. The edit link comes from GitBucket. Group profiles keep their original structure.
+
+Snippet previews request one same-origin detail page per visible entry. Only the first code block is displayed, up to six lines or 2400 characters, with local Prettify highlighting. Files without a code block or with an unavailable preview retain their original link and metadata.
+
 [Dashboard](src/theme/primer/source-links/dashboard.js) uses only the server-rendered tabs, repositories, creation link and events. The public feed gets the same local activity filter. Consecutive entries with a recognised matching action, actor and repository can be expanded to reveal the original rows. GitBucket 4.48 supplies English messages instead of typed events. Unknown actions stay visible under All activity. Search operates on the loaded repositories and combines with the native owner filter.
 
 Dashboard issues and pull requests reuse the repository list layout. GitBucket supplies no cross-repository merge flag here, so closed pulls retain a neutral status. The image uses UTC for the dashboard timestamps. On small screens More exposes the remaining dashboard destinations.

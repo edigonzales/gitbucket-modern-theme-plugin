@@ -3,14 +3,14 @@
 // Only copy code colours, leaving layout, diffs and the app theme alone.
 $(function () {
   const link = document.querySelector('link[href*="/color-themes-for-google-code-prettify/"]');
-  const pre = document.querySelector('.box-content-bottom > pre.prettyprint.blob, .gbp-account pre.prettyprint');
-  if (!link || !pre) return;
+  const previews = document.querySelectorAll('.box-content-bottom > pre.prettyprint.blob, .gbp-account pre.prettyprint, .gbp-preview');
+  if (!link || !previews.length) return;
   const style = document.createElement('style');
   document.head.append(style);
 
   function apply() {
     style.textContent = '';
-    pre.classList.remove('gbp-palette');
+    previews.forEach(pre => pre.classList.remove('gbp-palette'));
     if (!link.sheet || link.href.includes('/github-v2.min.css')) return;
     const colors = new Map();
     function read(list) {
@@ -25,7 +25,7 @@ $(function () {
     }
     read(link.sheet.cssRules);
     if (!colors.has('bg') || !colors.has('pln')) return;
-    pre.classList.add('gbp-palette');
+    previews.forEach(pre => pre.classList.add('gbp-palette'));
     const rules = [];
     for (const [token, color] of colors) {
       if (token === 'bg' || token === 'pln' || token === 'com') {

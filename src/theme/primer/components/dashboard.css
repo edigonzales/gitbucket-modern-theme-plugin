@@ -44,7 +44,7 @@
   & .gbp-dash-event i[class^=gbp-dash] { color:var(--fgColor-muted); margin-right:6px }
   & .gbp-dash-event i:is(.gbp-dash-issue-opened,.gbp-dash-git-pull-request) { color:var(--fgColor-success) }
   & .gbp-dash-event i:is(.gbp-dash-issue-closed,.gbp-dash-git-merge) { color:var(--fgColor-done) }
-  & .gbp-dash-code { font:12px/20px var(--fontStack-monospace); color:var(--fgColor-default); background:var(--bgColor-neutral-muted); padding:2px 5px; border-radius:5px }
+  & .gbp-dash-ref { font:12px/20px var(--fontStack-monospace); color:var(--fgColor-default); background:var(--bgColor-neutral-muted); padding:2px 5px; border-radius:5px }
   & .gbp-dash-group summary { display:block; list-style:none; cursor:pointer }
   & .gbp-dash-expand { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--fgColor-link); margin-left:10px }
   & .gbp-dash-expand::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) translateY(-2px) }

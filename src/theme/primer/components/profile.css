@@ -1,0 +1,64 @@
+/* The profile replaces AdminLTE's off-canvas panel, including on small screens. */
+.gbp-profile-page {
+  & .main-sidebar { display:none }
+  & .wrapper > .content-wrapper { margin-left:0!important }
+  & .gbp-profile-layout { display:grid; grid-template-columns:clamp(220px,22vw,280px) minmax(0,1fr); gap:36px; margin:auto; max-width:1280px; padding:32px var(--gbp-gutter) }
+  & .gbp-profile-layout > .content { margin:0; padding:0; min-width:0; width:100%; max-width:none }
+}
+.gbp-person {
+  overflow-wrap:anywhere;
+  & .user-panel { display:flex; flex-direction:column; gap:16px; padding:0; margin-bottom:16px }
+  & .user-panel::before, & .user-panel::after { display:none }
+  & .user-panel .image { flex:none }
+  & .user-panel .image img.avatar { width:160px!important; height:160px!important; max-width:none; border-radius:50%; border:var(--border-default) }
+  & .user-panel > .info { position:static; padding:0; white-space:normal; min-width:0 }
+  & h1 { font:600 24px/30px var(--fontStack-sansSerif); margin:0 }
+  & .user-panel > .info > p { margin:0; font:400 18px/26px var(--fontStack-sansSerif); color:var(--fgColor-muted) }
+  & .user-panel + div p { margin:6px 0; color:var(--fgColor-muted) }
+  & .user-panel + div p:not(:has(i)) { font-size:16px; line-height:24px; margin-bottom:16px; color:var(--fgColor-default) }
+  & .user-panel + div p:has(.octicon-link) { display:flex; align-items:baseline; gap:8px }
+  & .octicon-link { flex:none }
+  & .octicon-calendar { margin-right:4px }
+  & > .btn { width:100%; margin-top:12px }
+  & .gbp-person-groups { list-style:none; margin:20px 0 0; padding:16px 0 0; border-top:var(--border-default) }
+  & .header { font-size:16px; font-weight:600; margin-bottom:8px }
+  & .gbp-person-groups a { display:inline-flex; align-items:center; gap:8px; color:var(--fgColor-default); font-weight:500 }
+  & .gbp-person-groups img { border-radius:5px }
+}
+.gbp-dashboard[data-profile] {
+  & .gbp-profile-count { font:500 12px/20px var(--fontStack-sansSerif); min-width:20px; padding:0 6px; background:var(--bgColor-neutral-muted); border-radius:20px; text-align:center }
+  & .gbp-dash-heading { justify-content:flex-end; margin:0 }
+  & .gbp-dash-tools { background:none; padding:0 0 16px; border:none; border-bottom:var(--border-default); justify-content:flex-end }
+  & .gbp-dash-heading .gbp-dash-tools { border:0; padding-bottom:8px }
+  & .container > .block:has(.repository-content) { display:flex; gap:10px; clear:both; border:0; border-bottom:var(--border-default); margin:0; padding:20px 0 }
+  & .repository-icon { position:static; margin:4px 0 0; padding:0; width:16px; flex:none; color:var(--fgColor-muted) }
+  & .repository-content { flex:1; margin:0; min-width:0; padding:0; overflow-wrap:anywhere; line-height:22px; color:var(--fgColor-muted) }
+  & .repository-content .block-header { font-size:18px; line-height:24px; font-weight:600; margin-bottom:6px }
+  & .repository-content .block-header a { min-width:0; overflow-wrap:anywhere }
+  & .container > .pull-right { margin-bottom:8px }
+  & pre.gbp-preview { margin:10px 0 0; padding:10px 14px; border:var(--border-default); border-radius:6px; font:12px/20px var(--fontStack-monospace); overflow:auto; white-space:pre }
+  & [hidden] { display:none!important }
+}
+@container (max-width:550px) {
+  .gbp-dashboard[data-profile=repos] .gbp-dash-tools input { flex:1; width:0 }
+}
+@container (max-width:390px) {
+  .gbp-dashboard[data-profile] .gbp-dash-bar .gbp-dash-extra { display:none }
+  .gbp-dashboard[data-profile] .gbp-dash-more { display:block }
+  .gbp-dashboard[data-profile] .gbp-dash-bar .nav-tabs > li > a { padding-inline:5px; font-size:13px }
+}
+@container (max-width:320px) {
+  .gbp-dashboard[data-profile] .gbp-profile-count { display:none }
+  .gbp-dashboard[data-profile] .gbp-dash-more summary { padding-inline:4px }
+}
+@media (max-width:767px) {
+  .gbp-profile-page .gbp-profile-layout { display:flex; flex-direction:column; gap:20px; padding:18px 16px }
+  .gbp-person {
+    & .user-panel { flex-direction:row; align-items:center; margin-bottom:12px }
+    & .user-panel .image img.avatar { width:72px!important; height:72px!important }
+    & h1 { font-size:21px; line-height:26px }
+    & .gbp-person-groups { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:12px }
+    & .header { font-size:14px; margin:0 }
+  }
+}
+.gbp-dashboard[data-profile] .gbp-dash-empty { clear:both }
