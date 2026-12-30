@@ -2289,3 +2289,50 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer personal settings and syntax preview ' + colorScheme, async ({ page }) => {
+    test.skip(!primer);
+    await login(page);
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/mira/_edit');
+    const account = page.locator('.gbp-account');
+    const menu = account.locator('header + details');
+    const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(account.locator('header a')).toHaveAttribute('href', '/mira');
+    await checkOcticon(account.locator('.gbp-account-pencil'), 'pencil');
+    await expect(account.locator('#avatar img')).toHaveCSS('width', '160px');
+    await expect(account.locator('#password')).toBeHidden();
+    await account.locator('.gbp-account-fold summary').click();
+    await expect(account.locator('#password')).toBeVisible();
+    await page.setViewportSize({ width: 320, height: 850 });
+    await expect(account.locator('#avatar img')).toHaveCSS('width', '76px');
+    await menu.locator('summary').click();
+    await expect(menu.locator('summary span')).toHaveCSS('transform', 'none');
+    await expect(menu.locator('a[aria-current]')).toHaveText('Profile');
+    await fits();
+    await menu.locator('a[href$="/_preferences"]').click();
+    const preview = account.locator('pre.prettyprint');
+    await expect(preview).toHaveCSS('font-size', '12px');
+    await expect(preview).toHaveCSS('line-height', '20px');
+    const keyword = preview.locator('.kwd').first();
+    const original = await keyword.evaluate(el => getComputedStyle(el).color);
+    await page.selectOption('#highlighterTheme', 'tomorrow-night');
+    await expect(preview).toHaveCSS('background-color', 'rgb(29, 31, 33)');
+    await expect(keyword).toHaveCSS('color', 'rgb(178, 148, 187)');
+    await fits();
+    await page.selectOption('#highlighterTheme', 'github-v2');
+    await expect(keyword).toHaveCSS('color', original);
+    for (const path of ['gpg', 'application', 'notifications', 'danger_zone', 'hooks', 'hooks/new']) {
+      await page.goto('/mira/_' + path);
+      await expect(menu.locator('a[aria-current]')).toHaveAttribute('href', '/mira/_' + path.split('/')[0]);
+      if (path === 'application' || path === 'gpg') {
+        await account.locator('.gbp-account-fold summary').click();
+        await expect(account.locator('form [type=submit]')).toBeVisible();
+      }
+      if (path === 'hooks/new') await expect(account.locator('#ctype')).toBeVisible();
+      if (path === 'danger_zone') await expect(account.locator('#delete-form .btn-danger')).toBeVisible();
+      await fits();
+    }
+  });
+}

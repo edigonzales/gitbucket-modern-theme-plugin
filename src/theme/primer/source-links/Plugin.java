@@ -19,7 +19,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
 
     @Override public Seq<Tuple2<String, String>> javaScripts() {
         return CollectionConverters.asScala(java.util.List.of(
-            new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("source-links.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:blob|blame)/.+", script("syntax.js") + "\n" + script("source-links.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:commits/.+|pull/[0-9]+/commits/?)", script("history.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues|pulls)/?", script("issue-list.js") + "\n" + script("labels.js")),
             new Tuple2<>("/[^/]+/[^/]+/issues/(?:labels|priorities)/?", script("labels.js")),
@@ -28,7 +28,9 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
                 script("release-form.js") + "\n" + script("editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:issues/milestones|milestone/[0-9]+)/?", script("milestones.js") + "\n" + script("labels.js")),
             new Tuple2<>("/[^/]+/[^/]+/issues/milestones/(?:new|[0-9]+/edit)/?", script("milestone-form.js")),
-            new Tuple2<>("/[^/]+/[^/]+/settings(?:/.*)?", script("settings.js")),
+            new Tuple2<>("/[^/]+/[^/]+/settings(?:/.*)?", script("settings-hooks.js") + "\n" + script("settings.js")),
+            new Tuple2<>("/[^/]+/_(?:edit|danger_zone|preferences|notifications|application|personalToken|gpg|ssh|hooks(?:/.*)?)/?",
+                script("settings-hooks.js") + "\n" + script("account-settings.js") + "\n" + script("syntax.js")),
             new Tuple2<>("/[^/]+/[^/]+/wiki(?:/.*)?", script("wiki.js")),
             new Tuple2<>("/[^/]+/[^/]+/branches/?", script("branches.js")),
             new Tuple2<>("/[^/]+/[^/]+/compare(?:/.*)?", script("compare.js") + "\n" +

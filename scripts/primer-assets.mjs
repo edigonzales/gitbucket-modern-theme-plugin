@@ -186,6 +186,9 @@ for (const [id, icon] of Object.entries({
 for (const name of ['gear', 'people', 'git-branch', 'issue-opened', 'webhook', 'key', 'browser', 'alert', 'chevron-down', 'plus']) {
   addIcon(name, '.gbp-rs-' + name);
 }
+for (const name of ['person', 'bell', 'code', 'key', 'passkey-fill', 'webhook', 'alert', 'pencil', 'chevron-down']) {
+  addIcon(name, '.gbp-account-' + name);
+}
 icons.push(selectors.join(',\n') + ` {
   display: inline-block;
   content: "";

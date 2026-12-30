@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer personal settings, 2026-12-30
+
+Built with infra `a579b3b`. All 50 runtime checks passed. Chromium passed 60 tests with one admin write skipped. The personal settings tests passed in Chromium, Firefox and WebKit in both colour schemes.
+
+- Checked [profile](screenshots/primer/account-edit-1440-light.png), [mobile profile](screenshots/primer/account-edit-390-dark.png), notifications, [syntax preview](screenshots/primer/account-preferences-390-dark.png), [SSH](screenshots/primer/account-ssh-390-dark.png), GPG, tokens, webhook list, creation and [editing](screenshots/primer/account-edit-hook-1440-light.png), and Danger Zone. No document overflow at 320, 390, 768 and 1440 px in either scheme.
+- Loaded 30 preview palettes. Saved Tomorrow Night on a disposable account and matched the C++ keyword and background colours in source and Blame.
+- Used isolated storage for avatar replacement, notification changes, a local webhook, a temporary token and SSH/GPG validation errors. Confirmed the unsaved profile warning. SSH was enabled only on the isolated instance. Removed that container and volume.
+
 ## P3 Primer repository settings, 2026-12-30
 
 Built with infra `512a9e8`. The eight settings pages, branch protection, webhook creation and editing, and issue field creation and editing fit at 320, 390, 768 and 1440 px in light and dark schemes. The settings tests passed in Chromium, Firefox and WebKit. All 49 runtime checks passed. The complete Chromium suite passed 58 tests with the retained-data admin write case skipped.
