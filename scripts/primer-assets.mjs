@@ -145,6 +145,13 @@ for (const name of ['diff-added', 'diff-removed', 'diff-modified', 'diff-renamed
 addIcon('check-circle', viewer('.ili-status .ili-success'));
 addIcon('alert', [viewer('.ili-status .ili-warning'), viewer('.ili-diagnostics .alert-warning')]);
 addIcon('x-circle', [viewer('.ili-status .ili-failure'), viewer('.ili-diagnostics .alert-danger'), viewer('div.ili-error'), viewer('.ili-source-error > a')]);
+addIcon('tag', '.gbp-label-title');
+addIcon('search', '.gbp-label-search');
+addIcon('sort-desc', '.gbp-label-sort');
+addIcon('issue-opened', '.gbp-label-count');
+addIcon('pencil', '.gbp-label-edit');
+addIcon('trash', '.gbp-label-delete');
+addIcon('sync', '.gbp-label-random');
 icons.push(selectors.join(',\n') + ` {
   display: inline-block;
   content: "";

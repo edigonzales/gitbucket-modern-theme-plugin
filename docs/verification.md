@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer repository labels, 2026-12-30
+
+Built from theme base `a3ddf9b` with infra `594f753`. Reviewed [the list](screenshots/primer/labels-list-1440-light.png), [mobile creation](screenshots/primer/labels-create-390-dark.png), [editing](screenshots/primer/labels-edit-1024-dark.png) and [narrow editing](screenshots/primer/labels-edit-320-light.png). No page overflow at these sizes. Issue and pull request badges, the sidebar and matching timeline events measured 22 px high at weight 600.
+
+- Created, renamed, recoloured and deleted a label on a disposable loopback instance. Checked duplicate names, invalid colours, random colours, picker interaction, cancellation, deletion down to zero and creation from empty. GitBucket's picker still normalizes some inputs on blur, including shorthand hex. The disposable instance and its volume were removed.
+- Regenerated and verified the Primer assets. Compose validation, image rebuild and all 44 runtime checks passed. Served labels CSS matched the checkout.
+- The full Chromium suite passed 50 tests with the retained-data admin write test skipped. One Firefox run reported a 48 px avatar offset while the 320 px screenshot showed alignment. The issue list test now measures both positions in the same browser frame with the same subpixel tolerance. The final targeted run passed all 15 label, issue list and pull list checks across Chromium, Firefox and WebKit.
+
 ## P3 Primer release forms, 2026-12-30
 
 Built from theme base `e9dc83d` with infra `4af9b72`. Inspected [create on desktop](screenshots/primer/release-create-1440-light.png), [create on mobile](screenshots/primer/release-create-390-dark.png), [edit on desktop](screenshots/primer/release-edit-1024-dark.png) and [edit on mobile](screenshots/primer/release-edit-320-light.png) using real tags on a disposable instance of the rebuilt image. Both forms fit 320, 390, 768 and 1440 px in both modes.

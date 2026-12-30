@@ -153,17 +153,6 @@ div:has(+ .gbp-issue-summary) h1.body-title {
     place-items: center;
   }
   & .discussion-item-icon .octicon { font-size: 16px; }
-  & code.gbp-event-label {
-    display: inline-block;
-    padding: 0 7px;
-    font: var(--text-body-shorthand-small);
-    font-weight: 500;
-    line-height: 20px;
-    border-radius: var(--borderRadius-full);
-    max-width: 100%;
-    white-space: normal;
-  }
-
   /* Merge guide uses inline status borders and padding. Round the individual
      surfaces so the strategy dropdown can extend beyond the card. */
   & .check-conflict .issue-comment-box > .box-content {

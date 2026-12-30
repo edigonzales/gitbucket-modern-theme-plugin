@@ -451,7 +451,13 @@ test('Primer issue list shares label layout and bulk actions and preserves close
     await checkListLabels(row, width < 768);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect((await header.boundingBox())!.height).toBeLessThanOrEqual(44);
-    expect(Math.abs(await centerY(row.locator('.avatar-mini')) - await centerY(row.locator('.issue-comment-count')))).toBeLessThan(1);
+    // Read both rectangles in one frame while Firefox adjusts scroll after a resize.
+    const [avatarY, commentsY] = await row.evaluate(el =>
+      ['.avatar-mini', '.issue-comment-count'].map(selector => {
+        const rect = el.querySelector(selector)!.getBoundingClientRect();
+        return rect.y + rect.height / 2;
+      }));
+    expect(Math.abs(avatarY - commentsY)).toBeLessThan(1);
   }
   const all = header.getByRole('checkbox', { name: 'Select all issues' });
   await all.check();
@@ -1967,4 +1973,56 @@ test('Primer release forms share editor styling and keep staged assets separate 
     await list.locator('li').last().evaluate(el => el.remove());
     await expect(count).toHaveText(edit ? '1' : '0');
   }
+});
+
+test('Primer labels filter and sort without granting guest actions', async ({ page }) => {
+  test.skip(!primer);
+  await page.goto(repo + '/issues/labels');
+  await checkOcticon(page.locator('.gbp-label-title'), 'tag');
+  await expect(page.locator('#new-label-button, .gbp-label-edit, .gbp-label-delete')).toHaveCount(0);
+  const rows = page.locator('.gbp-label-table tbody tr[data-name]:visible');
+  const total = page.locator('.gbp-label-bar span');
+  await expect(total).toHaveText('8 labels');
+  await page.getByLabel('Sort labels').selectOption('-issues');
+  const count = rows.first().locator('.gbp-label-count');
+  await checkOcticon(count, 'issue-opened');
+  await expect(count).toHaveAttribute('title', '1 open issue');
+  await expect(count).toHaveAttribute('href', /issues\?labels=enhancement$/);
+  const filter = page.getByLabel('Search labels');
+  await filter.fill('no such label');
+  await expect(page.locator('.gbp-label-empty')).toBeVisible();
+  await filter.fill('WONT');
+  await expect(rows).toHaveCount(1);
+  await expect(total).toHaveText('1 of 8 labels');
+  await expect(rows.locator('.gbp-label-pill')).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await filter.clear();
+  await expect(rows).toHaveCount(8);
+});
+
+test('Primer labels preview uses list geometry and fits mobile editors', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/issues/labels');
+  await page.locator('#new-label-button').click();
+  await page.locator('#labelName-new').fill('Review');
+  const preview = page.locator('.gbp-label-form .gbp-label-pill');
+  await expect(preview).toHaveText('Review');
+  for (const [width, colorScheme] of [[320, 'light'], [390, 'dark'], [1024, 'dark'], [1440, 'light']] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme });
+    const dark = colorScheme === 'dark';
+    await page.locator('#labelColor-new').fill(dark ? '#000000' : '#ffffff');
+    await expect(preview).toHaveCSS('color', dark ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)');
+    await expect(page.locator('#label-color-new .input-group-addon i')).toHaveCSS('background-color',
+      dark ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
+    await expect(preview).toHaveCSS('height', '22px');
+    await expect(page.locator('tbody .milestone .gbp-label-pill').first()).toHaveCSS('height', '22px');
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+  await page.locator('#cancel-new').click();
+  await page.locator('.gbp-label-edit').first().click();
+  await expect(preview).toHaveText('bug');
+  await checkOcticon(page.locator('.gbp-label-random'), 'sync');
+  await page.locator('.label-edit-cancel').click();
+  await expect(preview).toHaveCount(0);
 });
