@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer branch overview, 2026-12-30
+
+Built with infra `0119e89` on theme base `5db9b56`. Inspected civic-data as a contributor in [desktop light](screenshots/primer/branches-1440-light.png), [desktop dark](screenshots/primer/branches-1024-dark.png), [mobile light](screenshots/primer/branches-320-light.png) and [mobile dark](screenshots/primer/branches-390-dark.png). Verified that feature/parcel-metrics shows 0 behind and 1 ahead and links to the main...feature/parcel-metrics comparison. Also checked the single-branch guest view. Intercepted browser responses simulated draft, merged and closed pull requests, protected branches, long names, large counts and a delete confirmation that was dismissed. No branches were modified.
+
+- `npm run primer:assets`, `npm run primer:check`, `docker compose config --quiet`, `docker compose up -d --build --wait gitbucket` and `./scripts/smoke-test.sh --primer` exited 0. All 42 runtime checks passed. Served branch, icon and theme styles matched the source files.
+- `npm run test:image -- --output=/tmp/gb-branches3-out --browser=all --workers=2 --grep 'Primer branches'` passed 6 tests across Chromium, Firefox and WebKit. The test fixture inserts at the opening tbody because the template omits the closing tag. The comparison assertion locates the protected row independently of sorting.
+- `npm run test:image -- --output=/tmp/gb-branches-final-out` passed 46 Chromium tests. The admin write test was skipped on retained data.
+
 ## P3 Primer pull request comparison, 2026-12-30
 
 Built from theme base `d7aa132` with infra `1976534`. Inspected the civic-data comparison of main and feature/parcel-metrics at [1440 px](screenshots/primer/compare-1440-light.png), [1024 px](screenshots/primer/compare-1024-dark.png), [390 px](screenshots/primer/compare-390-dark.png) and [320 px](screenshots/primer/compare-320-files-light.png). The selector, form, statistics, history and diff had matching edges at each width. The draft menu fits at 320 px. Verified the read-only guest view and an authenticated merge check. Simulated a different fork name and a failed merge check in Chromium via intercepted responses. No fork or pull request was created.

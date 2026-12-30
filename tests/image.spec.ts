@@ -1751,3 +1751,84 @@ test('Primer compare shares the issue editor, commit timeline and files controls
   await page.locator('#btn-split').click();
   await expect(page.locator('.diffText table.diff:not(.inlinediff)').first()).toBeVisible();
 });
+
+test('Primer branches preserve names, compare direction and permission checks', async ({ page }) => {
+  test.skip(!primer);
+  await login(page);
+  await page.goto(repo + '/branches');
+  const table = page.locator('table.gbp-branches');
+  const rows = table.locator('tbody tr:visible');
+  const name = 'feature/parcel-metrics';
+  const feature = rows.filter({ hasText: name });
+  await expect(rows.first().locator('.badge')).toHaveText('Default');
+  await expect(feature.locator('.gbp-behind .count-value')).toHaveText('0');
+  await expect(feature.locator('.gbp-ahead .count-value')).toHaveText('1');
+  await expect(feature.locator('.gbp-branch-pr')).toHaveAttribute('href', repo + '/pull/3');
+  await checkOcticon(feature.locator('.gbp-branch-pr'), 'git-pull-request');
+  await expect(feature.locator('[aria-disabled=true]')).not.toHaveAttribute('href');
+  await expect(feature.locator('[aria-disabled=true]')).toHaveAttribute('data-original-title', /open pull request/);
+  await expect(feature.locator('.branch-meta img')).toHaveJSProperty('complete', true);
+  const search = page.getByRole('searchbox', { name: 'Search branches' });
+  await search.fill('PARCEL');
+  await expect(rows).toHaveCount(1);
+  await search.fill('Alex');
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('.gbp-branches-empty')).toHaveText('No matching branches');
+  await search.fill('');
+  await expect(rows).toHaveCount(2);
+  await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+    value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
+  }));
+  const copy = feature.locator('.gbp-copy-branch');
+  await checkOcticon(copy, 'copy');
+  await copy.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-copied', name);
+  await checkOcticon(copy, 'check');
+  await feature.locator('.gbp-ahead a').click();
+  await expect(page).toHaveURL(/compare\/main\.\.\.feature\/parcel-metrics$/);
+  await expect(page.locator('#pull-request-form')).toBeVisible();
+});
+
+test('Primer branches fit long names and retain GitBucket actions in both modes', async ({ page }) => {
+  test.skip(!primer);
+  // Exercise optional states in local responses, without creating branches or PRs.
+  await page.route('**/api/v3/repos/**/pulls?*', route => route.fulfill({ json: [{ number: 3, draft: true }] }));
+  await page.route('**/civic-data/branches', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace('<tbody>', `<tbody>
+      <tr>
+        <td class="branch-details"><span class="octicon octicon-shield"></span>
+          <a href="${repo}/tree/test">feature/${'abc'.repeat(44)}</a>
+          <span class="branch-meta">Unknown author</span></td>
+        <td class="branch-a-b-count"><div class="count-value">12004</div><div class="count-value">35009</div></td>
+        <td class="text-right"><div class="branch-action">
+          <a class="btn btn-default" href="${repo}/compare/main...test?quick=true">Create pull request</a>
+        </div></td>
+      </tr>`);
+    await route.fulfill({ response, body });
+  });
+  await page.goto(repo + '/branches');
+  const table = page.locator('table.gbp-branches');
+  await expect(table.locator('.delete-branch')).toHaveCount(0);
+  await expect(table.locator('.gbp-branch-pr')).toHaveAttribute('data-state', 'draft');
+  await checkOcticon(table.locator('.gbp-branch-pr'), 'git-pull-request-draft');
+  await checkOcticon(table.locator('.octicon-shield'), 'shield');
+  await expect(table.locator('tr:has(.octicon-shield) .gbp-behind a')).toHaveAttribute('href', /test\?quick=true$/);
+  const compare = table.locator('.gbp-branch-compare');
+  await checkOcticon(compare, 'git-compare');
+  for (const width of [1440, 1024, 992, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 390 || width === 1024 ? 'dark' : 'light' });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    const bounds = (await table.boundingBox())!;
+    for (const item of await table.locator('tbody a:visible, tbody button:visible').all()) {
+      const box = (await item.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width);
+    }
+    if (width < 992) {
+      await expect(table.locator('.gbp-count-label').first()).toBeVisible();
+      await expect(table.locator('.gbp-branch-author').first()).toBeVisible();
+    }
+  }
+});
