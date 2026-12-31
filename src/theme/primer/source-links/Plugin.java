@@ -22,6 +22,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
             new Tuple2<>("/[^/]+/[^/]+/?", script("empty-repository.js")),
             new Tuple2<>("/[^/]+/[^/]+/(?:new|edit)/.+", script("ace-editor.js") + "\n" + script("commit-dialog.js") + "\n" + script("file-editor.js")),
             new Tuple2<>("/[^/]+/[^/]+/upload/.+", script("commit-dialog.js") + "\n" + script("file-upload.js")),
+            new Tuple2<>("/[^/]+/[^/]+(?:/tree/.+)?/?", script("tree.js")),
             new Tuple2<>("/new/?", script("repository-form.js")),
             new Tuple2<>("/.*", script("search-bar.js")),
             new Tuple2<>("/(?:search/?|[^/]+/[^/]+/(?:search/?|find/.+))", script("search.js")),

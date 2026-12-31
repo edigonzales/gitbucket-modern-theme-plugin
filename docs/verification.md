@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer repository tree
+
+Infra `ff596a2`. The Chromium image suite passed 84 tests and skipped the admin write on retained data. After the responsive grid fix, the rebuilt image passed 61 runtime checks and the five targeted repository tests in each of Chromium, WebKit and Firefox. Checked both colour schemes at 1440, 1024, 390 and 320 px, guest and writer actions, README navigation, branch and tag tabs, menu bounds and folder ZIP paths. The full suite was not rerun after the grid fix.
+
+Verified HTTP clone and directory clipboard values, the t shortcut and local commit API fallback with a missing matching row. No SSH clone endpoint was configured.
+
+[Light](screenshots/primer/tree-light.png) · [Dark and contents](screenshots/primer/tree-dark.png) · [Mobile](screenshots/primer/tree-mobile.png) · [Code](screenshots/primer/tree-code.png) · [Directory](screenshots/primer/tree-folder.png)
+
 ## P3 Primer browser uploads
 
 Infra `08d1137`. The full image suite passed 82 tests and skipped the disposable-only admin write. Verified four Primer assets and 60 runtime checks. The targeted Playwright runs passed all 12 file editor and upload tests in Chromium, Firefox and WebKit. Upload tests intercept temporary file requests and form submissions. They cover both colour modes, keyboard selection, pending transfers, size and server errors, removal, the submitted file IDs, branch choice and responsive widths from 320 to 1440 px.

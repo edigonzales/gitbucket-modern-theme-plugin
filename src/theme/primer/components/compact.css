@@ -105,8 +105,8 @@
 }
 @media (max-width: 767px) {
   .main-header { background: var(--bgColor-muted); }
-  div.head:has(#repository-url) { display: flex; flex-wrap: wrap; gap: 6px; }
-  div.head:has(#repository-url) > div { margin: 0 !important; /* inline floats and margins */ }
+  div.head:not(.gbp-tree-bar):has(#repository-url) { display: flex; flex-wrap: wrap; gap: 6px; }
+  div.head:not(.gbp-tree-bar):has(#repository-url) > div { margin: 0 !important; /* inline floats and margins */ }
   div.head .pull-right:has(#repository-url) { max-width: 100%; }
   div.head .pull-right:has(#repository-url) > div { max-width: 100%; }
 }

@@ -30,6 +30,7 @@
 @import url(./components/search.css);
 @import url(./components/repository-form.css);
 @import url(./components/empty-repository.css);
+@import url(./components/tree.css);
 
 :root {
   font-size: 100%;

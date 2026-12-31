@@ -43,6 +43,9 @@ function addIcon(name, target, size = 16) {
 for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 'tag', 'flame', 'milestone']) {
   addIcon(name, '.menu-icon.octicon-' + name);
 }
+for (const icon of ['git-branch','tag','code','plus','upload','arrow-up','copy','list-unordered','book','pencil']) {
+  addIcon(icon, '.gbp-tree-' + icon);
+}
 addIcon('gear', '.gbp-file-gear');
 addIcon('upload', '.gbp-upload-icon', 24);
 for (const icon of ['file', 'file-code', 'file-media', 'file-zip', 'check-circle', 'alert', 'x']) {

@@ -74,7 +74,8 @@ for (const scheme of ['light', 'dark'] as const) {
     await checkOcticon(page.locator('.user-panel + div .octicon-link'), 'link');
     await checkOcticon(page.locator('.user-panel + div .octicon-calendar'), 'calendar');
     await page.goto(repo);
-    await checkOcticon(page.locator('#readme .octicon-file'), 'file');
+    await checkOcticon(page.locator('#readme .gbp-tree-book'), 'book');
+    await page.click('.gbp-tree-code-menu summary');
     for (const glyph of ['flame', 'milestone']) {
       await checkOcticon(page.locator('.menu-icon.octicon-' + glyph), glyph);
     }
@@ -293,6 +294,7 @@ test('Primer keeps the repository header and collapsed counts stable', async ({ 
   await expect(page.locator('.main-header')).toHaveCSS('height', '64px');
   await expect(toggle).toHaveCSS('width', '44px');
   expect(await toggle.evaluate(el => getComputedStyle(el, '::before').width)).toBe('24px');
+  await page.click('.gbp-tree-code-menu summary');
   for (const selector of ['.sidebar-toggle', '.headbar .btn .octicon-repo-forked',
     '.btn .octicon-cloud-download', '.btn .octicon-search', '.btn .octicon-history']) {
     const glyph = page.locator(selector).first();
@@ -2928,5 +2930,61 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await queue.getByText('Remove all').click();
     await expect(queue).toBeHidden();
     await expect(open).toBeDisabled();
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer directory listing, menus and README in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await page.goto(repo);
+    await expect(page.locator('.gbp-tree-code-menu')).toBeVisible();
+    await expect(page.locator('.gbp-tree-add, #readme a[aria-label="Edit README"]')).toHaveCount(0);
+    await login(page);
+    await page.goto(repo);
+    const tree = page.locator('table.gbp-tree');
+    const hash = await tree.locator('.commit-id').getAttribute('href');
+    const subject = tree.locator('.gbp-tree-subject');
+    await expect(subject).toHaveAttribute('href', new URL(hash!, page.url()).href);
+    await expect(subject).toHaveText(await tree.locator('td a.commit-message[href="'+hash+'"]').first().innerText());
+    await page.locator('.gbp-tree-count').last().click();
+    await expect(page.locator('#branch-control-tab-tags')).toHaveClass(/active/);
+    await page.locator('.gbp-tree-count').first().click();
+    await expect(page.locator('#branch-control-tab-branches')).toHaveClass(/active/);
+    await page.click('.headbar');
+    await expect(page.locator('.gbp-tree-actions [data-hotkey=t]')).toHaveAttribute('href',repo+'/find/main');
+    await expect(page.locator('#readme a[aria-label="Edit README"]')).toHaveAttribute('href',repo+'/edit/main/README.md');
+    for (const width of [1440,1024,390,320]) {
+      await page.setViewportSize({width,height:844});
+      await expect(tree).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      expect(await tree.evaluate(el=>el.scrollWidth <= el.clientWidth+1)).toBe(true);
+      const end = await tree.locator('tr:last-child td:last-child').boundingBox();
+      const box = await tree.boundingBox();
+      expect(Math.abs(end!.x + end!.width - box!.x - box!.width)).toBeLessThan(3);
+      for (const selector of ['.gbp-tree-add','.gbp-tree-code-menu','.gbp-tree-toc']) {
+        const menu = page.locator(selector);
+        await menu.locator('summary').click();
+        const popup = menu.locator('.gbp-tree-dropdown');
+        await expect(popup).toBeVisible();
+        const pos = await popup.boundingBox();
+        expect(pos!.x).toBeGreaterThanOrEqual(0);
+        expect(pos!.x+pos!.width).toBeLessThanOrEqual(width+1);
+        await menu.locator('summary').press('Escape');
+        await expect(popup).toBeHidden();
+      }
+    }
+    await page.click('.gbp-tree-toc summary');
+    await page.click('.gbp-tree-toc a[href="#layout"]');
+    await expect(page).toHaveURL(/#layout$/);
+    await expect(page.locator('#layout')).toBeInViewport();
+    await page.goto('/mira/sql-katas/tree/main/queries');
+    await expect(page.locator('.gbp-tree-path button')).toBeVisible();
+    await expect(tree.getByLabel('Parent directory')).toHaveAttribute('href','/mira/sql-katas');
+    await page.click('.gbp-tree-add summary');
+    await expect(page.getByText('Upload files',{exact:true})).toHaveAttribute('href','/mira/sql-katas/upload/main/queries');
+    await expect(page.getByText('Create new file',{exact:true})).toHaveAttribute('href','/mira/sql-katas/new/main/queries');
+    await page.click('.gbp-tree-code-menu summary');
+    await expect(page.locator('.gbp-tree-code-menu a[href$="main.zip?path=queries"]')).toBeVisible();
   });
 }

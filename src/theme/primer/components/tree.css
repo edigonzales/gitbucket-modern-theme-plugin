@@ -1,0 +1,108 @@
+body .head.gbp-tree-bar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; margin-bottom:12px;
+  &::after, & > :is(.pull-left,.pull-right) { display:none!important }
+  & .gbp-tree-ref { min-width:0; max-width:100% }
+  & .gbp-tree-ref > button { display:flex; gap:8px; align-items:center; max-width:100% }
+  & .gbp-tree-ref > button .strong { min-width:0; white-space:nowrap }
+  & .gbp-tree-ref > .dropdown-menu { max-width:calc(100vw - 40px) }
+  & .gbp-tree-count { background:none; border:0; font-size:14px; color:var(--fgColor-muted); padding:6px; display:flex; gap:6px; align-items:center }
+  & .gbp-tree-count:hover { background:var(--bgColor-muted); border-radius:6px; color:var(--fgColor-default) }
+  & .gbp-tree-path { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:16px; min-width:0 }
+  & .gbp-tree-actions { margin-left:auto; display:flex; gap:8px; align-items:center }
+  & .gbp-tree-actions > a, & summary.btn { display:flex; align-items:center; gap:6px }
+  & .gbp-tree-clone > div { width:100%!important; margin:0!important }
+  & .gbp-tree-clone { margin:8px 0 12px }
+  & .gbp-tree-code-menu > div:has(.gbp-tree-clone) { width:min(340px,calc(100vw - 36px)); padding:12px }
+  & #repository-url { min-width:0; width:100% }
+  & .gbp-tree-add .gbp-tree-dropdown { right:0 }
+}
+body .gbp-tree-menu {
+  position:relative; font:400 14px/20px var(--fontStack-sansSerif); color:var(--fgColor-default);
+  & summary { list-style:none; cursor:pointer }
+  & summary::-webkit-details-marker { display:none }
+  & .gbp-tree-dropdown {
+    position:absolute; right:0; top:calc(100% + 6px); z-index:1010; padding:4px; width:210px;
+    max-height:60vh; overflow:auto; border:var(--border-default); border-radius:10px;
+    background:var(--bgColor-default); box-shadow:var(--shadow-floating-medium);
+  }
+  & .gbp-tree-link {
+    display:flex; align-items:center; gap:8px; padding:8px 10px; width:100%; height:auto; white-space:normal;
+    overflow-wrap:anywhere; text-align:left; color:var(--fgColor-default); background:transparent;
+    font:inherit; border:none; border-radius:6px; text-decoration:none;
+    &:hover, &:focus-visible { background:var(--bgColor-muted) }
+  }
+}
+body table.table.gbp-tree {
+  display:table; width:100%; table-layout:fixed; overflow:hidden; margin-bottom:16px;
+  & > tbody { display:table-row-group; min-width:0 }
+  & > tbody > tr > td { height:40px; padding-block:6px }
+  & col:first-child { width:36px }
+  & col:nth-child(2) { width:35% }
+  & col:last-child { width:144px }
+  & td.file-icon { width:36px; padding-right:4px }
+  & td:nth-child(2) { min-width:0!important }
+  & td:nth-child(3) { width:auto!important }
+  & td:last-child { min-width:0!important; white-space:nowrap }
+  & td.ellipsis-cell > * { position:static; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; transform:none }
+  & th.latest-commit { padding:10px 16px }
+  & .gbp-tree-latest {
+    display:flex; align-items:center; gap:10px; min-width:0; line-height:20px;
+    & > .pull-right { display:none }
+    & .author-info { overflow:hidden; flex-shrink:0; max-width:32% }
+    & .author { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+    & .commit-id { font:12px/20px var(--fontStack-monospace); color:var(--fgColor-muted) }
+    & > .muted { white-space:nowrap }
+    & .gbp-tree-subject { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--fgColor-muted) }
+    & .gbp-tree-history { display:inline-flex; align-items:center; gap:6px; padding-inline:6px; background:none; border:0; font-weight:600; margin-left:auto }
+    & a:hover { color:var(--fgColor-accent) }
+  }
+}
+body #readme.gbp-tree-readme {
+  display:flex; gap:4px; align-items:center; padding:0 12px; background:var(--bgColor-default); overflow:visible;
+  & .gbp-tree-title { display:flex; align-items:center; gap:8px; height:48px; padding-inline:10px; margin-right:auto;
+    box-shadow:inset 0 -2px var(--underlineNav-borderColor-active) }
+  & > a.btn, & summary.btn { display:grid; place-items:center; width:32px; height:32px; color:var(--fgColor-muted); padding:0!important; border:0; background:none }
+  & > a.btn:hover, & summary.btn:hover { background:var(--bgColor-muted) }
+  & .gbp-tree-dropdown { width:min(300px,calc(100vw - 100px)) }
+  & + .markdown-body { padding:32px; overflow-wrap:anywhere }
+  & + .markdown-body > :first-child { margin-top:0 }
+  & + .markdown-body :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top:80px }
+}
+@media (max-width:1050px) {
+  body .head.gbp-tree-bar .gbp-tree-count { display:none }
+  body table.table.gbp-tree {
+    /* Avoid WebKit retaining the desktop column widths when resizing. */
+    display:block;
+    & > colgroup, & .gbp-tree-latest :is(.commit-id,.muted) { display:none }
+    & > tbody { display:block }
+    & > tbody > tr { display:grid; grid-template-columns:36px minmax(0,1fr) 144px }
+    & th.latest-commit { grid-column:1 / -1 }
+    & > tbody > tr > td { display:flex; align-items:center; height:auto; min-height:40px; width:auto!important }
+    & > tbody > tr > td:last-child { justify-content:flex-end }
+    & > tbody > tr > td:nth-child(3) { display:none }
+    & td.ellipsis-cell > a { white-space:normal; overflow-wrap:anywhere }
+    & .gbp-tree-latest { flex-wrap:wrap; gap:4px }
+    & .gbp-tree-latest .author-info { max-width:55% }
+    & .gbp-tree-subject { order:3; flex-basis:100%!important }
+    & .gbp-tree-subject:empty { display:none }
+  }
+}
+@media (max-width:767px) {
+  body .head.gbp-tree-bar {
+    gap:4px;
+    & .gbp-tree-ref { max-width:calc(100% - 158px) }
+    & .gbp-tree-ref > button { padding-inline:7px; gap:4px }
+    & .gbp-tree-path { order:3; width:100%; margin-top:6px }
+    & .gbp-tree-actions { gap:4px }
+    & .gbp-tree-actions > a span, & .gbp-tree-add summary span, & .gbp-tree-code { display:none }
+    & .gbp-tree-actions > a, & summary.btn { padding-inline:8px }
+    & .gbp-tree-add .gbp-tree-dropdown { width:min(200px,calc(100vw - 122px)) }
+  }
+  body table.table.gbp-tree {
+    & > tbody > tr { grid-template-columns:28px minmax(0,1fr) 114px }
+    & td.file-icon { width:28px; padding-left:10px }
+    & td:last-child { font-size:12px; padding-right:10px }
+    & th.latest-commit { padding:8px 10px }
+  }
+  body #readme.gbp-tree-readme + .markdown-body { padding:16px }
+}

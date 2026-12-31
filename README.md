@@ -12,6 +12,8 @@ The [file editor](http://localhost:8080/mira/sql-katas/new/main) shares Ace typo
 
 [Upload files](http://localhost:8080/mira/sql-katas/upload/main) by dropping files or activating **Choose your files**. GitBucket transfers files to temporary storage before the commit. Each row shows progress, an error or a check mark. Remove failed files before committing. The limit comes from the running instance. **Remove all** clears the selection and cancels active transfers. Uploads and edits use the same commit dialog.
 
+The [repository tree](http://localhost:8080/datenwerkstatt/civic-data) groups writable actions under **Add file**. **Code** holds the available clone and download options. In subdirectories the ZIP link keeps GitBucket’s path filter. Press `t` to find a file, or use the list icon on a rendered README to jump to a heading. The latest subject comes from a matching commit link in the file table or, when missing, the same GitBucket instance’s commit API.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).
