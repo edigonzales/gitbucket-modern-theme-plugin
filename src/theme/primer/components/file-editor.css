@@ -1,0 +1,77 @@
+body .ace_editor.gbp-ace {
+  background:var(--bgColor-default); color:var(--fgColor-default); line-height:20px; overflow-wrap:normal;
+  & .ace_gutter { background:var(--bgColor-muted); color:var(--fgColor-muted) }
+  & .ace_marker-layer .ace_active-line, & .ace_gutter-active-line { background:var(--bgColor-neutral-muted) }
+  & .ace_marker-layer .ace_selection { background:var(--bgColor-accent-muted) }
+  & .ace_cursor { color:var(--fgColor-default) }
+  & :where(.ace_line span) { color:inherit; font-style:normal }
+  & :is(.ace_keyword,.ace_storage,.ace_meta) { color:var(--prettylights-syntax-keyword) }
+  & :is(.ace_variable,.ace_identifier,.ace_paren) { color:var(--fgColor-default) }
+  & :is(.ace_string,.ace_regexp) { color:var(--prettylights-syntax-string) }
+  & :is(.ace_entity,.ace_support) { color:var(--prettylights-syntax-entity) }
+  & :is(.ace_constant,.ace_numeric) { color:var(--prettylights-syntax-constant) }
+  & .ace_comment { color:var(--prettylights-syntax-comment) }
+}
+
+body form.gbp-file-edit {
+  & > .head { display:flex; align-items:center; flex-wrap:wrap; gap:6px; overflow-wrap:anywhere; margin-bottom:16px }
+  & #newFileName { max-width:100%; flex:0 1 300px; min-width:0 }
+  & .gbp-file-actions { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto }
+  & .gbp-file-tools {
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 10px;
+    position:relative; background:var(--bgColor-muted); border:var(--border-default); border-radius:6px 6px 0 0;
+  }
+  & .gbp-file-tabs { display:flex; margin-right:auto }
+  & .gbp-file-tabs input.btn {
+    background:transparent; margin:0; height:46px; border:0; border-radius:0; box-shadow:none;
+    font-size:14px; font-weight:400; color:var(--fgColor-muted);
+    &[aria-pressed=true] { box-shadow:inset 0 -2px var(--underlineNav-borderColor-active); color:var(--fgColor-default); font-weight:600 }
+    &:hover { color:var(--fgColor-default) }
+  }
+  & .gbp-file-format { display:flex; gap:6px; flex-wrap:wrap }
+  & .gbp-file-tools select.form-control { width:auto; margin:0!important; padding:4px 30px 4px 10px!important }
+  & .gbp-file-gear { width:32px; padding:0; display:grid; place-items:center }
+  & .gbp-file-gear::before { content:""; width:16px; height:16px; mask:var(--icon) center/contain no-repeat; background:currentColor }
+  & .gbp-file-options {
+    position:absolute; top:calc(100% + 4px); right:0; z-index:100; width:min(300px,100%);
+    background:var(--bgColor-default); padding:12px; border:var(--border-default); border-radius:8px; box-shadow:var(--shadow-floating-medium);
+    & label { display:block; margin:10px 0 0 }
+    & label select.form-control { width:100%; margin-top:4px!important }
+  }
+  & #markdown-toolbar { flex-basis:100%; padding-bottom:8px; border:none }
+  & #markdown-toolbar .btn { margin:0; padding:4px 7px; float:none }
+  & > table.table { width:100%; table-layout:fixed; border:var(--border-default); border-top:0; border-spacing:0; border-collapse:separate; border-radius:0 0 6px 6px; overflow:hidden }
+  & > table.table > tbody > tr > td { padding:0; border:0 }
+  & #editor, & #preview { height:clamp(320px, calc(100dvh - 290px), 1200px)!important; line-height:20px }
+  & #preview { overflow:auto; padding-block:12px }
+  & #diffText { font:400 12px/20px var(--fontStack-monospace) }
+  & dialog {
+    width:min(500px, calc(100% - 24px)); max-height:90dvh; margin:auto; padding:0; color:var(--fgColor-default);
+    background:var(--bgColor-default); border:var(--border-default); border-radius:12px;
+    &::backdrop { background:rgb(0 0 0 / 45%) }
+    & h3 { font-size:16px; font-weight:600; margin:0; padding:16px; border-bottom:var(--border-default) }
+    & .panel { border:0; margin:0; box-shadow:none }
+    & .panel-body { padding:16px }
+    & .form-group { margin:0 0 16px }
+    & .col-md-12 { float:none; padding:0 }
+    & label.radio { display:flex; align-items:baseline; gap:8px; line-height:20px; padding:0; margin:12px 0; font-weight:400 }
+    & label.radio input { position:static; margin:0; flex:none }
+    & label.radio strong[style] { font:400 12px var(--fontStack-monospace)!important; color:var(--fgColor-accent); background:var(--bgColor-accent-muted)!important; padding:2px 5px; border-radius:6px; overflow-wrap:anywhere }
+    & .panel-body > div:has(> #commitButton) { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; border-top:var(--border-default); padding-top:16px }
+  }
+  @media (max-width:767px) {
+    & #newFileName { width:100%!important; flex-basis:100% }
+    & .gbp-file-actions { width:100%; justify-content:space-between; margin-top:6px }
+    & .gbp-file-actions .btn { padding-inline:8px; font-size:13px }
+    & #editor, & #preview { height:max(300px, calc(100dvh - 350px))!important }
+  }
+}
+
+body .gbp-file-tools:has(#btn-preview[aria-pressed=true]) #markdown-toolbar { display:none!important }
+body:has(.gbp-ace) .ace_editor.ace_autocomplete {
+  background:var(--bgColor-default); color:var(--fgColor-default); border:var(--border-default);
+  border-radius:6px; box-shadow:var(--shadow-floating-medium);
+  & .ace_marker-layer .ace_active-line { background:var(--bgColor-accent-muted) }
+  & .ace_completion-highlight { color:var(--fgColor-accent) }
+  & .ace_completion-meta { color:var(--fgColor-muted) }
+}

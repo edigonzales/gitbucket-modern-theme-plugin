@@ -80,7 +80,7 @@ $(function () {
       editor.session.setTabSize(Number(indent.value) || 4);
     };
     wrap.before(indent);
-    editor.setOptions({showPrintMargin:false, fontSize:'12px', fontFamily:getComputedStyle(host).getPropertyValue('--fontStack-monospace')});
+    setupPrimerAce(host, editor);
     indent.onchange();
     const modes = ace.require('ace/ext/modelist');
     function language() {
@@ -89,10 +89,6 @@ $(function () {
     }
     name.addEventListener('input', language);
     language();
-    editor.renderer.updateFontSize();
-    const resize = new ResizeObserver(() => editor.resize());
-    resize.observe(host);
-    editor.on('destroy', () => resize.disconnect());
   }
   function refresh() {
     editors.querySelectorAll('[id^="editor-area-"]').forEach(setup);

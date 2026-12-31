@@ -20,6 +20,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
     @Override public Seq<Tuple2<String, String>> javaScripts() {
         return CollectionConverters.asScala(java.util.List.of(
             new Tuple2<>("/[^/]+/[^/]+/?", script("empty-repository.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:new|edit)/.+", script("ace-editor.js") + "\n" + script("file-editor.js")),
             new Tuple2<>("/new/?", script("repository-form.js")),
             new Tuple2<>("/.*", script("search-bar.js")),
             new Tuple2<>("/(?:search/?|[^/]+/[^/]+/(?:search/?|find/.+))", script("search.js")),
@@ -34,7 +35,7 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
             new Tuple2<>("/[^/]+/[^/]+/issues/milestones/(?:new|[0-9]+/edit)/?", script("milestone-form.js")),
             new Tuple2<>("/gist(?:/.*)?", script("snippets.js") + "\n" + script("syntax.js")),
             new Tuple2<>("/gist/(?:_new|[^/]+/[^/]+/edit)/?",
-                "if (window.ace && !ace.require('ace/ext/modelist')) {\n" + script("ext-modelist.js") + "\n}\n" + script("snippet-editor.js")),
+                "if (window.ace && !ace.require('ace/ext/modelist')) {\n" + script("ext-modelist.js") + "\n}\n" + script("ace-editor.js") + "\n" + script("snippet-editor.js")),
             new Tuple2<>("/(?:[^/]+|gist/[^/]+/_profile)/?",
                 script("profile.js") + "\nif (document.body.classList.contains('gbp-profile-page')) {\n" +
                 script("dashboard.js") + "\n" + script("syntax.js") + "\n}"),

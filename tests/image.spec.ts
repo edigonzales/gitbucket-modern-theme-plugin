@@ -1081,10 +1081,11 @@ test('Primer form borders stay single in the editor, comparisons and stacked set
     await page.emulateMedia({ colorScheme });
     const border = colorScheme === 'dark' ? 'rgb(61, 68, 77)' : 'rgb(209, 217, 224)';
     await page.goto(mine + '/edit/main/Baum.ili');
-    const toolbar = page.locator('nav:has(#btn-code)');
-    await expect(toolbar).toHaveCSS('border-bottom-width', '0px');
-    await expect(page.locator('nav:has(#btn-code) + table')).toHaveCSS('border-top', '1px solid ' + border);
-    if (width < 768) await expect(toolbar).toHaveCSS('border-top-width', '0px');
+    const toolbar = page.locator('.gbp-file-tools');
+    await expect(toolbar).toBeVisible();
+    await expect(toolbar).toHaveCSS('border-top', '1px solid ' + border);
+    await expect(toolbar).toHaveCSS('border-bottom', '1px solid ' + border);
+    await expect(page.locator('.gbp-file-tools + table')).toHaveCSS('border-top-width', '0px');
     await page.goto(repo + '/compare/main...main');
     const form = (await page.locator('.pullreq-info').boundingBox())!;
     const result = (await page.locator('.content-wrapper > .panel:has(h4)').boundingBox())!;
@@ -2808,5 +2809,61 @@ git push -u origin trunk</pre>` : '<h3>This is an empty repository</h3>';
     await page.goto(repo);
     await expect(setup).toHaveCount(0);
     await expect(page.locator('.gbp-setup-blank')).toContainText('This repository is empty');
+  });
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer file editor, preview and commit dialog in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    for (const create of [false, true]) {
+      const file = create ? 'example.md' : 'running_totals.sql';
+      const action = create ? 'create' : 'update';
+      // Inspect the native submission without writing to the demo repository.
+      await page.route('**/sql-katas/' + action, route => route.fulfill({status:204}));
+      await page.setViewportSize({width:1440, height:900});
+      await page.goto('/mira/sql-katas/' + (create ? 'new/main' : 'edit/main/queries/' + file));
+      const editor = page.locator('#editor');
+      const open = page.locator('.gbp-file-actions button');
+      await expect(editor).toHaveCSS('line-height','20px');
+      await expect(editor).toHaveCSS('background-color',colorScheme === 'dark' ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+      if (create) await page.fill('#newFileName', file);
+      await expect.poll(() => editor.evaluate(el => (el as any).env.editor.session.getMode().$id))
+        .toBe(create ? 'ace/mode/markdown' : 'ace/mode/sql');
+      await editor.locator('.ace_content').click();
+      await page.keyboard.insertText(create ? '# Example' : ' changed');
+      await page.keyboard.press('Escape');
+      for (const width of [1024,390,320]) {
+        await page.setViewportSize({width,height:844});
+        await expect(page.locator('#btn-preview')).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      }
+      await page.click('.gbp-file-gear');
+      await page.selectOption('#theme','monokai');
+      await expect(editor).toHaveClass(/ace-monokai/);
+      await page.selectOption('#theme','auto');
+      await expect(editor).toHaveClass(/gbp-ace/);
+      await page.selectOption('#wrap','true');
+      await page.selectOption('[aria-label="Tab size"]','4');
+      await page.keyboard.press('Escape');
+      await page.click('#btn-preview');
+      await expect(page.locator(create ? '#preview h1' : '#diffText table.diff')).toContainText(create ? 'Example' : 'changed');
+      await expect(page.locator('#markdown-toolbar')).toBeHidden();
+      await page.click('#btn-code');
+      await open.click();
+      await expect(page.locator('#message')).toHaveValue((create ? 'Create ' : 'Update ') + file);
+      await page.fill('#message','Test message');
+      await page.keyboard.press('Escape');
+      await expect(open).toBeFocused();
+      await open.click();
+      if (create) await page.check('dialog input[name=newBranch][value=true]');
+      const post = page.waitForRequest(req => req.url().endsWith('/sql-katas/' + action) && req.method() === 'POST');
+      await page.click('#commitButton');
+      const data = new URLSearchParams((await post).postData()!);
+      expect(data.get('message')).toBe('Test message');
+      expect(data.get('content')).toContain(create ? '# Example' : 'changed');
+      expect(data.get('newBranch')).toBe(String(create));
+    }
   });
 }

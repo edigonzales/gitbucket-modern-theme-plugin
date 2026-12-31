@@ -67,18 +67,7 @@ div.gist-content.gbp-gist {
   & #editors .panel-heading { padding:8px!important }
   & #editors .panel-heading input { order:-1; flex:1 1 180px; min-width:0; width:auto!important }
   & #editors select.form-control { width:auto; padding:4px 32px 4px 10px!important }
-  & #editors .ace_editor { background:var(--bgColor-default); color:var(--fgColor-default); line-height:20px; max-height:60vh; overflow-wrap:normal }
-  & .ace_editor .ace_gutter { background:var(--bgColor-muted); color:var(--fgColor-muted) }
-  & .ace_editor .ace_marker-layer .ace_active-line, & .ace_editor .ace_gutter-active-line { background:var(--bgColor-neutral-muted) }
-  & .ace_editor .ace_marker-layer .ace_selection { background:var(--bgColor-accent-muted) }
-  & .ace_editor .ace_cursor { color:var(--fgColor-default) }
-  & .ace_editor :where(.ace_line span) { color:inherit; font-style:normal }
-  & .ace_editor :is(.ace_keyword,.ace_storage,.ace_meta) { color:var(--prettylights-syntax-keyword) }
-  & .ace_editor :is(.ace_variable,.ace_identifier,.ace_paren) { color:var(--fgColor-default) }
-  & .ace_editor :is(.ace_string,.ace_regexp) { color:var(--prettylights-syntax-string) }
-  & .ace_editor :is(.ace_entity,.ace_support) { color:var(--prettylights-syntax-entity) }
-  & .ace_editor :is(.ace_constant,.ace_numeric) { color:var(--prettylights-syntax-constant) }
-  & .ace_editor .ace_comment { color:var(--prettylights-syntax-comment) }
+  & #editors .ace_editor { max-height:60vh }
   & .gbp-gist-split { position:relative; display:flex }
   & .gbp-gist-split input.btn { border-radius:6px 0 0 6px }
   & .gbp-gist-split button.btn { border-radius:0 6px 6px 0; margin-left:-1px }

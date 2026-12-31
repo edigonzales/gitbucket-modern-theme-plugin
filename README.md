@@ -8,6 +8,8 @@ Press `/` outside an editor or tap the mobile magnifier to [find a repository](h
 
 When [creating a repository](http://localhost:8080/new), choose **Empty commit** to add the first file in GitBucket’s browser editor. **Empty repository** has no commit and opens Quick setup for the first Git push. The copy buttons use the selected clone protocol. The commands assume an unused remote name `origin`. For an existing repository the current commit is pushed to the server's suggested branch without renaming the local branch. If branch names differ, repeat the explicit push command for later updates.
 
+The [file editor](http://localhost:8080/mira/sql-katas/new/main) shares Ace typography and automatic syntax colours with snippets. Choose **Primer (system)** under the gear to clear an explicit Ace theme. On small screens the gear also contains indentation and wrapping. Preview renders Markdown or shows GitBucket’s diff. **Commit changes…** opens the original branch choices with a suggested message. Escape keeps the draft.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

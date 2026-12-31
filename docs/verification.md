@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer file editor
+
+Infra `b1c9066`. All four generated assets and 59 runtime checks passed. The first Chromium image run passed 79 tests and skipped the admin write. Its single failure expected the former collapsed toolbar. Updated the border test for the visible toolbar and fixed focus restoration on WebKit. The final image passed all five targeted tests in each of Chromium, Firefox and WebKit, including new Markdown and existing SQL files, mobile controls, the commit dialog and snippet editing. The full suite was not repeated after the focus fix.
+
+A disposable instance with an empty initial commit accepted a first SQL file, a mobile edit and a branch edit that opened a pull request. Verified the unsaved changes prompt separately in Chromium.
+
+[Light](screenshots/primer/file-editor-light.png) · [Dark](screenshots/primer/file-editor-dark.png) · [Mobile](screenshots/primer/file-editor-mobile.png) · [Commit](screenshots/primer/file-editor-commit.png)
+
 ## P3 Primer empty repository
 
 Infra `4665e0b`. All four generated assets and 58 runtime checks passed. The image suite passed 78 tests and skipped the retained-data admin write. Browser fixtures for writer and guest states passed in both colour schemes across Chromium, Firefox and WebKit with a non-default branch and HTTPS/SSH switching.

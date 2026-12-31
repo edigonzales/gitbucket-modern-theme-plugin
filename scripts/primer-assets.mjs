@@ -43,6 +43,7 @@ function addIcon(name, target, size = 16) {
 for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 'tag', 'flame', 'milestone']) {
   addIcon(name, '.menu-icon.octicon-' + name);
 }
+addIcon('gear', '.gbp-file-gear');
 addIcon('git-compare', '.gbp-compare-title');
 addIcon('git-branch', '.gbp-branches-title');
 addIcon('release', '.gbp-release-title');
