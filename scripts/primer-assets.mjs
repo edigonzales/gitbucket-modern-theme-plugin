@@ -190,6 +190,10 @@ for (const name of ['rss', 'repo', 'lock', 'git-pull-request', 'git-pull-request
   'issue-opened', 'issue-closed', 'git-branch', 'trash', 'tag', 'comment', 'git-commit', 'dot', 'pulse', 'people', 'code', 'file-code', 'repo-forked']) {
   addIcon(name, '.gbp-dash-' + name);
 }
+for (const name of ['file-code', 'repo-forked', 'history', 'comment', 'code', 'download', 'copy', 'pencil',
+  'kebab-horizontal', 'chevron-left', 'chevron-right', 'plus', 'check', 'x', 'link', 'trash']) {
+  addIcon(name, '.gbp-gist-' + name);
+}
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
 addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
 addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');

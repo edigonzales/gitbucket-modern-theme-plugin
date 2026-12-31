@@ -2,6 +2,8 @@
 
 GitBucket 4.48.0 uses **Primer** by default. A direct link to a repository, diff or [Baum.ili](http://localhost:8080/mira/interlis-viewer-demo/blob/main/Baum.ili#diagram) follows the browser's light or dark preference. Changing that preference updates the open page with CSS alone. Neutral (Modern) is the alternative light theme.
 
+[Snippets](http://localhost:8080/gist) use compact previews, file-specific line links and collapsible revision diffs. In the [editor](http://localhost:8080/gist/_new), the filename selects the Ace language. The visibility button submits the original Gist form with its current selection. New snippets default to Public unless the server selects another option.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

@@ -2618,3 +2618,43 @@ for (const colorScheme of ['light','dark'] as const) {
     await fits();
   });
 }
+
+for (const scheme of ['light', 'dark'] as const) {
+  test('Primer snippet editor and visibility in ' + scheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme: scheme });
+    await login(page);
+    await page.goto('/gist');
+    await expect(page.locator('.gbp-gist .head')).toBeVisible();
+    await page.goto('/gist/_new');
+    const editor = page.locator('#editor-0');
+    await expect(editor).toHaveCSS('background-color', scheme === 'dark' ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)');
+    await expect(editor).toHaveCSS('line-height', '20px');
+    await page.fill('#fileName-0', 'test.js');
+    await expect.poll(() => editor.evaluate(el => (el as any).env.editor.session.getMode().$id)).toBe('ace/mode/javascript');
+    await editor.locator('.ace_content').click();
+    await page.keyboard.insertText("const title = 'Example';");
+    await expect(editor.locator('.ace_storage').first()).toHaveCSS('color', scheme === 'dark' ? 'rgb(255, 123, 114)' : 'rgb(207, 34, 46)');
+    await expect(editor.locator('.ace_punctuation').first()).toHaveCSS('color', scheme === 'dark' ? 'rgb(240, 246, 252)' : 'rgb(31, 35, 40)');
+    await page.click('#add_file');
+    await expect(page.locator('#editor-area-1 select')).toHaveCount(2);
+    await page.locator('#wrap-1').selectOption('true');
+    expect(await page.locator('#editor-1').evaluate(el => (el as any).env.editor.session.getUseWrapMode())).toBe(true);
+    for (const width of [1100, 390, 320]) {
+      await page.setViewportSize({ width, height: 820 });
+      await page.click('.gbp-gist-split button');
+      const options = page.locator('.gbp-gist-options');
+      await expect(options).toBeVisible();
+      const rect = await options.boundingBox();
+      expect(rect!.x).toBeGreaterThanOrEqual(0);
+      expect(rect!.x + rect!.width).toBeLessThanOrEqual(width);
+      await page.keyboard.press('Escape');
+      await expect(options).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await page.click('.gbp-gist-split button');
+    await page.click('input[name=mode][value=SECRET]');
+    await expect(page.locator('#create_snippet')).toHaveValue('Create secret snippet');
+    expect(await page.locator('#form').evaluate(el => new FormData(el as HTMLFormElement).get('mode'))).toBe('SECRET');
+  });
+}

@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer snippets
+
+All four generated assets and 55 runtime checks passed. The image suite passed 72 tests with the retained-data admin write skipped. The six extra browser runs checked the form in Chromium, Firefox and WebKit in both colour schemes, including syntax colours, wrap, added files, the visibility field and Escape.
+
+A separate loopback instance with disposable data exercised creation, private and secret visibility, editing two files, a second user's fork, Markdown, comments, revision diffs and copying a selected line range. Chromium checked the list, detail, revisions, forks and forms at 320, 390 and 1280 CSS pixels in both modes without page overflow.
+
+[List](screenshots/primer/snippet-list390light.png) · [Detail](screenshots/primer/snippet-detail1280dark.png) · [Mobile detail](screenshots/primer/snippet-detail390light.png) · [Revisions](screenshots/primer/snippet-history390dark.png) · [Editor](screenshots/primer/snippet-create1280light.png) · [Mobile editor](screenshots/primer/snippet-create390dark.png)
+
 ## P3 Primer group forms and Service Hooks, 2026-12-30
 
 Built with infra `bcf5dec`. The full image suite passed 70 tests and skipped the disposable admin write case. All four generated assets and 54 runtime checks passed. Chromium, Firefox and WebKit passed 12 light and dark group form and personal settings cases. Checked creation, editing, hook list and new hook in Chromium from 320 to 1280 CSS pixels. The populated hook list and edit form were also checked at 320, 390 and 1280 in both modes. No horizontal page overflow was observed.
