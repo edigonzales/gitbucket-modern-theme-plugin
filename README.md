@@ -14,6 +14,8 @@ The [file editor](http://localhost:8080/mira/sql-katas/new/main) shares Ace typo
 
 The [repository tree](http://localhost:8080/datenwerkstatt/civic-data) groups writable actions under **Add file**. **Code** holds the available clone and download options. In subdirectories the ZIP link keeps GitBucket’s path filter. Press `t` to find a file, or use the list icon on a rendered README to jump to a heading. The latest subject comes from a matching commit link in the file table or, when missing, the same GitBucket instance’s commit API.
 
+Open the branch selector in the tree, file viewer, blame or commit history to filter GitBucket’s branch and tag links. Use Up and Down to focus results, Enter to follow a link, and Escape to return to the trigger. Focus either tab and press Left or Right to change lists. Only the explicit creation button submits GitBucket’s existing branch form. The first open asks the local repository API for the default branch. The badge is omitted if unavailable.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

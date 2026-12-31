@@ -31,6 +31,7 @@
 @import url(./components/repository-form.css);
 @import url(./components/empty-repository.css);
 @import url(./components/tree.css);
+@import url(./components/branch-switcher.css);
 
 :root {
   font-size: 100%;

@@ -46,6 +46,9 @@ for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 't
 for (const icon of ['git-branch','tag','code','plus','upload','arrow-up','copy','list-unordered','book','pencil']) {
   addIcon(icon, '.gbp-tree-' + icon);
 }
+for (const icon of ['check','x','search','git-branch','tag','plus','release','git-commit']) {
+  addIcon(icon, '.gbp-ref-' + icon);
+}
 addIcon('gear', '.gbp-file-gear');
 addIcon('upload', '.gbp-upload-icon', 24);
 for (const icon of ['file', 'file-code', 'file-media', 'file-zip', 'check-circle', 'alert', 'x']) {

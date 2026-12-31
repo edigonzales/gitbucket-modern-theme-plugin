@@ -2988,3 +2988,71 @@ for (const colorScheme of ['light','dark'] as const) {
     await expect(page.locator('.gbp-tree-code-menu a[href$="main.zip?path=queries"]')).toBeVisible();
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer branch switcher across repository views in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const trigger = page.locator('.gbp-ref-trigger > button');
+    const panel = page.locator('.gbp-ref-panel');
+    const search = panel.locator('input.form-control');
+    const rows = panel.locator('a.gbp-ref-row:visible');
+    const create = panel.locator('form button');
+    await page.goto(repo);
+    await trigger.click();
+    await expect(create).toHaveCount(0);
+    await search.fill('unused');
+    await expect(panel.getByText('No matching branches')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await login(page);
+    await page.goto(repo);
+    await trigger.press('Space');
+    await expect(search).toBeFocused();
+    await expect(rows.first()).toHaveText('mainDefault');
+    await expect(rows.first()).toHaveAttribute('aria-current','page');
+    await search.fill('main');
+    await expect(rows).toHaveCount(1);
+    await expect(create).toBeHidden();
+    await search.fill('feature/new');
+    await expect(rows).toHaveCount(0);
+    await expect(create).toContainText('feature/new');
+    await search.press('Enter');
+    await expect(search).toBeFocused();
+    await search.press('ArrowDown');
+    await expect(create).toBeFocused();
+    await panel.getByRole('tab',{name:'Tags'}).click();
+    await expect(create).toBeHidden();
+    await expect(rows).toHaveCount(0);
+    await expect(panel.getByText('No tags yet')).toBeVisible();
+    await expect(panel.locator('footer a')).toHaveAttribute('href',repo+'/releases');
+    await panel.getByRole('tab',{name:'Tags'}).press('ArrowLeft');
+    await expect(rows).toHaveCount(2);
+    await search.fill('PARCEL');
+    await expect(rows).toHaveText('feature/parcel-metrics');
+    await panel.getByLabel('Clear search').click();
+    await expect(search).toBeFocused();
+    await search.press('ArrowUp');
+    await expect(rows.last()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/tree\/feature\/parcel-metrics$/);
+    await trigger.click();
+    await expect(rows.first()).toHaveText('mainDefault');
+    await expect(rows.last()).toHaveAttribute('aria-current','page');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.setViewportSize({width:320,height:640});
+    for (const url of [repo,repo+'/tree/main/model',sqlFile,sqlFile.replace('/blob/','/blame/'),model,repo+'/commits/main']) {
+      await page.goto(url);
+      await trigger.click();
+      await expect(page.locator('.gbp-ref-panel:modal')).toBeVisible();
+      await expect(search).toBeFocused();
+      const bounds = (await panel.boundingBox())!;
+      expect(bounds.x).toBeGreaterThanOrEqual(15);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(305);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(640);
+      await expect(rows.first()).toBeVisible();
+      await panel.getByLabel('Close',{exact:true}).click();
+      await expect(panel).toBeHidden();
+    }
+  });
+}

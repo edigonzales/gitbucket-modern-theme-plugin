@@ -51,11 +51,6 @@ $(function () {
   const columns = document.createElement('colgroup');
   for (let i = 0; i < 4; i++) columns.append(document.createElement('col'));
   table.prepend(columns);
-  const label = ref.querySelector('.muted');
-  const tag = label?.textContent.includes('tag');
-  ref.setAttribute('aria-label','Switch branches or tags, current ref ' + (ref.querySelector('.strong') || ref).textContent.trim());
-  ref.prepend(icon(tag ? 'tag' : 'git-branch'));
-  label?.remove();
   branch.classList.add('gbp-tree-ref');
   bar.prepend(branch);
   if (crumbs.length) {
@@ -82,12 +77,7 @@ $(function () {
       const button = make('button','gbp-tree-count');
       button.type = 'button';
       button.append(icon(type === 'branch' ? 'git-branch' : 'tag'), count + ' ' + text);
-      button.onclick = e => {
-        e.stopPropagation();
-        if (!branch.classList.contains('open')) ref.click();
-        branch.querySelector(type === 'branch' ? '#nav-item-branches' : '#nav-item-tags')?.click();
-        branch.querySelector('input')?.focus();
-      };
+      button.dataset.refTab = type;
       bar.append(button);
     }
   }

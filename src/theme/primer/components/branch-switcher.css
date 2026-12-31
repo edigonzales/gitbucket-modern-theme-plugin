@@ -1,0 +1,53 @@
+body .gbp-ref-trigger > button.btn {
+  display:inline-flex; align-items:center; gap:8px; max-width:100%;
+  & .strong { min-width:0; white-space:nowrap }
+}
+body dialog.gbp-ref-panel {
+  position:fixed; inset:auto; width:320px; max-width:calc(100vw - 32px); max-height:min(480px,calc(100dvh - 24px));
+  padding:0; margin:0; overflow:hidden; z-index:1040;
+  color:var(--fgColor-default); background:var(--bgColor-default);
+  border:var(--border-default); border-radius:12px; box-shadow:var(--shadow-floating-medium);
+  font:400 14px/20px var(--fontStack-sansSerif);
+  &[open] { display:flex; flex-direction:column }
+  & [hidden], & .gbp-ref-row[hidden] { display:none }
+  & button { border:0; background:none; padding:0; color:inherit; font:inherit }
+  & :is(a,button):focus-visible { outline:2px solid var(--fgColor-accent); outline-offset:-2px }
+  & header, & footer, & [role=tablist], & .gbp-ref-filter { flex:none }
+  & header { display:flex; align-items:center; justify-content:space-between; padding:8px 10px 4px 16px }
+  & header strong { font-weight:600 }
+  & .gbp-ref-x { width:32px; height:32px; border-radius:6px; color:var(--fgColor-muted) }
+  & .gbp-ref-filter { margin:4px 12px 8px; position:relative }
+  & .gbp-ref-filter input.form-control { padding-inline:32px; height:32px; font-size:14px; width:100% }
+  & .gbp-ref-filter :is(i,button) { position:absolute; top:50%; transform:translateY(-50%) }
+  & .gbp-ref-search { left:10px; color:var(--fgColor-muted); pointer-events:none }
+  & .gbp-ref-filter button { right:0 }
+  & [role=tablist] { display:flex; gap:4px; border-bottom:var(--border-default); padding-inline:8px }
+  & [role=tab] { padding:8px 12px; color:var(--fgColor-muted) }
+  & [role=tab].active { color:var(--fgColor-default); font-weight:600; box-shadow:inset 0 -2px var(--underlineNav-borderColor-active) }
+  & #gbp-ref-list { overflow-y:auto; overscroll-behavior:contain; padding:6px; min-height:0 }
+  & .gbp-ref-row, & footer a {
+    display:flex; gap:8px; align-items:center; width:100%; padding:8px 10px;
+    min-height:36px; text-align:left; border-radius:6px; color:var(--fgColor-default); text-decoration:none;
+  }
+  & .gbp-ref-row i { flex:none; width:16px }
+  & .gbp-ref-row span { overflow-wrap:anywhere; min-width:0 }
+  & a[aria-current] { font-weight:600 }
+  & a.gbp-ref-row small {
+    flex:none; margin-left:auto; font:500 12px/18px var(--fontStack-sansSerif); color:var(--fgColor-muted);
+    border:var(--border-default); padding:0 7px; border-radius:20px;
+  }
+  & form .gbp-ref-row small { display:block; font-size:12px; color:var(--fgColor-muted) }
+  & form code { color:var(--fgColor-accent); background:var(--bgColor-accent-muted); white-space:normal; overflow-wrap:anywhere }
+  & .gbp-ref-empty { padding:24px 8px; color:var(--fgColor-muted); text-align:center }
+  & footer { border-top:var(--border-default); padding:4px 6px }
+  & footer a::before { color:var(--fgColor-muted) }
+  & :is(.gbp-ref-row,button,footer a):hover { background:var(--bgColor-muted); color:var(--fgColor-default) }
+  &::backdrop { background:rgb(0 0 0 / 45%) }
+  @media (max-width:767px) {
+    inset:var(--ref-top,0px) 0 auto!important; transform:translateY(-50%); margin-inline:auto;
+    width:calc(100vw - 32px); max-height:calc(var(--ref-height,100dvh) - 32px);
+    & :is(.gbp-ref-row,.gbp-ref-x,[role=tab],footer a) { min-height:44px }
+    & .gbp-ref-x { width:44px }
+    & .gbp-ref-filter input.form-control { height:44px; font-size:16px; padding-right:44px }
+  }
+}

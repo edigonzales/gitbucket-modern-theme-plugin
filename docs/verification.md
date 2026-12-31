@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer branch and tag picker
+
+Infra `c5c71dd`. The Chromium image suite passed 86 tests and skipped the admin write on retained data. Verified the generated assets and 62 runtime checks. All twelve targeted tests passed across Chromium, Firefox and WebKit. Covered repository roots, directories, source files, INTERLIS files, blame and history in both colour modes. Tested guest permissions, tab changes, keyboard navigation, search clearing, empty states, duplicate names, modal layout at 320 px and button focus restoration.
+
+On an isolated GitBucket instance, created develop via keyboard, made it the default and verified the distinction between the default and the selected main branch. Pushed 20 local tags and selected v1.0.17 by keyboard. Simulated denied API access to verify the badge is omitted and local search still works. Mobile sizes were tested in desktop browser engines without a hardware phone or on-screen keyboard.
+
+[Light](screenshots/primer/ref-light.png) · [Dark](screenshots/primer/ref-dark.png) · [Create](screenshots/primer/ref-create.png) · [Mobile](screenshots/primer/ref-mobile.png) · [Tags](screenshots/primer/ref-tags.png)
+
 ## P3 Primer repository tree
 
 Infra `ff596a2`. The Chromium image suite passed 84 tests and skipped the admin write on retained data. After the responsive grid fix, the rebuilt image passed 61 runtime checks and the five targeted repository tests in each of Chromium, WebKit and Firefox. Checked both colour schemes at 1440, 1024, 390 and 320 px, guest and writer actions, README navigation, branch and tag tabs, menu bounds and folder ZIP paths. The full suite was not rerun after the grid fix.
