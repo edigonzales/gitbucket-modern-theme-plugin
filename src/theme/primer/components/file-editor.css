@@ -14,9 +14,7 @@ body .ace_editor.gbp-ace {
 }
 
 body form.gbp-file-edit {
-  & > .head { display:flex; align-items:center; flex-wrap:wrap; gap:6px; overflow-wrap:anywhere; margin-bottom:16px }
   & #newFileName { max-width:100%; flex:0 1 300px; min-width:0 }
-  & .gbp-file-actions { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto }
   & .gbp-file-tools {
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 10px;
     position:relative; background:var(--bgColor-muted); border:var(--border-default); border-radius:6px 6px 0 0;
@@ -45,6 +43,24 @@ body form.gbp-file-edit {
   & #editor, & #preview { height:clamp(320px, calc(100dvh - 290px), 1200px)!important; line-height:20px }
   & #preview { overflow:auto; padding-block:12px }
   & #diffText { font:400 12px/20px var(--fontStack-monospace) }
+  @media (max-width:767px) {
+    & #newFileName { width:100%!important; flex-basis:100% }
+    & #editor, & #preview { height:max(300px, calc(100dvh - 350px))!important }
+  }
+}
+
+body .gbp-file-tools:has(#btn-preview[aria-pressed=true]) #markdown-toolbar { display:none!important }
+body:has(.gbp-ace) .ace_editor.ace_autocomplete {
+  background:var(--bgColor-default); color:var(--fgColor-default); border:var(--border-default);
+  border-radius:6px; box-shadow:var(--shadow-floating-medium);
+  & .ace_marker-layer .ace_active-line { background:var(--bgColor-accent-muted) }
+  & .ace_completion-highlight { color:var(--fgColor-accent) }
+  & .ace_completion-meta { color:var(--fgColor-muted) }
+}
+
+body form.gbp-file-form {
+  & > .head { display:flex; align-items:center; flex-wrap:wrap; gap:6px; overflow-wrap:anywhere; margin-bottom:16px }
+  & .gbp-file-actions { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto }
   & dialog {
     width:min(500px, calc(100% - 24px)); max-height:90dvh; margin:auto; padding:0; color:var(--fgColor-default);
     background:var(--bgColor-default); border:var(--border-default); border-radius:12px;
@@ -57,21 +73,10 @@ body form.gbp-file-edit {
     & label.radio { display:flex; align-items:baseline; gap:8px; line-height:20px; padding:0; margin:12px 0; font-weight:400 }
     & label.radio input { position:static; margin:0; flex:none }
     & label.radio strong[style] { font:400 12px var(--fontStack-monospace)!important; color:var(--fgColor-accent); background:var(--bgColor-accent-muted)!important; padding:2px 5px; border-radius:6px; overflow-wrap:anywhere }
-    & .panel-body > div:has(> #commitButton) { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; border-top:var(--border-default); padding-top:16px }
+    & .panel-body > div:has(> input[type=submit]) { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; border-top:var(--border-default); padding-top:16px }
   }
   @media (max-width:767px) {
-    & #newFileName { width:100%!important; flex-basis:100% }
     & .gbp-file-actions { width:100%; justify-content:space-between; margin-top:6px }
     & .gbp-file-actions .btn { padding-inline:8px; font-size:13px }
-    & #editor, & #preview { height:max(300px, calc(100dvh - 350px))!important }
   }
-}
-
-body .gbp-file-tools:has(#btn-preview[aria-pressed=true]) #markdown-toolbar { display:none!important }
-body:has(.gbp-ace) .ace_editor.ace_autocomplete {
-  background:var(--bgColor-default); color:var(--fgColor-default); border:var(--border-default);
-  border-radius:6px; box-shadow:var(--shadow-floating-medium);
-  & .ace_marker-layer .ace_active-line { background:var(--bgColor-accent-muted) }
-  & .ace_completion-highlight { color:var(--fgColor-accent) }
-  & .ace_completion-meta { color:var(--fgColor-muted) }
 }

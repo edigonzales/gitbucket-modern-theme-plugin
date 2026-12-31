@@ -8,7 +8,6 @@ $(function () {
   if (!editor || !name || !panel || !window.HTMLDialogElement) return;
 
   const get = id => form.querySelector('#' + id);
-  const head = name.closest('.head');
   const bar = get('btn-code').closest('nav');
   const theme = get('theme');
   const message = get('message');
@@ -95,59 +94,16 @@ $(function () {
   tools.append(get('markdown-toolbar'));
   bar.replaceWith(tools);
 
-  const actions = document.createElement('div');
-  actions.className = 'gbp-file-actions';
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'btn btn-success';
-  open.textContent = 'Commit changes…';
-  open.setAttribute('aria-haspopup', 'dialog');
-  cancel.textContent = 'Cancel changes';
-  actions.append(cancel, open);
-  head.append(actions);
-  const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-labelledby', 'gbp-commit-title');
-  dialog.innerHTML = '<h3 id="gbp-commit-title">Commit changes</h3>';
-  panel.before(dialog);
-  dialog.append(panel);
-  panel.querySelector('label[for=message]').textContent = 'Commit message';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'btn btn-default';
-  close.textContent = 'Cancel';
-  close.onclick = () => dialog.close();
-  dialog.onclose = () => open.focus();
-  submit.before(close);
-  const sync = () => { open.disabled = submit.disabled; };
-  new MutationObserver(sync).observe(submit, { attributes:true, attributeFilter:['disabled'] });
-  sync();
-  let suggestion = '';
-  open.onclick = () => {
-    if (!name.value.trim()) { name.focus(); name.reportValidity(); return; }
-    if (!message.value || message.value === suggestion) {
-      suggestion = (form.action.endsWith('/create') ? 'Create ' : 'Update ') + name.value;
-      message.value = suggestion;
-    }
-    dialog.showModal();
-    message.focus();
-    message.select();
-  };
+  const original = name.value;
+  const initial = editor.getValue();
+  const open = setupCommitDialog({
+    form, submit, panel, message, cancel,
+    suggest: () => (form.action.endsWith('/create') ? 'Create ' : 'Update ') + name.value,
+    dirty: () => name.value !== original || editor.getValue() !== initial,
+    prepare: () => { get('content').value = editor.getValue(); }
+  });
   name.required = true;
   name.onkeydown = e => {
     if (e.key === 'Enter') { e.preventDefault(); open.click(); }
   };
-  const original = name.value;
-  const initial = editor.getValue();
-  function warn(event) {
-    if (name.value !== original || editor.getValue() !== initial) {
-      event.preventDefault();
-      event.returnValue = '';
-    }
-  }
-  window.addEventListener('beforeunload', warn);
-  form.addEventListener('submit', e => {
-    if (!dialog.open) { e.preventDefault(); open.click(); return; }
-    get('content').value = editor.getValue();
-    if (!e.defaultPrevented) window.removeEventListener('beforeunload', warn);
-  });
 });

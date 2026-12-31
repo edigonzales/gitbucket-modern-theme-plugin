@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer browser uploads
+
+Infra `08d1137`. The full image suite passed 82 tests and skipped the disposable-only admin write. Verified four Primer assets and 60 runtime checks. The targeted Playwright runs passed all 12 file editor and upload tests in Chromium, Firefox and WebKit. Upload tests intercept temporary file requests and form submissions. They cover both colour modes, keyboard selection, pending transfers, size and server errors, removal, the submitted file IDs, branch choice and responsive widths from 320 to 1440 px.
+
+On a disposable instance, uploaded three files and removed one before committing the other two to main. A mobile drop event with a real upload created a branch and pull request. Checked leave-page cancellation and observed progress at 12%, 27% and 41% during a throttled upload before cancelling it. The disposable container was removed.
+
+[Light](screenshots/primer/upload-light.png) · [Dark](screenshots/primer/upload-dark.png) · [Progress](screenshots/primer/upload-progress.png) · [Mobile error](screenshots/primer/upload-mobile.png) · [Commit](screenshots/primer/upload-commit.png)
+
 ## P3 Primer file editor
 
 Infra `b1c9066`. All four generated assets and 59 runtime checks passed. The first Chromium image run passed 79 tests and skipped the admin write. Its single failure expected the former collapsed toolbar. Updated the border test for the visible toolbar and fixed focus restoration on WebKit. The final image passed all five targeted tests in each of Chromium, Firefox and WebKit, including new Markdown and existing SQL files, mobile controls, the commit dialog and snippet editing. The full suite was not repeated after the focus fix.

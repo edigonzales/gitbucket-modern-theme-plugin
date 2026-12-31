@@ -20,7 +20,8 @@ public final class Plugin extends gitbucket.core.plugin.Plugin {
     @Override public Seq<Tuple2<String, String>> javaScripts() {
         return CollectionConverters.asScala(java.util.List.of(
             new Tuple2<>("/[^/]+/[^/]+/?", script("empty-repository.js")),
-            new Tuple2<>("/[^/]+/[^/]+/(?:new|edit)/.+", script("ace-editor.js") + "\n" + script("file-editor.js")),
+            new Tuple2<>("/[^/]+/[^/]+/(?:new|edit)/.+", script("ace-editor.js") + "\n" + script("commit-dialog.js") + "\n" + script("file-editor.js")),
+            new Tuple2<>("/[^/]+/[^/]+/upload/.+", script("commit-dialog.js") + "\n" + script("file-upload.js")),
             new Tuple2<>("/new/?", script("repository-form.js")),
             new Tuple2<>("/.*", script("search-bar.js")),
             new Tuple2<>("/(?:search/?|[^/]+/[^/]+/(?:search/?|find/.+))", script("search.js")),

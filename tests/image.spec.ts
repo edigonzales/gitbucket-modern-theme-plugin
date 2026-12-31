@@ -2867,3 +2867,66 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer file upload queue and shared dialog in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    let release!: () => void;
+    const wait = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/upload/tmp', async route => {
+      const payload = route.request().postDataBuffer()!.toString();
+      if (payload.includes('waiting.sql')) await wait;
+      if (payload.includes('failed.txt')) return route.fulfill({status:500,body:'Upload failed.'});
+      await route.fulfill({body:payload.includes('waiting.sql') ? 'second' : 'first'});
+    });
+    await page.route('**/mira/sql-katas/upload', route => route.fulfill({status:204}));
+    await page.goto('/mira/sql-katas/upload/main/queries');
+    const choose = page.getByRole('button',{name:'Choose your files'});
+    const open = page.locator('.gbp-file-actions button');
+    const queue = page.locator('.gbp-upload-queue');
+    const file = (name:string, size=25) => ({name,mimeType:'text/plain',buffer:Buffer.alloc(size)});
+    await expect(open).toBeDisabled();
+    await choose.focus();
+    const picker = page.waitForEvent('filechooser');
+    await page.keyboard.press('Enter');
+    await (await picker).setFiles([file('a'.repeat(85)+'.sql'),file('waiting.sql'),file('large.txt',4194304)]);
+    await expect(queue.locator('.gbp-upload-check-circle')).toHaveCount(1);
+    await expect(queue.locator('progress')).toBeVisible();
+    await expect(queue.locator('.gbp-upload-error')).toContainText('3 MiB');
+    for (const width of [1440,1024,390,320]) {
+      await page.setViewportSize({width,height:844});
+      expect(await queue.evaluate(el=>el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await page.click('.gbp-upload-error button');
+    await expect(open).toBeDisabled();
+    release();
+    await expect(open).toBeEnabled();
+    await open.click();
+    await expect(page.locator('#message')).toHaveValue('Add files via upload');
+    await page.keyboard.press('Escape');
+    await queue.locator('li button').first().click();
+    await page.setInputFiles('input[type=file]',file('failed.txt'));
+    await expect(queue.locator('.gbp-upload-error')).toContainText('Upload failed.');
+    await expect(open).toBeDisabled();
+    await page.click('.gbp-upload-error button');
+    await open.click();
+    await expect(page.locator('#message')).toHaveValue('Add waiting.sql');
+    await page.fill('#message','Add query');
+    await page.check('dialog input[value=true]');
+    const post = page.waitForRequest(req => req.url().endsWith('/sql-katas/upload') && req.method()==='POST');
+    await page.click('dialog input[type=submit]');
+    const data = new URLSearchParams((await post).postData()!);
+    expect(data.get('uploadFiles')?.trim()).toBe('second:waiting.sql');
+    expect(data.get('path')).toBe('queries');
+    expect(data.get('message')).toBe('Add query');
+    expect(data.get('newBranch')).toBe('true');
+    await page.keyboard.press('Escape');
+    await page.setInputFiles('input[type=file]',file('more.txt'));
+    await queue.getByText('Remove all').click();
+    await expect(queue).toBeHidden();
+    await expect(open).toBeDisabled();
+  });
+}

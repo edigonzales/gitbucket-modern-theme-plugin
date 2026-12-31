@@ -10,6 +10,8 @@ When [creating a repository](http://localhost:8080/new), choose **Empty commit**
 
 The [file editor](http://localhost:8080/mira/sql-katas/new/main) shares Ace typography and automatic syntax colours with snippets. Choose **Primer (system)** under the gear to clear an explicit Ace theme. On small screens the gear also contains indentation and wrapping. Preview renders Markdown or shows GitBucket’s diff. **Commit changes…** opens the original branch choices with a suggested message. Escape keeps the draft.
 
+[Upload files](http://localhost:8080/mira/sql-katas/upload/main) by dropping files or activating **Choose your files**. GitBucket transfers files to temporary storage before the commit. Each row shows progress, an error or a check mark. Remove failed files before committing. The limit comes from the running instance. **Remove all** clears the selection and cancels active transfers. Uploads and edits use the same commit dialog.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

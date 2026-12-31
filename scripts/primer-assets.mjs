@@ -44,6 +44,10 @@ for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 't
   addIcon(name, '.menu-icon.octicon-' + name);
 }
 addIcon('gear', '.gbp-file-gear');
+addIcon('upload', '.gbp-upload-icon', 24);
+for (const icon of ['file', 'file-code', 'file-media', 'file-zip', 'check-circle', 'alert', 'x']) {
+  addIcon(icon, '.gbp-upload-' + icon);
+}
 addIcon('git-compare', '.gbp-compare-title');
 addIcon('git-branch', '.gbp-branches-title');
 addIcon('release', '.gbp-release-title');
