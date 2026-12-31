@@ -27,6 +27,7 @@
 @import url(./components/snippets.css);
 @import url(./components/search.css);
 @import url(./components/repository-form.css);
+@import url(./components/empty-repository.css);
 
 :root {
   font-size: 100%;

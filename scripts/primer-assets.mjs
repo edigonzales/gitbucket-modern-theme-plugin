@@ -201,6 +201,7 @@ for (const name of ['search', 'repo', 'lock', 'code', 'issue-opened', 'issue-clo
 for (const name of ['repo', 'lock', 'git-commit', 'book', 'repo-clone', 'alert', 'check']) {
   addIcon(name, '.gbp-new-' + name);
 }
+for (const name of ['copy', 'check', 'repo']) addIcon(name, '.gbp-setup-' + name);
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
 addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
 addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');

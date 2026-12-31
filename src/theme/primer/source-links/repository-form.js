@@ -96,7 +96,7 @@ $(function () {
   initial.prepend(make('legend', '', 'Initialize repository'));
   const choices = {
     EMPTY: ['repo', 'Empty repository', 'Start without files or commits.'],
-    EMPTY_COMMIT: ['git-commit', 'Empty commit', 'Create an initial commit without files.'],
+    EMPTY_COMMIT: ['git-commit', 'Empty commit', 'Start without files and add your first file in the browser.'],
     README: ['book', 'Add a README', 'Create README.md in the initial commit.'],
     COPY: ['repo-clone', 'Import an existing repository', 'Clone a repository from a Git URL.']
   };

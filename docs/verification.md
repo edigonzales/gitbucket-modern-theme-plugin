@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer empty repository
+
+Infra `4665e0b`. All four generated assets and 58 runtime checks passed. The image suite passed 78 tests and skipped the retained-data admin write. Browser fixtures for writer and guest states passed in both colour schemes across Chromium, Firefox and WebKit with a non-default branch and HTTPS/SSH switching.
+
+A disposable GitBucket instance served real empty repositories. Verified HTTP-only and HTTP/SSH setup, clipboard contents, horizontal scrolling and guest views from 320 to 1280 px. Both command sequences pushed to temporary local remotes, including a local branch named local-work targeting main. No SSH network push was performed. GitBucket 4.48.0 returned HTTP 500 for both new and upload on an unborn branch. After initialization with an empty commit, the editor saved README.md and the repository showed two commits.
+
+[Desktop](screenshots/primer/empty-repository-desktop.png) · [Mobile](screenshots/primer/empty-repository-mobile.png) · [HTTP only](screenshots/primer/empty-repository-http.png) · [Guest](screenshots/primer/empty-repository-guest.png)
+
 ## P3 Primer repository creation
 
 Built with infra `1831a82`. Four generated assets and 57 runtime checks passed. The full image suite passed 76 tests with the retained-data admin write skipped. Chromium, Firefox and WebKit passed the form tests in both colour schemes. Checks cover owner changes, path preview, visibility, layout and omission of the inactive source URL from form data.

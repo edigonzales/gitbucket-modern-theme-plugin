@@ -6,6 +6,8 @@ GitBucket 4.48.0 uses **Primer** by default. A direct link to a repository, diff
 
 Press `/` outside an editor or tap the mobile magnifier to [find a repository](http://localhost:8080/search). Enter searches repository names. On repository pages, choose **Search in …** to search inside that repository instead. Code, Issues, Pull requests and Wiki links keep the query. In [code results](http://localhost:8080/mira/sql-katas/search?type=code&q=select), click a line number to open the source at that line. The [file finder](http://localhost:8080/mira/sql-katas/find/main) retains GitBucket's arrow keys, Enter and Escape.
 
+When [creating a repository](http://localhost:8080/new), choose **Empty commit** to add the first file in GitBucket’s browser editor. **Empty repository** has no commit and opens Quick setup for the first Git push. The copy buttons use the selected clone protocol. The commands assume an unused remote name `origin`. For an existing repository the current commit is pushed to the server's suggested branch without renaming the local branch. If branch names differ, repeat the explicit push command for later updates.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

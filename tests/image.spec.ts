@@ -2759,3 +2759,54 @@ for (const scheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+// Exercise GitBucket's two empty states without creating repositories in the retained volume.
+for (const scheme of ['light', 'dark'] as const) {
+  test('Primer empty repository setup and read-only view in ' + scheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme: scheme });
+    const https = 'https://example.invalid/git/team/project.git';
+    const ssh = 'ssh://git@example.invalid/team/project.git';
+    let writer = true;
+    await page.route('**' + repo, async route => {
+      const response = await route.fetch();
+      const original = await response.text();
+      const state = writer ? `
+        <h3>Quick setup</h3>
+        <div class="empty-repo-options">
+          <a class="git-protocol-selector" href="${https}">HTTPS</a>
+          <a class="git-protocol-selector" href="${ssh}">SSH</a>
+        </div>
+        <h3>Create</h3><pre>git remote add origin <span class="live-clone-url">${https}</span>
+git push -u origin trunk</pre>
+        <h3>Push</h3><pre>git remote add origin <span class="live-clone-url">${https}</span>
+git push -u origin trunk</pre>` : '<h3>This is an empty repository</h3>';
+      const start = original.indexOf('<div class="headbar">');
+      expect(start).toBeGreaterThan(0);
+      const header = '<div class="headbar"><div class="head"><a class="strong">project</a></div></div>';
+      await route.fulfill({ response, body: original.slice(0, start) + header + state + original.slice(start) });
+    });
+    await page.goto(repo);
+    const setup = page.locator('.gbp-setup');
+    await expect(setup.getByLabel('Clone URL', {exact:true})).toHaveValue(https);
+    await setup.getByRole('button', {name:'SSH',exact:true}).click();
+    await expect(setup.getByLabel('Clone URL', {exact:true})).toHaveValue(ssh);
+    const blocks = setup.locator('pre');
+    await expect(blocks.first()).toContainText('git init -b trunk');
+    await expect(blocks.last()).toContainText('HEAD:refs/heads/trunk');
+    for (const block of await blocks.all()) {
+      await expect(block).toContainText(ssh);
+      await expect(block).toHaveCSS('line-height','20px');
+    }
+    await page.setViewportSize({width:320, height:800});
+    for (const button of await setup.locator('button[aria-label^="Copy"]').all()) {
+      await expect(button).toBeVisible();
+      const box = await button.boundingBox();
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+    }
+    writer = false;
+    await page.goto(repo);
+    await expect(setup).toHaveCount(0);
+    await expect(page.locator('.gbp-setup-blank')).toContainText('This repository is empty');
+  });
+}
