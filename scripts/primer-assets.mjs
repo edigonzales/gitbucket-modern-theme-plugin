@@ -198,6 +198,9 @@ for (const name of ['search', 'repo', 'lock', 'code', 'issue-opened', 'issue-clo
   'git-merge', 'git-pull-request-closed', 'book', 'file-code', 'file', 'x']) {
   addIcon(name, '.gbp-search-' + name);
 }
+for (const name of ['repo', 'lock', 'git-commit', 'book', 'repo-clone', 'alert', 'check']) {
+  addIcon(name, '.gbp-new-' + name);
+}
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
 addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
 addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');

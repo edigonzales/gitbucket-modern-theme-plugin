@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer repository creation
+
+Built with infra `1831a82`. Four generated assets and 57 runtime checks passed. The full image suite passed 76 tests with the retained-data admin write skipped. Chromium, Firefox and WebKit passed the form tests in both colour schemes. Checks cover owner changes, path preview, visibility, layout and omission of the inactive source URL from form data.
+
+A disposable instance created all four initialization variants under both a user and a group. Verified empty setup, initial commits, README files and imports from a local HTTP Git repository after creation completed. Anonymous requests returned 401 for both private empty-commit repositories and 200 for the public imports. Checked required name and source URL errors.
+
+[Desktop light](screenshots/primer/repository-form-1280.png) · [Visibility dark](screenshots/primer/repository-form-1024.png) · [Mobile light](screenshots/primer/repository-form-320.png) · [Mobile dark](screenshots/primer/repository-form-390.png)
+
 ## P3 Primer search
 
 Built with infra `54b3aea`. All four generated assets and 56 runtime checks passed. The full image suite passed 74 tests and skipped the retained-data admin write. Chromium, Firefox and WebKit passed both colour schemes for search and the native select regression on the labels page. Search categories now use links, so the select test exercises the label sort instead.

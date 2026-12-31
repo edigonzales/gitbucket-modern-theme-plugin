@@ -2714,3 +2714,48 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page).toHaveURL(new RegExp(sqlFile + '$'));
   });
 }
+
+for (const scheme of ['light', 'dark'] as const) {
+  test('Primer repository creation form in ' + scheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme: scheme });
+    await login(page);
+    await page.goto('/new');
+    const form = page.locator('.gbp-new #form');
+    const preview = form.locator('output');
+    await expect(preview).toBeHidden();
+    await expect(form.locator('#error-name')).toBeHidden();
+    await form.locator('#name').fill('parcel-data');
+    await expect(preview).toHaveText('mira / parcel-data');
+    await form.locator('#owner-dropdown button').click();
+    await form.locator('a[data-name=datenwerkstatt]').click();
+    await expect(form.locator('#owner-dropdown button')).toContainText('datenwerkstatt');
+    await expect(preview).toHaveText('datenwerkstatt / parcel-data');
+    await expect(form.locator('#sourceUrl')).toBeHidden();
+    await form.locator('summary').click();
+    await form.locator('.gbp-new-options label').last().click();
+    await expect(form.locator('summary')).toHaveText('Private');
+    await expect(form.locator('.gbp-new-options')).toBeHidden();
+    await form.locator('[value=COPY]').check();
+    const source = form.locator('#sourceUrl');
+    await expect(source).toBeVisible();
+    await source.fill('https://example.invalid/demo.git');
+    for (const width of [1280, 390, 320]) {
+      await page.setViewportSize({width, height: 800});
+      const bounds = await form.boundingBox();
+      for (const row of await form.locator('.gbp-new-init label.radio, #sourceUrl, #name, #owner-dropdown button').all()) {
+        const box = await row.boundingBox();
+        expect(box!.x + box!.width).toBeLessThanOrEqual(bounds!.x + bounds!.width + 1);
+      }
+      await expect(form.locator('.form-actions .btn')).toBeVisible();
+    }
+    for (const option of ['EMPTY','EMPTY_COMMIT','README']) {
+      await form.locator('label.radio').filter({has: page.locator('[value=' + option + ']')}).click();
+      await expect(source).toBeHidden();
+      await expect(source).toBeDisabled();
+      const data = await form.evaluate(el => Object.fromEntries(new FormData(el as HTMLFormElement)));
+      expect(data).toMatchObject({owner:'datenwerkstatt', name:'parcel-data', isPrivate:'true', initOption:option});
+      expect(data).not.toHaveProperty('sourceUrl');
+    }
+  });
+}
