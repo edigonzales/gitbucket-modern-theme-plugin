@@ -4,6 +4,8 @@ GitBucket 4.48.0 uses **Primer** by default. A direct link to a repository, diff
 
 [Snippets](http://localhost:8080/gist) use compact previews, file-specific line links and collapsible revision diffs. In the [editor](http://localhost:8080/gist/_new), the filename selects the Ace language. The visibility button submits the original Gist form with its current selection. New snippets default to Public unless the server selects another option.
 
+Press `/` outside an editor or tap the mobile magnifier to [find a repository](http://localhost:8080/search). Enter searches repository names. On repository pages, choose **Search in …** to search inside that repository instead. Code, Issues, Pull requests and Wiki links keep the query. In [code results](http://localhost:8080/mira/sql-katas/search?type=code&q=select), click a line number to open the source at that line. The [file finder](http://localhost:8080/mira/sql-katas/find/main) retains GitBucket's arrow keys, Enter and Escape.
+
 ## Build
 
 Keep the P3 checkouts side by side. From the theme checkout run the following for a fresh instance. Existing P2 installations should first follow the [migration and backup instructions](../gitbucket-infra/README.md#migrate-from-p2).

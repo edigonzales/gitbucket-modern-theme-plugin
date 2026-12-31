@@ -1,5 +1,13 @@
 # Theme verification record
 
+## P3 Primer search
+
+Built with infra `54b3aea`. All four generated assets and 56 runtime checks passed. The full image suite passed 74 tests and skipped the retained-data admin write. Chromium, Firefox and WebKit passed both colour schemes for search and the native select regression on the labels page. Search categories now use links, so the select test exercises the label sort instead.
+
+Checked layouts at 320, 390, 800 and 1100 CSS pixels and captured desktop views at 1280. Confirmed repository search, empty states, file finder filtering and keyboard control, scope switching, and query retention. Six code excerpts started at lines 6, 6, 3, 1, 6 and 6 with matching source anchors. The SQL example opened and highlighted line 3.
+
+[Repositories](screenshots/primer/search-repositories.png) · [Code](screenshots/primer/search-code.png) · [Mobile code](screenshots/primer/search-code-mobile.png) · [Issues](screenshots/primer/search-issues.png) · [Finder](screenshots/primer/search-finder.png) · [Header](screenshots/primer/search-header.png)
+
 ## P3 Primer snippets
 
 All four generated assets and 55 runtime checks passed. The image suite passed 72 tests with the retained-data admin write skipped. The six extra browser runs checked the form in Chromium, Firefox and WebKit in both colour schemes, including syntax colours, wrap, added files, the visibility field and Escape.

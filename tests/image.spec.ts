@@ -954,11 +954,11 @@ test('Primer status centres INTERLIS icons, text and revision', async ({ page })
 
 test('Primer select chevrons leave room for the text and preserve keyboard selection', async ({ page }) => {
   test.skip(!primer);
-  await page.goto(repo + '/search?type=pulls&q=parcel');
-  const field = page.locator('select[name=type]');
+  await page.goto(repo + '/issues/labels');
+  const field = page.getByLabel('Sort labels');
   await checkSelect(field);
   await field.focus();
-  await page.keyboard.press('i');
+  await page.keyboard.press('f');
   await expect(field).toHaveValue('issues');
   await page.emulateMedia({ forcedColors: 'active' });
   if (await page.evaluate(() => matchMedia('(forced-colors: active)').matches)) {
@@ -2656,5 +2656,61 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.click('input[name=mode][value=SECRET]');
     await expect(page.locator('#create_snippet')).toHaveValue('Create secret snippet');
     expect(await page.locator('#form').evaluate(el => new FormData(el as HTMLFormElement).get('mode'))).toBe('SECRET');
+  });
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  test('Primer search categories, source offsets and keyboard in ' + scheme, async ({ page }) => {
+    test.skip(!primer);
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.setViewportSize({ width: 1280, height: 840 });
+    await page.goto('/mira/sql-katas');
+    const header = page.locator('#navbar-search-input');
+    await page.keyboard.press('/');
+    await expect(header).toBeFocused();
+    await expect(header).toHaveCSS('padding-left', '34px');
+    await page.keyboard.type('select');
+    await page.locator('.gbp-search-local').click();
+    const line = page.locator('.gbp-search-line').first();
+    await expect(line).toHaveAttribute('href', /running_totals.sql#L3$/);
+    await line.click();
+    await expect(page).toHaveURL(/running_totals.sql#L3$/);
+    await expect(page.locator('li#L3')).toHaveClass(/highlight/);
+
+    await page.setViewportSize({ width: 320, height: 820 });
+    await page.locator('.gbp-search-trigger').click();
+    await expect(header).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(header).toBeHidden();
+    await page.keyboard.press('/');
+    await header.fill('sql');
+    await header.press('Enter');
+    await expect(page.locator('.gbp-hit .block-header a')).toHaveText('mira/sql-katas');
+    await page.goto(repo + '/search?type=issues&q=parcel');
+    const tabs = page.locator('.gbp-search-tabs');
+    await expect(tabs.locator('a')).toHaveText(['Code', 'Issues', 'Pull requests', 'Wiki']);
+    await expect(page.locator('.gbp-hit .gbp-search-issue-closed')).toBeVisible();
+    await tabs.getByText('Pull requests').click();
+    await expect(page.locator('.gbp-hit a[href$="/pull/3"]')).toBeVisible();
+    const input = page.locator('.gbp-results input[name=q]');
+    await input.fill('civic');
+    await tabs.getByText('Wiki').click();
+    await expect(input).toHaveValue('civic');
+    await expect(page.locator('.gbp-search-excerpt')).toContainText('wiki');
+    await input.fill('absent-search-123');
+    await input.press('Enter');
+    await expect(page.locator('.gbp-search-empty')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+    await page.goto('/mira/sql-katas/find/main');
+    const finder = page.locator('#tree-finder-field');
+    await expect(finder).toHaveCSS('padding-left', '34px');
+    await expect(page.locator('.gbp-path').first()).toBeVisible();
+    await finder.press('ArrowDown');
+    await expect(page.locator('.navigation-focus a')).toHaveText('queries/README.md');
+    await finder.fill('running');
+    await expect(page.locator('.gbp-path')).toHaveText(['queries/running_totals.sql']);
+    await finder.press('Enter');
+    await expect(page).toHaveURL(new RegExp(sqlFile + '$'));
   });
 }

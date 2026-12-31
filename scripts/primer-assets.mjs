@@ -194,6 +194,10 @@ for (const name of ['file-code', 'repo-forked', 'history', 'comment', 'code', 'd
   'kebab-horizontal', 'chevron-left', 'chevron-right', 'plus', 'check', 'x', 'link', 'trash']) {
   addIcon(name, '.gbp-gist-' + name);
 }
+for (const name of ['search', 'repo', 'lock', 'code', 'issue-opened', 'issue-closed', 'git-pull-request',
+  'git-merge', 'git-pull-request-closed', 'book', 'file-code', 'file', 'x']) {
+  addIcon(name, '.gbp-search-' + name);
+}
 addIcon('chevron-down', '.gbp-admin #table-tree .jstree-ocl');
 addIcon('table', '.gbp-admin #table-tree > ul > li > a > .jstree-themeicon');
 addIcon('columns', '.gbp-admin #table-tree .jstree-leaf .jstree-themeicon');
