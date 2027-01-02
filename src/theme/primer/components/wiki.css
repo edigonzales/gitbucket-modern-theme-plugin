@@ -30,20 +30,6 @@ h1.gbp-w-history::before { margin-right:4px }
 .gbp-w-file::before { flex:none; margin-top:2px; color:var(--fgColor-muted) }
 .gbp-w-pages a[aria-current] { background:var(--bgColor-neutral-muted); font-weight:600 }
 .gbp-w-aside .input-group { margin-top:6px }
-.gbp-w-markdown { font-size:16px; line-height:1.5; overflow-wrap:anywhere }
-.gbp-w-markdown > :first-child { margin-top:0 }
-.gbp-w-markdown :is(h1,h2,h3,h4,h5,h6) { font-weight:600; margin:24px 0 16px; line-height:1.25 }
-.gbp-w-markdown :is(h1,h2) { padding-bottom:.3em; border-bottom:var(--border-default) }
-.gbp-w-markdown .gbp-w-link { margin-left:6px; opacity:0; color:var(--fgColor-muted) }
-.gbp-w-markdown :hover > .gbp-w-link, .gbp-w-markdown .gbp-w-link:focus { opacity:1 }
-.gbp-w-markdown :is(p,ul,ol,blockquote,table,pre) { margin-bottom:16px }
-.gbp-w-markdown li+li { margin-top:4px }
-.gbp-w-markdown blockquote { padding:0 16px; border-left:4px solid var(--borderColor-default); color:var(--fgColor-muted); font-size:inherit }
-.gbp-w-markdown table { display:block; overflow:auto; max-width:100% }
-.gbp-w-markdown tr:nth-child(even), .gbp-w-code pre { background:var(--bgColor-muted) }
-.gbp-w-code { display:flex; align-items:start; background:var(--bgColor-muted); border-radius:6px; margin-bottom:16px }
-.gbp-w-code pre.prettyprint, .gbp-w-code pre { flex:1; min-width:0; margin:0; overflow:auto; padding:14px 12px; border:0; border-radius:6px; white-space:pre }
-.gbp-w-code button { flex:none; margin:6px; padding:4px 7px }
 .gbp-w-form { margin-top:20px }
 .gbp-w-form #preview .markdown-body { padding:0!important }
 .gbp-w-form #wiki-title::placeholder { font-weight:400 }

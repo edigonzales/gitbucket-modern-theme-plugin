@@ -27,7 +27,6 @@
   & #member-list select { width:auto; flex:none }
   & #member-list .remove { display:grid; place-items:center; width:32px; height:32px; flex:none; border-radius:6px; color:var(--fgColor-muted) }
   & #member-list .remove:hover { color:var(--fgColor-danger); background:var(--bgColor-danger-muted) }
-  & .gbp-manager-warning { padding:10px; margin-top:12px; background:var(--bgColor-attention-muted); border-radius:6px }
   & .gbp-group-danger { border:1px solid var(--borderColor-danger-emphasis); border-radius:6px; padding:16px; justify-content:space-between }
   & .gbp-group-danger p { color:var(--fgColor-muted); margin:0 }
   & .gbp-group-actions { flex-wrap:wrap; padding-top:4px }

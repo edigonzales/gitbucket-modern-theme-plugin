@@ -190,21 +190,6 @@ div.pullreq-info, #merge-pull-request .build-statuses-list .build-status-item {
 .tabbable .nav-tabs .navbar-nav { margin: 0 0 0 auto; min-height: 0; }
 .tabbable .nav-tabs .navbar-btn { padding: 4px 8px; border: none; background: transparent; }
 .tabbable .nav-tabs .navbar-btn:hover { background: var(--control-transparent-bgColor-hover); }
-.markdown-body:not(:has(interlis-viewer)) {
-  font: var(--text-body-shorthand-large);
-  overflow-wrap: anywhere;
-}
-.issue-comment-box .markdown-body { font: var(--text-body-shorthand-medium); }
-div.markdown-body :is(h1,h2,h3) { line-height: 1.25; font-weight: 600; border-color: var(--borderColor-muted); }
-div.markdown-body h1 { font-size: 2em; }
-div.markdown-body h2 { font-size: 1.5em; }
-.markdown-body p a { text-decoration: underline; }
-.markdown-body blockquote { border-color: var(--borderColor-default); color: var(--fgColor-muted); }
-.markdown-body table:not(.table) { display: block; overflow: auto; width: max-content; max-width: 100%; background: transparent; }
-div.markdown-body table, div.markdown-body table tbody + tbody,
-div.markdown-body table :is(td,th) { border-color: var(--borderColor-default); }
-div.markdown-body table tr { background: var(--bgColor-default); border-color: var(--borderColor-muted); }
-.markdown-body table tr:nth-child(2n) { background: var(--bgColor-muted); }
 div.markdown-body code, code { background: var(--bgColor-neutral-muted); color: var(--fgColor-default); border: none; }
 pre, div.markdown-body pre, div.markdown-body pre.plain, pre.prettyprint {
   font: var(--text-codeBlock-shorthand);
@@ -376,13 +361,9 @@ div.attachable div.clickable {
 }
 .table-issues .small.muted a { color: var(--fgColor-muted); }
 .table-issues .issue-comment-count { color: var(--fgColor-muted); }
-div.markdown-body code { font: 0.875em var(--fontStack-monospace); }
-div.markdown-body table { background: var(--bgColor-default); }
 a.selected, .blame .blame-commit-title { color: var(--fgColor-default); }
 .box-header > a:is(.commit-message, .username) { color: var(--fgColor-default); }
 a.commit-message:hover, a.username:hover { color: var(--fgColor-link); }
-div.markdown-body table thead tr th { background-color: var(--bgColor-muted); }
-div.markdown-body table tbody tr td { background-color: transparent; }
 #pages-index .list-group-item {
   background: var(--bgColor-muted);
   border-color: var(--borderColor-default);

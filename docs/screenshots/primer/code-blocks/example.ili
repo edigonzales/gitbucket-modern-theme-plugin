@@ -1,0 +1,11 @@
+INTERLIS 2.4;
+
+MODEL Baumkataster (de) AT "https://example.org" VERSION "2027-01-01" =
+  TOPIC Bestand =
+    !! Höhe in Metern
+    CLASS Baum =
+      Baumart : MANDATORY TEXT*100;
+      Hoehe : 0.0 .. 100.0;
+    END Baum;
+  END Bestand;
+END Baumkataster.

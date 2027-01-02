@@ -106,12 +106,6 @@ div:has(+ .gbp-issue-summary) h1.body-title {
     & > .panel-body { padding: 16px; border-radius: 0 0 var(--inner-radius) var(--inner-radius); }
     & > .markdown-body > :first-child { margin-top: 0; }
     & > .markdown-body > :last-child { margin-bottom: 0; }
-    & > .markdown-body h2 {
-      font-size: 18px;
-      line-height: 1.3;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-    }
   }
   /* GitBucket sets the avatar dimensions inline. */
   & .panel-heading img.avatar-mini, & .col-md-3 > a > img.avatar-mini {
@@ -230,7 +224,7 @@ div:has(+ .gbp-issue-summary) h1.body-title {
       border: 1px solid var(--borderColor-default);
       border-radius: var(--borderRadius-default);
     }
-    & .nav-tabs {
+    & .tabbable:not(.gbp-md) > .nav-tabs {
       background: var(--bgColor-muted);
       padding: 4px 8px;
       border-radius: var(--inner-radius) var(--inner-radius) 0 0;
@@ -259,13 +253,13 @@ div:has(+ .gbp-issue-summary) h1.body-title {
       margin: 0;
       border-radius: 0 0 var(--inner-radius) var(--inner-radius);
     }
-    & .attachable .clickable { border-top: 1px dashed var(--borderColor-default); }
+    & .attachable > .clickable { border-top: 1px dashed var(--borderColor-default); }
     & .attachable textarea { border: 0; box-shadow: none; border-radius: 0; }
     & .panel-body > .text-right { padding-top: 10px; }
   }
 
   @media (max-width: 767px) {
-    & :is(.col-md-9 > form, .inline-comment-form form, .gbp-new-issue > .col-md-9, .gbp-release-fields) .tabbable .navbar-nav { flex-basis: 100%; }
+    & :is(.col-md-9 > form, .inline-comment-form form, .gbp-new-issue > .col-md-9, .gbp-release-fields) .tabbable:not(.gbp-md) .navbar-nav { flex-basis: 100%; }
   }
 }
 

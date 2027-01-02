@@ -56,8 +56,9 @@
         clearTimeout(timer);
         timer = setTimeout(() => {
           button.classList.replace('gbp-setup-check', 'gbp-setup-copy');
+          if (status.textContent === 'Copied!') status.textContent = '';
           button.title = label;
-        }, 1600);
+        }, 2000);
       } catch {
         if (target === url) url.select();
         else window.getSelection().selectAllChildren(target);

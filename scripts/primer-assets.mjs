@@ -40,16 +40,39 @@ function addIcon(name, target, size = 16) {
   selectors.push(selector);
   icons.push(selector + ' { --icon: url("data:image/svg+xml,' + encodeURIComponent(svg) + '"); }');
 }
+for (const glyph of ['code','eye','copy','check','download','screen-full','screen-normal','x','dash','plus','kebab-horizontal','pin','wrap','number','paintbrush']) {
+  addIcon(glyph, '.gbp-mm-'+glyph);
+}
+addIcon('arrow-both', '.gbp-mm-fit');
+addIcon('image', '.gbp-photo-error');
+addIcon('alert', '.gbp-math .gbp-graphic-status:not(:empty)');
+addIcon("reply", ".gbp-foot-back");
+for (const name of ["info", "light-bulb", "report", "alert", "stop", "copy", "check", "link"]) {
+  addIcon(name, ".gbp-render-" + name);
+}
 for (const name of ['git-pull-request', 'issue-opened', 'git-branch', 'gear', 'tag', 'flame', 'milestone']) {
   addIcon(name, '.menu-icon.octicon-' + name);
 }
-for (const icon of ['git-branch','tag','code','plus','upload','arrow-up','copy','list-unordered','book','pencil']) {
+for (const icon of ['person','repo','pulse','code','gear','bell','tools','sign-out','x']) {
+  addIcon(icon, '.gbp-user-' + icon);
+}
+for (const icon of ['plus','triangle-down','issue-opened','git-pull-request','repo','repo-clone','file-code','organization','x']) {
+  addIcon(icon, '.gbp-create-' + icon);
+}
+for (const icon of ['git-branch','tag','code','plus','upload','arrow-up','copy','list-unordered','book','pencil',
+  'repo-forked','eye','eye-closed','bell-slash','gear','mail','terminal','check','question','download','file-directory','x']) {
   addIcon(icon, '.gbp-tree-' + icon);
 }
 for (const icon of ['check','x','search','git-branch','tag','plus','release','git-commit']) {
   addIcon(icon, '.gbp-ref-' + icon);
 }
 addIcon('gear', '.gbp-file-gear');
+addIcon('smiley', '.gbp-rx-add');
+for (const icon of ['mention','hash','smiley','markdown','kebab-horizontal']) {
+  addIcon(icon, '.gbp-md-' + icon);
+}
+addIcon('paperclip', '.gbp-md .attachable .clickable');
+addIcon('file-directory', '.gbp-path-toggle');
 addIcon('upload', '.gbp-upload-icon', 24);
 for (const icon of ['file', 'file-code', 'file-media', 'file-zip', 'check-circle', 'alert', 'x']) {
   addIcon(icon, '.gbp-upload-' + icon);
@@ -67,7 +90,8 @@ addIcon('file-zip', '.gbp-release-page .octicon-file-zip');
 addIcon('chevron-down', '.gbp-release-downloads[open] > summary');
 addIcon('chevron-right', '.gbp-release-downloads:not([open]) > summary');
 addIcon('search', '.gbp-branch-search');
-addIcon('trash', '.gbp-branches .octicon-trashcan');
+addIcon('trash', ['.gbp-branches .octicon-trashcan', 'a[href*="/remove/"] .octicon-trashcan', '.gbp-delete-target']);
+addIcon('git-branch', '.gbp-delete-branch');
 addIcon('shield', '.gbp-branches .octicon-shield');
 addIcon('git-compare', '.gbp-branch-compare');
 for (const [state, name] of Object.entries({
@@ -99,7 +123,7 @@ addIcon('download', ['.btn .octicon-cloud-download', 'interlis-viewer .ili-tools
 addIcon('history', '.btn .octicon-history');
 
 const discussion = ':is(#pullreq-tab + .tab-content,.gbp-issue-detail)';
-const toolbar = glyph => ':is(' + discussion + ' :is(.col-md-9 > form,.inline-comment-form),.gbp-new-issue,.gbp-release-form) .navbar-btn .fa-' + glyph;
+const toolbar = glyph => ':is(.gbp-md,' + discussion + ' :is(.col-md-9 > form,.inline-comment-form),.gbp-new-issue,.gbp-release-form) .navbar-btn .fa-' + glyph;
 addIcon('gear', '.gbp-new-issue .col-md-3 button.dropdown-toggle');
 addIcon('paperclip', ':is(.gbp-new-issue,.gbp-release-form) .attachable .clickable');
 addIcon('tag', '.gbp-release-ref');
@@ -171,6 +195,27 @@ addIcon('x', '.gbp-mf-clear');
 addIcon('chevron-left', '.gbp-mf .datepicker .prev span');
 addIcon('chevron-right', '.gbp-mf .datepicker .next span');
 addIcon('markdown', '.gbp-mf-hint');
+for (const icon of ['eye','x','repo','repo-forked','git-branch','organization','calendar','issue-opened',
+  'issue-closed','git-pull-request','git-pull-request-draft','git-pull-request-closed','git-merge']) {
+  addIcon(icon, '.gbp-hc-' + icon);
+}
+addIcon('x', ':is(.gbp-confirm-close,.gbp-info-close)');
+for (const icon of ['info','check-circle','alert','stop','x']) {
+  addIcon(icon, '.gbp-feedback-' + icon);
+}
+addIcon('x-circle', 'span.error.gbp-field-message:not(:empty)');
+for (const icon of ['search','lock','key','alert','clock']) {
+  addIcon(icon, '.gbp-error-' + icon, 24);
+}
+addIcon('chevron-right', '.gbp-error-chevron');
+addIcon('copy', '.gbp-error-copy');
+for (const icon of ['mail','check-circle','alert']) {
+  addIcon(icon, '.gbp-reset-' + icon, 24);
+}
+addIcon('person', '.gbp-picture #avatar:has(img[hidden])', 24);
+for (const icon of ['alert','eye','eye-closed','device-camera','chevron-right','plus','x']) {
+  addIcon(icon, '.gbp-auth-' + icon);
+}
 addIcon('alert', '.gbp-ms-date.gbp-ms-late');
 addIcon('check-circle', '.gbp-ms-date.gbp-ms-closed');
 addIcon('kebab-horizontal', '.gbp-ms-more');
@@ -187,7 +232,7 @@ addIcon('issue-opened', '.gbp-label-count');
 addIcon('pencil', '.gbp-label-edit');
 addIcon('trash', '.gbp-label-delete');
 addIcon('sync', '.gbp-label-random');
-for (const name of ['history', 'pencil', 'plus', 'kebab-horizontal', 'file', 'chevron-down', 'gear', 'copy', 'link', 'check', 'trash']) {
+for (const name of ['history', 'pencil', 'plus', 'kebab-horizontal', 'file', 'chevron-down', 'gear', 'trash']) {
   addIcon(name, '.gbp-w-' + name);
 }
 for (const [id, icon] of Object.entries({
@@ -206,7 +251,7 @@ for (const name of ['file-code', 'repo-forked', 'history', 'comment', 'code', 'd
   addIcon(name, '.gbp-gist-' + name);
 }
 for (const name of ['search', 'repo', 'lock', 'code', 'issue-opened', 'issue-closed', 'git-pull-request',
-  'git-merge', 'git-pull-request-closed', 'book', 'file-code', 'file', 'x']) {
+  'git-merge', 'git-pull-request-closed', 'book', 'file-code', 'file', 'file-directory-fill', 'x']) {
   addIcon(name, '.gbp-search-' + name);
 }
 for (const name of ['repo', 'lock', 'git-commit', 'book', 'repo-clone', 'alert', 'check']) {

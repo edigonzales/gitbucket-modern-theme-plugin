@@ -19,38 +19,6 @@ $(function () {
     }
   }
 
-  function markdown(article) {
-    article.classList.add('gbp-w-markdown');
-    article.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((h, i) => {
-      if (!h.id) h.id = 'wiki-heading-' + i;
-      const link = h.querySelector('a.markdown-anchor-link') || document.createElement('a');
-      link.replaceChildren();
-      link.className = 'gbp-w-link';
-      link.href = '#' + encodeURIComponent(h.id);
-      link.ariaLabel = 'Link to ' + h.textContent;
-      h.append(link);
-    });
-    article.querySelectorAll('pre').forEach(pre => {
-      const box = document.createElement('div');
-      box.className = 'gbp-w-code';
-      pre.before(box);
-      box.append(pre);
-      const copy = document.createElement('button');
-      copy.type = 'button';
-      copy.className = 'btn btn-default gbp-w-copy';
-      copy.ariaLabel = 'Copy code';
-      copy.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(pre.innerText);
-          copy.className = 'btn btn-default gbp-w-check';
-          setTimeout(() => copy.className = 'btn btn-default gbp-w-copy', 1500);
-        } catch {
-          window.getSelection().selectAllChildren(pre);
-        }
-      };
-      box.append(copy);
-    });
-  }
 
   function reader(main, search, panel) {
     const aside = panel.parentElement;
@@ -110,7 +78,6 @@ $(function () {
       link.ariaLabel = link.closest('.wiki-footer') ? 'Edit footer' : 'Edit sidebar';
       link.firstElementChild.className = 'gbp-w-pencil pull-right';
     });
-    main.querySelectorAll('.markdown-body').forEach(markdown);
   }
 
   function revisions(compare) {
@@ -163,11 +130,6 @@ $(function () {
       if (hint) hint.textContent = 'Save the page before attaching files.';
       title.textContent = 'New page';
     }
-    const previewPane = form.querySelector('#preview');
-    new MutationObserver(() => {
-      const article = previewPane.querySelector('.markdown-body');
-      if (article) markdown(article);
-    }).observe(previewPane, { childList: true });
     name.insertAdjacentHTML('beforebegin', '<label for="wiki-title">Page title</label>');
     name.setAttribute('aria-describedby', 'error-pageName');
     write.value = 'Write';

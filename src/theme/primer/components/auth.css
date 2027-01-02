@@ -1,0 +1,64 @@
+body.gbp-auth {
+  & .gbp-standalone-content :is(.panel,.list-group,.list-group-item,form) {
+    border:0; margin:0; padding:0; box-shadow:none; border-radius:0;
+  }
+  & .gbp-standalone-content .list-group-item + .list-group-item { margin-top:16px }
+  & .gbp-standalone-content .panel + .panel { margin-top:28px }
+  & .gbp-standalone-content .form-group {
+    display:grid; grid-template-columns:1fr auto; align-items:baseline; margin:0 0 16px;
+  }
+  & :is(.form-group,fieldset) label { margin:0; font-size:14px; font-weight:500; line-height:20px }
+  & input.form-control, & .gbp-standalone-content input[type=submit] {
+    width:100%; height:40px; min-width:0; border-radius:6px;
+  }
+  & input.form-control { grid-column:1/-1; margin-top:4px; font-size:16px; padding:8px 12px }
+  & span.error { grid-column:1/-1; margin:4px 0 0; font-size:13px }
+  & span.error:empty { display:none }
+}
+
+body.gbp-auth .gbp-register { --standalone-width:420px }
+body.gbp-auth :is(.gbp-register,.gbp-reset) {
+  & fieldset, & .gbp-extra-email { padding:0; margin:0 0 16px; min-width:0; border:0 }
+  & label, & small, & span.error { display:block }
+  & small, & [role=status] { font-size:12px; line-height:18px; color:var(--fgColor-muted); margin-top:4px }
+  & .error:empty { display:none }
+  & details { border-block:var(--border-default); margin:4px 0 20px }
+  & summary, & .btn-default { display:flex; align-items:center; gap:8px; min-height:40px }
+  & summary { list-style:none; cursor:pointer; min-height:48px; font-weight:500; border-radius:6px }
+  & summary::-webkit-details-marker { display:none }
+  & summary:hover, & button:not(.btn):hover { background:var(--control-transparent-bgColor-hover) }
+  & summary i { display:flex; color:var(--fgColor-muted) }
+  & details[open] summary { margin-bottom:12px }
+  & details[open] summary i { transform:rotate(90deg) }
+  & button:not(.btn) {
+    background:none; border:0; border-radius:6px; color:var(--fgColor-muted);
+    width:40px; height:40px; display:grid; place-items:center; flex:none;
+  }
+  & :is(summary,button):focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:-2px }
+  & .gbp-password { position:relative; margin-top:4px }
+  & .gbp-password button { position:absolute; top:0; right:0 }
+  & .gbp-password input.form-control { padding-right:44px; margin:0 }
+  & form + p { text-align:center; margin:28px 0 0 }
+}
+body.gbp-auth .gbp-register {
+  & .gbp-extra-email fieldset div { display:flex; align-items:end; gap:4px }
+  & textarea { margin-top:4px; font-size:16px; resize:vertical }
+  & .gbp-picture { display:grid; grid-template-columns:72px 1fr; align-items:center; gap:8px 12px }
+  & .gbp-picture label, & [role=status] { grid-column:1/-1 }
+  & [role=status]:empty { display:none }
+  & div#avatar { display:grid; place-items:center; color:var(--fgColor-muted); width:72px; height:72px; border:var(--border-default); border-radius:50%; background:var(--bgColor-muted) }
+  & div#avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover }
+  & .gbp-picture button { justify-self:start }
+}
+
+body.gbp-auth .gbp-reset {
+  & p { text-align:center; color:var(--fgColor-muted); margin:0 0 20px }
+  & p:last-child { margin-bottom:0 }
+  & .gbp-reset-icon { display:flex; justify-content:center; margin:24px 0 8px; color:var(--fgColor-muted) }
+  & .gbp-reset-icon::before { width:24px; height:24px }
+  & .gbp-reset-check-circle { color:var(--fgColor-success) }
+  & .gbp-reset-alert { color:var(--fgColor-attention) }
+  & h1 { margin-bottom:16px }
+  & a.btn { display:flex; align-items:center; justify-content:center; width:100%; min-height:40px }
+  & form + p { margin-top:24px }
+}

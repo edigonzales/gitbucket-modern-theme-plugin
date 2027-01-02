@@ -1,0 +1,42 @@
+body .main-header .navbar .nav > .gbp-user {
+  display:flex; align-items:center; height:var(--gbp-header-inner); margin-inline:8px 12px;
+  & > button { display:grid; place-items:center; padding:0; border:0; background:none; border-radius:50%; width:32px; height:32px }
+  & > button:focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:2px }
+  & > button:hover img { border-color:var(--fgColor-muted) }
+}
+body .main-header .gbp-user img.avatar-mini {
+  display:block; width:32px; height:32px; object-fit:cover; border:var(--border-default); border-radius:50%;
+}
+html:has(#gbp-user-panel[open]) { overflow:hidden }
+body #gbp-user-panel {
+  position:fixed; inset:0 0 0 auto; margin:0; box-sizing:border-box; width:320px; max-width:100%;
+  height:100dvh; max-height:none; overflow:auto; overscroll-behavior:contain;
+  padding:calc(12px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom));
+  background:var(--overlay-bgColor); color:var(--fgColor-default); border:0; border-radius:12px 0 0 12px;
+  box-shadow:var(--shadow-floating-medium); font:400 14px/20px var(--fontStack-sansSerif); text-align:left;
+  &::backdrop { background:var(--overlay-backdrop-bgColor) }
+  & header { display:flex; gap:10px; align-items:center; padding:4px 8px 12px }
+  & header div { flex:1; min-width:0; overflow-wrap:anywhere }
+  & header span { display:block; color:var(--fgColor-muted) }
+  & button { display:grid; place-items:center; border:0; background:none; width:32px; height:32px; flex:none }
+  & ul { border-top:var(--border-default); padding:8px 0; margin:0; list-style:none }
+  & a { display:flex; align-items:center; gap:10px; padding:6px 10px; min-height:32px; color:var(--fgColor-default); text-decoration:none }
+  & i { display:flex; color:var(--fgColor-muted) }
+  & :is(a,button) { border-radius:6px }
+  & :is(a,button):hover { background:var(--control-transparent-bgColor-hover); text-decoration:none }
+  & :focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:-2px }
+  @media(max-width:767px) {
+    & a { min-height:44px }
+    & button { width:44px; height:44px }
+  }
+  @media(max-width:320px) { border-radius:0 }
+}
+@media(max-width:767px) {
+  body .skin-blue .main-header .navbar:has(.gbp-user), body.skin-blue .main-header .navbar:has(.gbp-user) {
+    margin-left:0; display:flex; align-items:center; justify-content:flex-end;
+  }
+  body .main-header .navbar .nav > .gbp-user {
+    margin-inline:0 4px;
+    & > button { width:44px; height:44px }
+  }
+}

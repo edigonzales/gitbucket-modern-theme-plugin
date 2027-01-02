@@ -14,50 +14,6 @@
     input.setAttribute('aria-label', title);
   }
 
-  function finder(input) {
-    const table = document.querySelector('#tree-finder-results');
-    const bar = input.closest('.find-input');
-    if (!table || !bar) return;
-    field(input, 'Go to file…');
-    const help = element('div', 'gbp-search-help');
-    for (const [key, action] of [['↑ ↓','Navigate'],['Enter','Open'],['Esc','Back']]) {
-      help.append(element('kbd', '', key), action);
-    }
-    const alert = bar.parentNode.nextElementSibling;
-    if (alert?.matches('.alert-info')) alert.remove();
-    table.before(help);
-    table.classList.add('gbp-finder');
-    table.querySelector('.octicon-file-text')?.replaceWith(icon('file'));
-    // Keep GitBucket's fuzzy match markup, cursor, links and keyboard handling.
-    const rows = table.querySelector('.tree-browser-result-template');
-    function stylePaths() {
-      rows.querySelectorAll('a:not(.gbp-path)').forEach(a => {
-        const end = a.textContent.lastIndexOf('/') + 1;
-        if (!a.textContent) return;
-        a.classList.add('gbp-path');
-        if (!end) return;
-        const walker = document.createTreeWalker(a, NodeFilter.SHOW_TEXT);
-        let offset = end;
-        while (walker.nextNode()) {
-          const text = walker.currentNode;
-          if (offset > text.length) { offset -= text.length; continue; }
-          const range = document.createRange();
-          range.setStart(a, 0);
-          range.setEnd(text, offset);
-          const dir = element('span', 'gbp-directory');
-          dir.append(range.extractContents());
-          a.prepend(dir);
-          break;
-        }
-      });
-    }
-    new MutationObserver(stylePaths).observe(rows, {childList:true});
-    // GitBucket otherwise only filters after keydown, missing touch paste and dictation.
-    input.addEventListener('input', () => $(input).triggerHandler($.Event('keydown', {keyCode:0})));
-  }
-
-  const find = document.querySelector('#tree-finder-field');
-  if (find) return finder(find);
   const form = document.querySelector('.content.body > form.form-inline[action$="/search"]');
   if (!form) return;
   const root = form.parentNode;

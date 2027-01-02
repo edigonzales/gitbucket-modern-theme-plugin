@@ -126,7 +126,7 @@
       if (url !== commit.href) return;
       clearTimeout(timer);
       label(true);
-      timer = setTimeout(() => label(false), 1800);
+      timer = setTimeout(() => label(false), 2000);
     });
 
     // Native Blame toggles in place via pushState, without a hashchange.

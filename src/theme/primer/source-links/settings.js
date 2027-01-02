@@ -210,15 +210,9 @@ $(function () {
         if (!event.defaultPrevented) original = snapshot();
       });
     });
-    const saved = find('#saved-info');
-    if (saved) new MutationObserver(() => {
-      if (!saved.hidden && saved.style.display !== 'none') original = snapshot();
-    }).observe(saved, { attributes: true, attributeFilter: ['style'] });
+    form.addEventListener('gbp-saved', () => { original = snapshot(); });
   }
   for (const form of all('form[method=post], form[name=branchProtection]')) {
-    if (form.name === 'branchProtection') {
-      form.addEventListener('submit', () => { find('#saved-info').style.display = 'none'; });
-    }
     watch(form);
   }
 });

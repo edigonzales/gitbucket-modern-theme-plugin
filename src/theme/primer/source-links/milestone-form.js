@@ -45,8 +45,12 @@ $(function () {
   const clear = group.querySelector('.gbp-mf-clear');
   const toggle = group.querySelector('.gbp-mf-picker');
   const dateError = form.querySelector('#error-dueDate');
+  let lastDate = date.value;
   const sync = () => {
     clear.hidden = !date.value;
+    // Focusing an invalid field can emit picker events without changing its value.
+    if (date.value === lastDate) return;
+    lastDate = date.value;
     dateError.textContent = '';
   };
   // Keep focus on the input until the picker handles its own toggle.
@@ -55,6 +59,10 @@ $(function () {
     picker.useCurrent(false);
     picker.useStrict(true);
     picker.keepInvalid(true);
+    // Feedback focuses the first invalid field. Keep the message below it visible.
+    $(date).off('focus', picker.show).on('focus', () => {
+      if (!dateError.textContent) picker.show();
+    });
     toggle.addEventListener('click', () => picker.toggle());
     $(date).on('dp.change dp.hide', sync);
   } else toggle.addEventListener('click', () => date.focus());

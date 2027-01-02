@@ -62,15 +62,13 @@ body form.gbp-file-form {
   & > .head { display:flex; align-items:center; flex-wrap:wrap; gap:6px; overflow-wrap:anywhere; margin-bottom:16px }
   & .gbp-file-actions { display:flex; flex-wrap:wrap; gap:8px; margin-left:auto }
   & dialog {
-    width:min(500px, calc(100% - 24px)); max-height:90dvh; margin:auto; padding:0; color:var(--fgColor-default);
-    background:var(--bgColor-default); border:var(--border-default); border-radius:12px;
-    &::backdrop { background:rgb(0 0 0 / 45%) }
+    width:min(500px, calc(100% - 24px)); max-height:90dvh; margin:auto; padding:0;
     & h3 { font-size:16px; font-weight:600; margin:0; padding:16px; border-bottom:var(--border-default) }
     & .panel { border:0; margin:0; box-shadow:none }
     & .panel-body { padding:16px }
     & .form-group { margin:0 0 16px }
     & .col-md-12 { float:none; padding:0 }
-    & label.radio { display:flex; align-items:baseline; gap:8px; line-height:20px; padding:0; margin:12px 0; font-weight:400 }
+    & label.radio { left:auto; display:flex; align-items:baseline; gap:8px; line-height:20px; padding:0; margin:12px 0; font-weight:400 }
     & label.radio input { position:static; margin:0; flex:none }
     & label.radio strong[style] { font:400 12px var(--fontStack-monospace)!important; color:var(--fgColor-accent); background:var(--bgColor-accent-muted)!important; padding:2px 5px; border-radius:6px; overflow-wrap:anywhere }
     & .panel-body > div:has(> input[type=submit]) { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; border-top:var(--border-default); padding-top:16px }
@@ -78,5 +76,68 @@ body form.gbp-file-form {
   @media (max-width:767px) {
     & .gbp-file-actions { width:100%; justify-content:space-between; margin-top:6px }
     & .gbp-file-actions .btn { padding-inline:8px; font-size:13px }
+  }
+}
+
+body a.btn[href*="/remove/"]:has(.octicon-trashcan) {
+  padding-inline:8px!important; /* override inline right padding */
+  &:is(:hover,:focus-visible) .octicon-trashcan { color:var(--fgColor-danger) }
+}
+body form.gbp-file-delete {
+  & .gbp-delete-branch, & .gbp-delete-target {
+    display:inline-flex; align-items:center; gap:6px; max-width:100%; overflow-wrap:anywhere;
+    &::before { flex:none }
+  }
+  & .gbp-delete-branch {
+    font:12px/20px var(--fontStack-monospace); padding:2px 8px; margin-right:4px;
+    background:var(--bgColor-accent-muted); color:var(--fgColor-accent); border-radius:6px;
+  }
+  & .gbp-delete-target { color:var(--fgColor-danger); font-weight:600; margin-bottom:12px }
+  & table.diff-outside { border-collapse:separate; border-spacing:0; border:var(--border-default); border-radius:6px; overflow:hidden }
+  & table.diff-outside > tbody > tr > td { padding:0; border:0 }
+  & table.diff-outside th.box-header {
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; border:0; border-bottom:var(--border-default);
+    & .monospace { min-width:0; overflow-wrap:anywhere }
+    & .pull-right { margin-left:auto; width:auto }
+  }
+  & .gbp-deleted, & .gbp-delete-count { color:var(--fgColor-danger); font-size:12px; font-weight:600 }
+  & .gbp-deleted { padding:1px 8px; background:var(--bgColor-danger-muted); border-radius:20px }
+  & .gbp-delete-empty { display:block; padding:24px 12px; text-align:center; color:var(--fgColor-muted) }
+  & #diffText .newline,
+  & #diffText tr:last-child:has(> td:first-child:empty:not(.body)) { display:none }
+  @media (max-width:480px) {
+    & .gbp-file-actions, & dialog .panel-body > div:has(> input[type=submit]) { flex-direction:column }
+    & .btn { min-height:36px }
+  }
+}
+
+body form.gbp-file-edit {
+  /* An unchanged file otherwise renders a blank diff hunk and a tall empty panel. */
+  & .gbp-path-summary:not(:empty):not([hidden]):has(+ #preview table.diff[add="0"][del="0"]) {
+    border-bottom:0;
+    & + #preview { display:none!important }
+  }
+  & .gbp-folders { color:var(--fgColor-muted); overflow-wrap:anywhere }
+  & .gbp-path-input { display:flex; align-items:center; gap:6px; max-width:100%; min-width:0 }
+  & .gbp-path-input #newFileName { flex:1 1 auto; width:var(--path-size)!important; max-width:min(480px,45vw) }
+  & .gbp-path-toggle { display:grid; place-items:center; flex:none; width:32px; height:32px; padding:0 }
+  & .gbp-path-toggle[aria-pressed=true] { background:var(--bgColor-accent-muted); color:var(--fgColor-accent) }
+  & #gbp-path-error:not(:empty) { margin:-6px 0 12px; color:var(--fgColor-danger) }
+  & .gbp-path-summary:not(:empty):not([hidden]) {
+    display:grid; gap:6px; padding:12px 16px; border-bottom:var(--border-default);
+    font-size:14px; color:var(--fgColor-muted);
+    & strong { color:var(--fgColor-default) }
+    & code { color:var(--fgColor-default); background:transparent; padding:0; white-space:pre-wrap; overflow-wrap:anywhere }
+  }
+  & dialog .gbp-path-summary:not(:empty) { padding:0 0 12px; margin-bottom:12px }
+  & .gbp-path-warning:not(:empty) {
+    color:var(--fgColor-default); background:var(--bgColor-attention-muted); padding:8px 12px;
+    border:1px solid var(--borderColor-attention-muted); border-radius:6px; font-size:14px;
+  }
+  & > .gbp-path-warning:not(:empty) { margin:0 0 12px }
+  @media (max-width:767px) {
+    & .gbp-path-input { width:100% }
+    & .gbp-path-input #newFileName { width:100%!important; max-width:none }
+    & .gbp-path-toggle { width:36px; height:36px }
   }
 }

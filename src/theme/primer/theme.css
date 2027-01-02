@@ -31,7 +31,23 @@
 @import url(./components/repository-form.css);
 @import url(./components/empty-repository.css);
 @import url(./components/tree.css);
+@import url(./components/create-menu.css);
+@import url(./components/user-menu.css);
+@import url(./components/standalone.css);
+@import url(./components/errors.css);
+@import url(./components/auth.css);
+@import url(./components/repository-actions.css);
+@import url(./components/forks.css);
+@import url(./components/code-menu.css);
 @import url(./components/branch-switcher.css);
+@import url(./components/feedback.css);
+@import url(./components/confirmation.css);
+@import url(./components/tooltips.css);
+@import url(./components/hovercards.css);
+@import url(./components/autocomplete.css);
+@import url(./components/reactions.css);
+@import url(./components/markdown.css);
+@import url(./components/rendered.css);
 
 :root {
   font-size: 100%;

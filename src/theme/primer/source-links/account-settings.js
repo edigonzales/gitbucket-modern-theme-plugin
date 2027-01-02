@@ -99,63 +99,7 @@ $(function () {
   }
 
   function picture() {
-    const box = find('#avatar');
-    if (!box || !window.Dropzone) return;
-    const current = box.querySelector('img') || document.createElement('img');
-    current.alt = '';
-    if (creating) current.hidden = true;
-    else current.src = avatar;
-    box.prepend(current);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn btn-default gbp-account-pencil';
-    button.textContent = creating ? 'Upload' : 'Edit';
-    box.after(button);
-    const original = find('#clickable');
-    const clear = find('[name=clearImage]');
-    const fileId = find('[name=fileId]');
-    // The native uploader removes its trigger after success, and is missing
-    // entirely for existing pictures. Use one persistent Dropzone for both.
-    original?.dropzone?.destroy();
-    original?.remove();
-    const status = document.createElement('div');
-    status.setAttribute('role', 'status');
-    button.after(status);
-    const save = find('#save, #form [type=submit]');
-    const upload = new Dropzone(button, {
-      url: base.slice(0, base.lastIndexOf('/')) + '/upload/image',
-      acceptedFiles: 'image/*', parallelUploads: 1, createImageThumbnails: false,
-      previewsContainer: false
-    });
-    let preview;
-    upload.on('sending', () => {
-      save.disabled = true;
-      button.disabled = true;
-      status.textContent = 'Uploading…';
-    });
-    upload.on('success', (file, id) => {
-      fileId.value = id;
-      current.hidden = false;
-      button.textContent = 'Edit';
-      if (clear) clear.checked = false;
-      if (preview) URL.revokeObjectURL(preview);
-      preview = URL.createObjectURL(file);
-      current.src = preview;
-      status.textContent = creating ? 'Picture ready.' : 'Save changes to apply the new picture.';
-    });
-    upload.on('error', () => status.textContent = 'Upload failed. Choose another image.');
-    upload.on('complete', () => {
-      save.disabled = false;
-      button.disabled = false;
-    });
-    clear?.addEventListener('change', () => {
-      if (clear.checked) {
-        fileId.value = '';
-        current.src = avatar;
-        status.textContent = '';
-      }
-      current.hidden = clear.checked;
-    });
+    primerPicture(find, base, creating, avatar, find('#save, #form [type=submit]'));
   }
 
   if (group && page !== 'hooks' && find('#member-list')) {
@@ -242,10 +186,29 @@ $(function () {
     }
   }
   if (page === 'notifications' && find('#disable')) {
-    const label = find('#disable').closest('label');
-    const hint = label.querySelector('.muted');
-    hint.textContent = 'Stop all notification emails from GitBucket.';
-    label.replaceChildren(find('#disable'), ' Disable email notifications', hint);
+    const disable = find('#disable');
+    const form = disable.form;
+    const choices = document.createElement('fieldset');
+    choices.className = 'gbp-email-options';
+    choices.innerHTML = `
+      <legend><i class="gbp-tree-mail" aria-hidden="true"></i>Email notifications</legend>
+      <label><input type="radio" name="disable" value="false">
+        <span>On<small>Send email for conversations I follow across all repositories.</small></span></label>
+      <label><input type="radio" name="disable" id="disable" value="true">
+        <span>Off<small>Stop notification emails without changing my subscriptions.</small></span></label>`;
+    const radios = choices.querySelectorAll('input');
+    radios[Number(disable.checked)].defaultChecked = true;
+    disable.closest('.panel').replaceWith(choices);
+    form.querySelector('[type=submit]').value = 'Save preferences';
+    const guide = document.createElement('section');
+    guide.className = 'gbp-subscription-guide';
+    guide.innerHTML = `
+      <h2>Manage subscriptions</h2>
+      <div><i class="gbp-tree-eye" aria-hidden="true"></i><div><strong>Repositories</strong>
+        <p>Open the eye menu in a repository header to choose Participating, All conversations or Ignore.</p></div></div>
+      <div><i class="gbp-account-bell" aria-hidden="true"></i><div><strong>Issues and pull requests</strong>
+        <p>Use Subscribe or Unsubscribe under Notifications to override the repository setting for one conversation.</p></div></div>`;
+    form.after(guide);
   }
   if (page === 'preferences' && find('#highlighterTheme')) {
     find('option[value="github-v2"]').textContent = 'GitHub v2 (automatic light/dark)';
@@ -267,7 +230,7 @@ $(function () {
       if (!e.name || e.disabled) return false;
       if (e.id === 'members') return e.value !== members;
       if (e.name === 'fileId') return !!e.value;
-      if (e.type === 'checkbox') return e.checked !== e.defaultChecked;
+      if (e.type === 'checkbox' || e.type === 'radio') return e.checked !== e.defaultChecked;
       if (e.tagName === 'SELECT') return selected.get(e) !== e.value;
       return e.value !== e.defaultValue;
     });

@@ -1,0 +1,41 @@
+body .main-header .navbar .nav > .gbp-create {
+  display:flex; align-items:center; height:var(--gbp-header-inner);
+  & i { display:flex; flex:none }
+  & > button {
+    display:flex; align-items:center; justify-content:center; gap:4px; width:52px; height:32px;
+    padding:0; color:var(--fgColor-default); background:transparent; border:var(--border-default); border-radius:6px;
+    &:hover { background:var(--control-transparent-bgColor-hover) }
+    &[aria-expanded=true] { background:var(--bgColor-neutral-muted) }
+    &:focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:2px }
+  }
+  @media(max-width:767px) {
+    & > button { width:44px; height:44px; border:0 }
+    & .gbp-create-triangle-down { display:none }
+  }
+}
+body #gbp-create-panel {
+  position:fixed; inset:auto; margin:0; padding:4px; z-index:1040; width:224px;
+  max-width:calc(100vw - 16px); overflow:auto; overscroll-behavior:contain;
+  color:var(--fgColor-default); background:var(--overlay-bgColor); border:var(--border-default);
+  box-shadow:var(--shadow-floating-medium); border-radius:12px;
+  font:400 14px/20px var(--fontStack-sansSerif); text-align:left; white-space:normal;
+  & header, & [role=group]:empty { display:none }
+  & [role=group]:not(:empty) ~ [role=group]:not(:empty) { border-top:var(--border-default); margin-top:4px; padding-top:4px }
+  & [role=group] { color:var(--fgColor-muted); font-size:12px }
+  & [role=menuitem] {
+    display:flex; gap:8px; align-items:center; padding:6px 8px; font-size:14px; border-radius:6px; min-height:32px;
+    color:var(--fgColor-default); text-decoration:none;
+    &[aria-disabled] { color:var(--fgColor-muted); font-size:12px }
+  }
+  & i { color:var(--fgColor-muted) }
+  & :is(a,button):hover { background:var(--bgColor-muted); text-decoration:none }
+  & :focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:-2px }
+  &::backdrop { background:var(--overlay-backdrop-bgColor) }
+  @media(max-width:767px) {
+    inset:auto 0 0; width:100%; max-width:none; max-height:calc(100dvh - 12px);
+    border-radius:16px 16px 0 0; padding:0 8px calc(8px + env(safe-area-inset-bottom));
+    & header { display:flex; align-items:center; justify-content:space-between; padding:4px 0 4px 8px; margin-bottom:4px; border-bottom:var(--border-default) }
+    & header button { display:grid; place-items:center; width:44px; height:44px; border:0; background:none; border-radius:6px }
+    & [role=menuitem] { min-height:44px }
+  }
+}

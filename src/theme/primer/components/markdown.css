@@ -1,0 +1,168 @@
+/* Scope to discussion editors, including inline edits inside rendered Markdown. */
+body .tabbable.gbp-md {
+  container: gbp-md / inline-size;
+  min-width: 0;
+  margin: 0;
+  background: var(--bgColor-default);
+  color: var(--fgColor-default);
+  border: var(--border-default);
+  border-radius: var(--borderRadius-default);
+  font: var(--text-body-shorthand-medium);
+  text-align: left;
+  white-space: normal;
+  &.reading { min-height: var(--write-height); }
+  &:has(textarea:focus), &.gbp-md-drag {
+    outline: 2px solid var(--focus-outlineColor);
+    outline-offset: -1px;
+    border-color: transparent;
+  }
+  &.gbp-md-drag textarea { background: var(--bgColor-accent-muted); }
+  & > .nav-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    padding: 0 8px;
+    margin: 0;
+    gap: 0;
+    background: var(--bgColor-muted);
+    border: none;
+    border-bottom: var(--border-default);
+    border-radius: 5px 5px 0 0;
+    min-height: 43px;
+    list-style: none;
+  }
+  & > .nav-tabs > li { margin: 0; padding: 0; float: none; }
+  & > .nav-tabs > li:not(.navbar-nav) { align-self: stretch; display: flex; }
+  & > .nav-tabs > li > a[data-toggle=tab] {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border-radius: 6px 6px 0 0;
+    margin: 6px 0 -1px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--fgColor-muted);
+    text-decoration: none;
+    &::after, &::before { display: none; }
+    &:hover { color: var(--fgColor-default); }
+    &[aria-pressed=true] {
+      color: var(--fgColor-default);
+      background: var(--bgColor-default);
+      border-color: var(--borderColor-default);
+      border-bottom-color: var(--bgColor-default);
+      font-weight: 500;
+    }
+  }
+  & > .nav-tabs > .navbar-nav {
+    flex: 0 0 auto;
+    margin-left: auto;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+  }
+  &.reading > .nav-tabs > .navbar-nav, & [hidden], & .dz-preview { display: none; }
+  & .navbar-nav .btn-group, & .gbp-md-extra:not([hidden]) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1px;
+  }
+  & .gbp-md-extra {
+    padding: 4px 8px;
+    border-bottom: var(--border-default);
+  }
+  & :is(.navbar-nav,.gbp-md-extra) button:is(.navbar-btn,.gbp-md-tool) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    width: 30px;
+    height: 32px;
+    padding: 0;
+    margin: 0 !important; /* GitBucket sets inline margins. */
+    color: var(--fgColor-muted);
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    &:hover, &[aria-expanded=true] { background: var(--control-transparent-bgColor-hover); color: var(--fgColor-default); }
+    & i { margin: 0; }
+  }
+  &:not(.compact) .navbar-nav .btn-group {
+    & .gbp-md-kebab-horizontal { display: none; }
+    & [id^=markdown-heading] { order: -1; }
+    & button:is([id^=markdown-code],[id^=markdown-list-ul],.gbp-md-mention) { margin-left: 10px !important; }
+  }
+  & > .tab-content, & > .tab-content > .tab-pane {
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    border-radius: 0 0 6px 6px;
+  }
+  & .tab-pane > .markdown-body {
+    padding: 12px 16px;
+    overflow-wrap: anywhere;
+    &[aria-busy=true] { color: var(--fgColor-muted); }
+  }
+  & .tab-pane .attachable {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  /* Elastic measures the content height on blur. Keep padding outside that measure. */
+  & .tab-pane .attachable textarea.form-control[name=content] {
+    display: block;
+    box-sizing: content-box;
+    padding: 12px;
+    width: calc(100% - 24px);
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    border-radius: 0 0 6px 6px;
+    font: var(--text-body-shorthand-medium);
+    color: var(--fgColor-default);
+    overflow-y: auto !important;
+    &:focus { outline: none; }
+  }
+  & .tab-pane .attachable .gbp-md-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    border-top: var(--border-default);
+    & .clickable, & .gbp-md-markdown {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--fgColor-muted);
+      font: var(--text-body-shorthand-small);
+      cursor: pointer;
+      &:hover { color: var(--fgColor-accent); }
+    }
+  }
+  & .gbp-md-status:not(:empty) {
+    padding: 6px 12px;
+    overflow-wrap: anywhere;
+    font: var(--text-body-shorthand-small);
+    color: var(--fgColor-muted);
+    &.failed { color: var(--fgColor-danger); }
+  }
+  &.compact > .nav-tabs { padding: 0 4px; }
+  &.compact > .nav-tabs > li > a[data-toggle=tab] { padding-inline: 8px; }
+  &.compact .gbp-md-markdown span { display: none; }
+  &.compact :is(.navbar-nav,.gbp-md-extra) button { width: 34px; height: 38px; }
+}
+@container gbp-md (max-width: 300px) {
+  body .gbp-md .navbar-nav button[id^=markdown-link] { width: 27px; }
+  body .gbp-md .nav-tabs > li > a[data-toggle=tab] { padding-inline: 5px; }
+}

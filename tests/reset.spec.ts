@@ -1,0 +1,110 @@
+import { test, expect } from '@playwright/test';
+import { BASE_URL } from './support';
+
+// Local, disposable GitBucket and Mailpit only. Never retain the emailed link in traces.
+const inbox = process.env.MAILPIT_URL || '';
+const local = (url:string) => /^http:\/\/127\.0\.0\.1:\d+$/.test(url) && !['8080','8081'].includes(new URL(url).port);
+test.skip(process.env.DISPOSABLE_REGISTRATION !== '1' || !local(BASE_URL) || !local(inbox), 'Requires isolated GitBucket and Mailpit');
+test.use({trace:'off'});
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer password recovery in ' + colorScheme, async ({page,request,browserName}) => {
+    const id = 'reset' + Date.now();
+    const email = id + '@example.test';
+    const oldPassword = 'Initial-' + id;
+    const newPassword = 'Updated-' + id;
+    const width = colorScheme === 'light' ? 1440 : 320;
+    await page.setViewportSize({width,height:width === 320 ? 640 : 900});
+    await page.emulateMedia({colorScheme});
+    const screen = async (name:string) => {
+      await expect(page.locator('.gbp-reset')).toBeVisible();
+      await expect(page.locator('.main-header')).toBeHidden();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+      if (browserName === 'chromium' && process.env.RESET_PREVIEW) {
+        await page.mouse.move(1,1);
+        await page.screenshot({path:process.env.RESET_PREVIEW+'/'+name+'-'+colorScheme+'.png',fullPage:true});
+      }
+    };
+    const submit = page.locator('.main-center [type=submit]');
+    const user = page.locator('#userName');
+    const password = page.locator('#password');
+    const mail = page.locator('#mailAddress');
+    await page.goto('/register');
+    await user.fill(id);
+    await mail.fill(email);
+    await password.fill(oldPassword);
+    await page.locator('#fullName').fill('Reset Preview');
+    await submit.click();
+    await expect(page).toHaveURL('/signin');
+    await page.getByText('Forgot password?').click();
+    await expect(mail).toHaveAttribute('type','email');
+    await expect(mail).toHaveAttribute('autocomplete','email');
+    await screen('request');
+    await mail.fill('missing'+email);
+    await page.route('**/reset/validate',r=>r.fulfill({status:503}),{times:1});
+    await submit.click();
+    await expect(page.getByRole('alert')).toContainText('Please try again');
+    await submit.click();
+    await expect(page).toHaveURL('/reset/sent');
+    const neutral = await page.locator('.gbp-reset').innerText();
+    await page.getByText('Request another link').click();
+    await mail.fill(email);
+    await submit.click();
+    await expect(page).toHaveURL('/reset/sent');
+    await screen('sent');
+    await expect(page.locator('.gbp-reset-icon')).toHaveCSS('height','24px');
+    expect(await page.locator('.gbp-reset').innerText()).toBe(neutral);
+    let messageId = '';
+    await expect.poll(async () => {
+      const {messages} = await (await request.get(inbox+'/api/v1/messages')).json();
+      const message = messages.find((m:any)=>m.To[0].Address === email);
+      messageId = message?.ID;
+      return Boolean(message);
+    }).toBe(true);
+    const message = await (await request.get(inbox+'/api/v1/message/'+messageId)).json();
+    const link = message.Text.match(/https?:\/\/[^\s]+\/reset\/form\/[^\s]+/)?.[0];
+    expect(Boolean(link)).toBe(true);
+    expect(new URL(link).origin).toBe(BASE_URL);
+    await page.goto(link);
+    await screen('password');
+    const confirm = page.locator('#confirmPassword');
+    for (const input of [password,confirm]) await expect(input).toHaveAttribute('autocomplete','new-password');
+    await page.getByRole('button',{name:'Show new password'}).click();
+    await expect(password).toHaveAttribute('type','text');
+    await expect(confirm).toHaveAttribute('type','password');
+    await page.getByRole('button',{name:'Hide new password'}).click();
+    let checks = 0;
+    page.on('request',req=>{ if (req.url().endsWith('/reset/form/validate')) checks++; });
+    await password.fill(newPassword);
+    await confirm.fill('mismatch');
+    await submit.click();
+    await expect(confirm).toBeFocused();
+    await expect(confirm).toHaveAccessibleDescription('Passwords do not match.');
+    expect(checks).toBe(0);
+    await screen('mismatch');
+    await password.fill('x'.repeat(41));
+    await confirm.fill('x'.repeat(41));
+    await submit.click();
+    await expect(password).toHaveAttribute('aria-invalid','true');
+    await password.fill(newPassword);
+    await confirm.fill(newPassword);
+    await confirm.press('Enter');
+    await expect(page.getByRole('heading',{name:'Password updated'})).toBeVisible();
+    await screen('complete');
+    await page.locator('.gbp-reset a.btn').click();
+    await user.fill(id);
+    await password.fill(oldPassword);
+    await submit.click();
+    await expect(page.getByRole('alert')).toContainText('incorrect');
+    await password.fill(newPassword);
+    await submit.click();
+    await expect(page.locator('.gbp-user-trigger')).toBeVisible();
+    await page.context().clearCookies();
+    expect((await page.goto('/reset/form/invalid-link'))?.status()).toBe(404);
+    await screen('invalid');
+    await page.getByText('Request a new link').click();
+    await expect(page).toHaveURL('/reset');
+    expect((await page.goto('/unrelated-missing-page'))?.status()).toBe(404);
+    await expect(page.locator('.gbp-reset')).toHaveCount(0);
+  });
+}

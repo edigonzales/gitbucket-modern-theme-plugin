@@ -59,7 +59,7 @@ function primerGroupForm(content, base, creating, title) {
   tools.append(user.parentElement, button);
   list.before(tools);
   const warning = make('div','gbp-manager-warning','Keep at least one manager to manage this group.');
-  warning.setAttribute('role','alert');
+  primerBanner(warning,'warning');
   list.after(warning);
   const error = find('#error-members');
   error.setAttribute('role','alert');

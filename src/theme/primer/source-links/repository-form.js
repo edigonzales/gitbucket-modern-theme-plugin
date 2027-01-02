@@ -116,6 +116,11 @@ $(function () {
     sourceUrl.disabled = source.hidden;
     sourceUrl.setAttribute('aria-required', String(!source.hidden));
   }
+  // A shortcut must never reset a draft or replace server-side validation.
+  if (new URLSearchParams(location.search).get('init') === 'import' && !name.value && !sourceUrl.value) {
+    const copy = initial.querySelector('input[name=initOption][value=COPY]:enabled');
+    if (copy) copy.checked = true;
+  }
   initial.addEventListener('change', updateImport);
   updateImport();
   for (const field of [name, sourceUrl]) {

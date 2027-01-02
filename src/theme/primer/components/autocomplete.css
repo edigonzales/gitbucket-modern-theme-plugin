@@ -1,0 +1,27 @@
+body .gbp-complete {
+  position:fixed; z-index:1080; box-sizing:border-box; margin:0; padding:4px;
+  background:var(--overlay-bgColor); color:var(--fgColor-default);
+  border:var(--border-default); box-shadow:var(--shadow-floating-medium); border-radius:12px;
+  overflow:auto; overscroll-behavior:contain; font:400 14px/20px var(--fontStack-sansSerif);
+  & [role=option] {
+    display:flex; gap:8px; align-items:center; padding:6px 8px; min-height:36px;
+    cursor:pointer; border-radius:6px; white-space:nowrap;
+  }
+  & [aria-selected=true] { background:var(--control-transparent-bgColor-hover) }
+  & img { flex:none; border-radius:50%; width:24px; height:24px }
+  & img.gbp-complete-emoji { border-radius:0; width:20px; height:20px; object-fit:contain }
+  & strong { font-weight:600; max-width:55%; flex:none }
+  & span, & strong { overflow:hidden; text-overflow:ellipsis }
+  & .gbp-complete-meta { color:var(--fgColor-muted) }
+  & .gbp-complete-number { flex:none; font-variant-numeric:tabular-nums }
+  & i { display:inline-flex; flex:none; color:var(--fgColor-muted) }
+  & [data-state=Open] { color:var(--fgColor-open) }
+  & [data-state=Closed] { color:var(--fgColor-closed) }
+  & [data-state=Merged], & .gbp-hc-issue-closed { color:var(--fgColor-done) }
+  @media (max-width:767px), (pointer:coarse) {
+    & [role=option] { min-height:44px }
+  }
+  @media (forced-colors:active) {
+    & [aria-selected=true] { outline:2px solid Highlight; outline-offset:-2px }
+  }
+}

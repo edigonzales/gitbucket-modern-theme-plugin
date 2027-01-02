@@ -92,7 +92,7 @@ $(function () {
     const warning = table.querySelector('td.danger p + p');
     if (warning) {
       warning.parentElement.classList.remove('danger');
-      warning.classList.add('gbp-warning');
+      primerBanner(warning,'warning');
       table.after(warning);
     }
     for (const [name, caption] of [
@@ -274,7 +274,7 @@ $(function () {
       }
       update();
     }
-    find('#import-form')?.before(el('p', 'Importing data can overwrite existing records. Back up your database first.', 'gbp-warning'));
+    find('#import-form')?.before(primerBanner(el('p', 'Importing data can overwrite existing records. Back up your database first.'),'warning'));
   }
 
   if (page === 'dbviewer') {

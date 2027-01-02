@@ -1,0 +1,64 @@
+body .headbar .gbp-fork-trigger .muted, body .gbp-network .gbp-fork-count {
+  border-radius:20px; min-width:20px; padding:0 6px; text-align:center;
+  background:var(--bgColor-neutral-muted); color:var(--fgColor-default); font:500 12px/20px var(--fontStack-sansSerif);
+}
+body dialog.gbp-fork {
+  margin:auto; padding:0; width:min(560px,100% - 32px); max-width:none; max-height:calc(100dvh - 32px);
+  font:400 14px/20px var(--fontStack-sansSerif); overscroll-behavior:contain;
+  & header, & footer { display:flex; align-items:center; gap:8px; padding:12px 16px }
+  & header { border-bottom:var(--border-default) }
+  & h2 { font:600 16px/24px var(--fontStack-sansSerif); margin:0 }
+  & i { display:flex; color:var(--fgColor-muted) }
+  & header button { display:grid; place-items:center; margin-left:auto; width:32px; height:32px; border:0; border-radius:6px; background:none }
+  & header button:hover { background:var(--bgColor-muted) }
+  & .gbp-fork-body { padding:16px; overflow-wrap:anywhere }
+  & p { margin:0 0 12px; color:var(--fgColor-muted) }
+  & p a { font-weight:600 }
+  & .gbp-fork-fields { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr); align-items:end; gap:8px }
+  & .gbp-fork-fields > span { line-height:32px; color:var(--fgColor-muted) }
+  & label { font-weight:600; margin:0; min-width:0 }
+  & label span { display:block; position:relative }
+  & img { position:absolute; left:10px; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:50% }
+  & .form-control { margin:6px 0 0; width:100%; min-width:0; font-weight:400; text-overflow:ellipsis }
+  & select.form-control { padding-left:36px }
+  & input[readonly] { color:var(--fgColor-muted); background:var(--bgColor-muted) }
+  & .gbp-fork-status { margin-top:12px; color:var(--fgColor-muted); font-size:13px }
+  & [data-state=ready] { color:var(--fgColor-success); display:flex; align-items:flex-start; gap:6px }
+  & [data-state=ready] i { color:inherit; margin-top:2px }
+  & :is([data-state=error],[data-state=conflict]) { color:var(--fgColor-danger) }
+  & footer { border-top:var(--border-default) }
+  & footer a { margin-right:auto }
+  & button:disabled { opacity:.55; cursor:not-allowed }
+  @media(max-width:767px) {
+    margin:auto 0 0; width:100%; max-height:calc(100dvh - 12px); border-radius:16px 16px 0 0;
+    & header { padding-block:6px }
+    & header button { width:44px; height:44px }
+    & .gbp-fork-fields { grid-template-columns:minmax(0,1fr); gap:12px }
+    & .gbp-fork-fields > span { display:none }
+    & footer { display:grid; padding-bottom:calc(12px + env(safe-area-inset-bottom)) }
+    & footer a { display:flex; align-items:center }
+    & footer .btn-success { grid-row:2 }
+    & footer > *, & .form-control { min-height:44px }
+  }
+}
+body .gbp-network {
+  border:var(--border-default); border-radius:8px; overflow:hidden;
+  & .body-title, & .block { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; padding:12px 16px; border:none }
+  & .body-title { font:600 14px/20px var(--fontStack-sansSerif); background:var(--bgColor-muted) }
+  & .block, & .gbp-fork-empty { border-top:var(--border-default) }
+  & .block:has(i) { padding-left:32px }
+  & .block img { border-radius:50% }
+  & .block span { overflow-wrap:anywhere; min-width:0; flex:1 1 100px }
+  & .block span a:last-child { font-weight:600 }
+  & i { display:flex; color:var(--fgColor-muted) }
+  & small { font-size:12px; line-height:18px; padding:0 7px; border:var(--border-default); border-radius:20px; color:var(--fgColor-muted) }
+  & [aria-current] small:last-child { color:var(--fgColor-accent); background:var(--bgColor-accent-muted); border-color:transparent }
+  & .gbp-fork-empty { text-align:center; display:grid; justify-items:center; padding:32px 16px; gap:6px; color:var(--fgColor-muted) }
+  & strong { font-size:16px; color:var(--fgColor-default) }
+  @media(max-width:480px) {
+    & .block { padding:12px }
+    & .block:has(i) { padding-left:18px }
+    & .block span { flex-basis:calc(100% - 60px) }
+    & small:first-of-type { margin-left:28px }
+  }
+}

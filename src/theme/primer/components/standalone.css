@@ -1,0 +1,24 @@
+body.gbp-standalone {
+  & .main-header { display:none }
+  & .content-wrapper.main-center { margin:0; min-height:100dvh; padding:0 }
+  & .main-center > .content { padding:48px 16px 32px; width:100%; min-height:0 }
+  & .gbp-standalone-content {
+    width:100%; max-width:var(--standalone-width,352px); margin:0 auto; padding:0; font-size:14px; line-height:20px;
+    overflow-wrap:anywhere;
+  }
+  & .gbp-standalone-home {
+    display:block; width:44px; height:44px; margin:0 auto 16px;
+    color:var(--fgColor-default); border-radius:6px;
+  }
+  & .gbp-standalone-home:focus-visible { outline:2px solid var(--focus-outline-color); outline-offset:3px }
+  & .gbp-standalone-home::before {
+    content:""; display:block; width:100%; height:100%; background:currentColor;
+    mask:url(/assets/common/images/gitbucket.svg) center / contain no-repeat;
+  }
+  & .gbp-standalone-content h1 {
+    margin:0 0 24px; font:600 20px/30px var(--fontStack-sansSerif); text-align:center;
+  }
+  @media(max-width:480px), (max-height:520px) {
+    & .main-center > .content { padding-top:24px }
+  }
+}

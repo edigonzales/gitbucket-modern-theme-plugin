@@ -1,0 +1,63 @@
+.alert {
+  background: var(--bgColor-accent-muted) !important;
+  color: var(--fgColor-default) !important;
+  border: 1px solid var(--borderColor-accent-muted);
+  border-radius: var(--borderRadius-default);
+}
+.alert.alert-success { background: var(--bgColor-success-muted) !important; border-color: var(--borderColor-success-muted); }
+.alert.alert-danger, .alert.alert-error { background: var(--bgColor-danger-muted) !important; border-color: var(--borderColor-danger-muted); }
+.alert.alert-warning { background: var(--bgColor-attention-muted) !important; border-color: var(--borderColor-attention-muted); }
+
+/* Preserve Bootstrap show/hide and the contents of server-provided notices. */
+body .alert.gbp-banner {
+  --message-icon:var(--fgColor-accent);
+  position:relative; margin:0 0 16px; min-width:0; max-width:100%; box-sizing:border-box;
+  padding:16px 16px 16px 40px; border-width:1px; border-style:solid; border-radius:6px;
+  box-shadow:none; text-align:left; overflow-wrap:anywhere;
+  font:400 14px/20px var(--fontStack-sansSerif);
+  &.alert-success { --message-icon:var(--fgColor-success) }
+  &.alert-warning { --message-icon:var(--fgColor-attention) }
+  &.alert-danger, &.alert-error { --message-icon:var(--fgColor-danger) }
+  & > .gbp-banner-icon { display:flex; position:absolute; top:18px; left:16px; color:var(--message-icon) }
+  &:has(> .close) { padding-right:48px }
+  & > button.close {
+    position:absolute; inset:10px 8px auto auto; width:32px; height:32px; display:grid;
+    place-items:center; padding:0; margin:0; opacity:1; color:var(--fgColor-muted);
+    border:none; border-radius:6px; background:transparent; text-shadow:none;
+  }
+  & > button.close:hover { background:var(--control-transparent-bgColor-hover); color:var(--fgColor-default) }
+  & a:not(.btn) { color:var(--fgColor-link); text-decoration:underline }
+  & :is(pre,code) { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere }
+  & > :last-child { margin-bottom:0 }
+  @media(max-width:544px) {
+    padding:12px 12px 12px 36px;
+    & > .gbp-banner-icon { top:14px; left:12px }
+    & > button.close { top:6px; right:4px }
+    & .btn { display:block; margin:8px 0 0; max-width:100%; white-space:normal }
+  }
+}
+body span.error.gbp-field-message:not(:empty) {
+  display:block; margin:4px 0 0; font-size:12px; line-height:18px; font-weight:400;
+  color:var(--fgColor-danger); overflow-wrap:anywhere; white-space:normal;
+  &::before { width:12px; height:12px; vertical-align:-1px; margin-right:4px }
+}
+body .gbp-feedback-invalid[aria-invalid=true] { border-color:var(--borderColor-danger-emphasis) !important }
+body .gbp-inline-feedback {
+  display:inline-flex; align-items:flex-start; gap:6px; max-width:100%; vertical-align:middle;
+  font-size:14px; line-height:20px; overflow-wrap:anywhere; white-space:normal;
+  margin:6px 8px; color:var(--fgColor-success);
+  &::before { flex:none; margin-top:2px }
+  &.gbp-feedback-stop { color:var(--fgColor-danger) }
+  &:empty { display:none }
+}
+body .gbp-banner.gbp-manager-warning { margin-top:12px }
+body .gbp-test-mail {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 8px;
+  max-width:480px; margin:16px 0; text-align:left;
+  & label, & #error-testAddress, & .gbp-inline-feedback { grid-column:1/-1; margin:0 }
+  & #testAddress { min-width:0; width:100%; grid-area:2/1 }
+  & #sendTestMail { grid-area:2/2 }
+  & #error-testAddress:empty { display:none }
+}
+body #import-form #error-file:not(:empty) { flex-basis:100%; margin:0 }
+body .gbp-feedback-invalid:focus { outline-color:var(--borderColor-danger-emphasis) }

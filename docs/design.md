@@ -287,3 +287,29 @@ File views use the same 13 px metadata and 12 px inner inset as the repository l
 ## Source line numbers
 
 File views use the secondary text colour for right-aligned decimal line numbers. A single character space separates the digits from the vertical rule. The browser's list counter supplies the number without a trailing period. The INTERLIS viewer uses the same spacing with clickable line anchors.
+
+## Rendered Markdown in Primer
+
+Documents use 16 px body type and discussions use 14 px, both with 1.5 line spacing. The rendered component shares headings, tables, lists, quotes, inline code and fenced blocks across saved content and previews. Only saved headings expose permanent links. The wiki uses the same code and heading actions. Sources, Ace, diffs and INTERLIS retain their own layout.
+
+The theme decorates GitBucket’s sanitised output. It recognises the five GitHub alert markers at the start of quoted paragraphs, including adjacent markers in a single blockquote. It preserves the existing inline elements. GitBucket sometimes merges adjacent quotes or removes soft breaks, so original paragraph boundaries cannot always be reconstructed. No raw HTML is restored. Details and keycap styling applies only where the renderer retains the elements.
+
+### Extended Markdown
+
+The companion gitbucket-markdown-plugin preserves native details, summary and kbd markup. The disclosure marker stays native, with a visible keyboard focus outline, a 44 px mobile summary target and reduced indentation on small screens. Keycaps use the Primer monospace stack, muted surface and inset lower edge. All presentation rules are scoped to rendered Markdown.
+
+### Markdown pictures
+
+Keep the original image in its text flow. The viewer is offered for unlinked images with a long side of at least 160 CSS pixels and a short side of at least 60, based on author dimensions or the intrinsic size. Empty alt text denotes decoration. Linked images, small icons, badges and generated graphics retain their own behaviour. A missing image with alt text gets a compact fallback.
+
+The modal uses the browser-selected currentSrc as an image, with a separate light or dark canvas for transparent content. It shares zoom, fitting and gestures with diagrams and formulas. Use +, −, 0 and F with the viewport focused. Escape closes the dialog. Downloads are limited to same-origin sources. The server must serve a browser-decodable image type. In particular, the GitBucket raw endpoint can serve SVG as text/plain.
+
+### SVG file preview
+
+Primer uses the GitBucket Raw link to pin the static SVG preview to the displayed commit. The Source panel keeps native XML highlighting, selectable line numbers and links. A line fragment opens Source. Preview scales to the available width and offers zoom, fit, expansion and download of the cleaned drawing. Raw still addresses the original file. The image viewer background can be changed without modifying author colours.
+
+### Raster file preview
+
+The Primer file viewer shares its viewport, keyboard shortcuts, touch gestures and canvas picker with SVG and expanded Markdown images. Raster images retain their native img element (including animated GIFs). Fitting caps the scale at 100% and limits height to 560 px or 70% of the viewport. Small images are centred in at least 160 px of vertical space. The toolbar wraps on narrow containers.
+
+The paintbrush opens a native select for Automatic, White, Black or Checkerboard. Automatic follows the theme. Expansion inherits the current canvas and allows temporary changes without altering the underlying view. Copy and download in the file header use GitBucket’s commit-pinned Raw link. SVG download still returns the static preview. Raster decoding remains browser-native.

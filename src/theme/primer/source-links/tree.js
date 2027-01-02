@@ -16,12 +16,11 @@ $(function () {
     glyph.setAttribute('aria-hidden','true');
     return glyph;
   }
-  function menu(parent, label, cls, glyph, primary = false) {
+  function menu(parent, label, cls, glyph) {
     const details = make('details', 'gbp-tree-menu ' + cls);
-    const trigger = make('summary', 'btn ' + (primary ? 'btn-success' : 'btn-default'));
+    const trigger = make('summary', 'btn btn-default');
     trigger.setAttribute('aria-label',label);
     trigger.append(icon(glyph));
-    if (parent === actions) trigger.append(make('span','',label), make('span','caret'));
     const body = make('div','gbp-tree-dropdown');
     details.append(trigger, body);
     parent.append(details);
@@ -65,7 +64,7 @@ $(function () {
       copy.onclick = async () => {
         try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied!'; }
         catch { copy.textContent = 'Copy failed'; }
-        setTimeout(() => copy.replaceChildren(icon('copy')), 1600);
+        setTimeout(() => copy.replaceChildren(icon('copy')), 2000);
       };
       path.append(copy);
     }
@@ -81,43 +80,44 @@ $(function () {
       bar.append(button);
     }
   }
-  if (find) {
-    find.append(make('span','','Go to file'));
-    find.setAttribute('aria-label','Go to file');
-    actions.append(find);
-  }
-  if (add.length) {
-    const body = menu(actions, 'Add file','gbp-tree-add','plus');
+  if (find) actions.append(find);
+  if (add.length) setupAddMenu();
+
+  function setupAddMenu() {
+    const host = make('div','gbp-tree-menu gbp-tree-add');
+    const trigger = make('button','btn btn-default');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label','Add file');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.append(icon('plus'),make('span','','Add file'),make('span','caret'));
+    const panel = make('dialog','gbp-tree-dropdown');
+    panel.id = 'gbp-add-panel';
+    panel.setAttribute('aria-label','Add file');
+    trigger.setAttribute('aria-controls',panel.id);
+    const head = make('header','');
+    const close = make('button','');
+    close.type = 'button';
+    close.setAttribute('aria-label','Close');
+    close.append(icon('x'));
+    head.append(make('strong','','Add file'),close);
+    const list = make('div','');
+    list.setAttribute('role','menu');
+    list.setAttribute('aria-label','Add file');
     for (const a of add) {
       const upload = a.querySelector('.octicon-cloud-upload');
       a.className = 'gbp-tree-link';
+      a.setAttribute('role','menuitem');
       a.replaceChildren(icon(upload ? 'upload' : 'plus'), upload ? 'Upload files' : 'Create new file');
-      body.append(a);
+      list.append(a);
     }
+    panel.append(head,list);
+    host.append(trigger,panel);
+    actions.append(host);
+
+    bindPrimerActions({host,trigger,panel,close,list});
   }
   if (zip || clone || desktop) {
-    const body = menu(actions,'Code','gbp-tree-code-menu','code',true);
-    if (clone) {
-      const url = clone.querySelector('#repository-url').value;
-      const protocol = url.match(/^https?(?=:)/i)?.[0].toUpperCase();
-      body.append(make('strong','',protocol && !clone.querySelector('.dropdown-toggle') ? 'Clone via ' + protocol : 'Clone'),clone);
-      clone.className = 'gbp-tree-clone';
-      const copy = clone.querySelector('#repository-url-copy');
-      if (copy) {
-        copy.tabIndex = 0;
-        copy.setAttribute('role','button');
-        copy.setAttribute('aria-label','Copy clone URL');
-        copy.onkeydown = e => {
-          if (['Enter',' '].includes(e.key)) { e.preventDefault(); copy.click(); }
-        };
-      }
-    }
-    if (desktop) desktop.append(' Open with GitHub Desktop');
-    for (const a of [desktop,zip].filter(Boolean)) {
-      a.classList.remove('pc');
-      a.classList.add('gbp-tree-link');
-      body.append(a);
-    }
+    setupCodeMenu({actions, clone, desktop, zip, make, icon});
   }
   // The original groups still carry the hidden SHA shortcut and inline scripts.
   bar.append(actions);
@@ -157,6 +157,7 @@ $(function () {
     history.classList.add('gbp-tree-history');
     latest.append(history);
   }
+  const folder = [...bar.querySelectorAll('.gbp-tree-path > a')].slice(1).map(a=>a.textContent.trim());
   for (const cell of table.querySelectorAll('td.file-icon')) {
     const a = cell.nextElementSibling.querySelector('a');
     if (!a) continue;
@@ -165,6 +166,7 @@ $(function () {
       a.setAttribute('aria-label','Parent directory');
     } else {
       a.title ||= a.textContent.trim().replace(/\/\s+/g,'/');
+      a.dataset.gbpPath = [...folder,a.title].join('/');
     }
   }
   const readme = table.nextElementSibling;

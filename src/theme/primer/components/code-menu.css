@@ -1,0 +1,59 @@
+body .gbp-tree-code-menu > button.btn {
+  display:flex; align-items:center; gap:6px;
+  & i { line-height:0 }
+}
+body #gbp-code-panel {
+  inset:calc(100% + 6px) 0 auto auto; margin:0; padding:0;
+  width:min(400px,calc(100vw - 36px)); max-width:none; max-height:min(75dvh,540px);
+  color:var(--fgColor-default); font:400 14px/20px var(--fontStack-sansSerif); border-radius:12px;
+  text-align:left; white-space:normal; overscroll-behavior:contain;
+  & i { display:inline-flex; flex:none }
+  & header { display:flex; align-items:center; gap:8px; padding:10px 12px 0 16px }
+  & header button { background:none; padding:0; border:0; border-radius:6px; width:32px; height:32px;
+    color:var(--fgColor-muted); display:grid; place-items:center;
+    &:hover { color:var(--fgColor-default); background:var(--bgColor-muted) }
+  }
+  & .gbp-code-help { margin-left:auto }
+  & .gbp-code-close, & .gbp-code-context, & [hidden] { display:none }
+  & .gbp-code-hint { background:var(--bgColor-muted); margin:6px 16px; padding:8px; border-radius:6px; font-size:12px }
+  & .gbp-code-controls { padding:0 16px 14px }
+  & .gbp-code-tabs { display:flex; margin:0 -16px 12px; padding:0 8px; border-bottom:var(--border-default) }
+  & [role=tab] {
+    padding:8px 10px; background:none; font:inherit; color:var(--fgColor-muted); border:0;
+    &[aria-selected=true] { font-weight:600; color:var(--fgColor-default); box-shadow:inset 0 -2px var(--underlineNav-borderColor-active) }
+    &:hover { background:var(--bgColor-muted); color:var(--fgColor-default) }
+  }
+  & .gbp-code-row { display:flex; position:relative }
+  & #repository-url {
+    min-width:0; flex:1; min-height:32px; max-height:112px; resize:none; overflow-wrap:anywhere; white-space:pre-wrap; padding:5px 10px; margin:0; border:var(--border-default);
+    border-radius:6px 0 0 6px; color:var(--fgColor-default); font:12px/20px var(--fontStack-monospace);
+  }
+  & #repository-url-copy {
+    width:38px; height:auto; min-height:32px; display:grid; place-items:center; padding:0;
+    border-radius:0 6px 6px 0; margin-left:-1px; border:var(--border-default);
+  }
+  & .gbp-tree-check { color:var(--fgColor-success) }
+  & .gbp-code-feedback:not(:empty) {
+    position:absolute; bottom:calc(100% + 4px); right:0; max-width:100%; padding:4px 8px; font-size:12px;
+    border-radius:6px; background:var(--fgColor-default); color:var(--bgColor-default); pointer-events:none;
+  }
+  & .gbp-code-description, & .gbp-code-context { font-size:12px; color:var(--fgColor-muted); margin:6px 0 0 }
+  & .gbp-code-links { padding:6px; border-top:var(--border-default) }
+  & .gbp-tree-link {
+    min-height:36px;
+    & i { color:var(--fgColor-muted) }
+    & small { color:var(--fgColor-muted); font-size:12px; margin-left:auto; text-align:right; max-width:50% }
+  }
+  &:not([open]) { display:none }
+  &::backdrop { background:rgb(0 0 0 / 45%) }
+  @media (max-width:767px) {
+    position:fixed; inset:auto 0 0; width:100%; max-height:calc(100dvh - 16px);
+    padding-bottom:env(safe-area-inset-bottom); border-radius:16px 16px 0 0;
+    & .gbp-code-context { display:block; margin:0 16px 6px; overflow-wrap:anywhere }
+    & .gbp-code-close { display:grid }
+    & #repository-clone-url { display:none }
+    & .gbp-tree-link, & [role=tab], & header button, & #repository-url, & #repository-url-copy { min-height:44px }
+    & header button, & #repository-url-copy { width:44px }
+    & #repository-url { padding-block:10px }
+  }
+}

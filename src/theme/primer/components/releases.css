@@ -85,8 +85,6 @@
     margin: 0 16px;
     padding: 16px 0;
     border-top: 1px solid var(--borderColor-muted);
-    & h2 { font-size: 20px; }
-    & h3 { font-size: 16px; }
     & > :first-child { margin-top: 0; }
     & > :last-child { margin-bottom: 0; }
   }

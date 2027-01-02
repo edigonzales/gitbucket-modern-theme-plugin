@@ -48,7 +48,7 @@
   & div#avatar { width:160px; height:160px; border:0; background:none }
   & div#avatar img { width:100%!important; height:100%!important; object-fit:cover; border:var(--border-default); border-radius:50% }
   & .gbp-account-pencil { position:relative; margin-top:-40px; display:flex; align-items:center; gap:6px }
-  & [role=status] { font-size:13px; color:var(--fgColor-muted); margin-top:10px }
+  & [role=status]:not(.gbp-inline-feedback,.gbp-banner) { font-size:13px; color:var(--fgColor-muted); margin-top:10px }
   & .gbp-account-preview select { width:100%; max-width:400px }
   & .gbp-account-preview pre.prettyprint { padding:12px 0; margin-bottom:16px; font-size:var(--gbp-source-size); line-height:var(--gbp-source-height); box-shadow:0 0 0 1px var(--borderColor-default); border-radius:6px; overflow:auto }
   & .gbp-account-preview ol.linenums { width:max-content; min-width:100%; padding:0 12px 0 48px; margin:0 }
@@ -80,4 +80,26 @@ pre.prettyprint.gbp-palette {
   & ol.linenums, & ol.linenums li, & ol.linenums li::marker,
   & ol.linenums li a.gbp-line:any-link { color:var(--code-com); background-color:var(--code-bg) }
   & ol.linenums li:is(:target,.highlight,.highlight-dark) { background:var(--gbp-line-highlight) }
+}
+
+.gbp-rs.gbp-account {
+  & .gbp-email-options {
+    padding:0; margin:0 0 16px; border:var(--border-default); border-radius:8px; min-width:0;
+    & legend {
+      display:flex; align-items:center; gap:8px; float:left; width:100%; padding:12px 16px; margin:0;
+      font:600 14px/20px var(--fontStack-sansSerif); color:var(--fgColor-default); background:var(--bgColor-muted);
+      border:0; border-radius:7px 7px 0 0;
+    }
+    & label { display:flex; align-items:flex-start; gap:10px; clear:both; padding:14px 16px; margin:0; cursor:pointer; border-top:var(--border-default) }
+    & input { width:15px; height:15px; margin:3px 0 0; flex:none }
+    & span { font-weight:600 }
+    & small { display:block; color:var(--fgColor-muted); font:400 13px/20px var(--fontStack-sansSerif); margin-top:2px }
+  }
+  & .gbp-subscription-guide {
+    margin-top:28px;
+    & > div { display:flex; gap:10px; margin:16px 0 }
+    & p { margin:3px 0 0; color:var(--fgColor-muted) }
+    & i { margin-top:2px }
+  }
+  & :is(.gbp-email-options,.gbp-subscription-guide) i { display:flex; flex:none; color:var(--fgColor-muted) }
 }

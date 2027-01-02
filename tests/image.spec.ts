@@ -1,3 +1,4 @@
+import { DEMO } from './support';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { login, model, repo } from './primer/support';
@@ -57,7 +58,8 @@ for (const scheme of ['light', 'dark'] as const) {
     const check = (selector: string, property: string, value: string) =>
       expect(page.locator(selector).first()).toHaveCSS(property, value);
 
-    await page.goto(sqlFile);
+    // Use a fixture with an author linked to a GitBucket account.
+    await page.goto(repo + '/blob/main/sql/parcel_summary.sql');
     await check('.box-header > a.username', 'color', text);
     await check('.box-header > a.commit-message', 'color', text);
     await page.goto('/signin');
@@ -75,7 +77,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await checkOcticon(page.locator('.user-panel + div .octicon-calendar'), 'calendar');
     await page.goto(repo);
     await checkOcticon(page.locator('#readme .gbp-tree-book'), 'book');
-    await page.click('.gbp-tree-code-menu summary');
+    await page.click('.gbp-tree-code-menu > button');
     for (const glyph of ['flame', 'milestone']) {
       await checkOcticon(page.locator('.menu-icon.octicon-' + glyph), glyph);
     }
@@ -294,9 +296,9 @@ test('Primer keeps the repository header and collapsed counts stable', async ({ 
   await expect(page.locator('.main-header')).toHaveCSS('height', '64px');
   await expect(toggle).toHaveCSS('width', '44px');
   expect(await toggle.evaluate(el => getComputedStyle(el, '::before').width)).toBe('24px');
-  await page.click('.gbp-tree-code-menu summary');
+  await page.click('.gbp-tree-code-menu > button');
   for (const selector of ['.sidebar-toggle', '.headbar .btn .octicon-repo-forked',
-    '.btn .octicon-cloud-download', '.btn .octicon-search', '.btn .octicon-history']) {
+    '.gbp-tree-download', '.gbp-find-trigger .gbp-search-search', '.btn .octicon-history']) {
     const glyph = page.locator(selector).first();
     await expect(glyph).toBeVisible();
     expect(await glyph.evaluate(el => getComputedStyle(el, '::before').maskImage)).toContain('data:image/svg+xml');
@@ -1099,7 +1101,7 @@ test('Primer form borders stay single in the editor, comparisons and stacked set
     await expect(field).toHaveCSS('box-shadow', 'none');
     if (width < 768) {
       const box = (await field.boundingBox())!;
-      const action = (await page.locator('#defaultBranch + input').boundingBox())!;
+      const action = (await page.locator('#defaultBranch ~ input[type=submit]').boundingBox())!;
       expect(action.y - box.y - box.height).toBeGreaterThanOrEqual(8);
     }
     await field.focus();
@@ -1371,7 +1373,9 @@ test('Primer PR conversation adapts its timeline, controls and editor without su
   }
   const field = editor.locator('textarea');
   await field.fill('**Unsaved preview**');
-  await expect(field).toHaveCSS('outline-width', '2px');
+  await expect(editor).toHaveCSS('outline-width', '2px');
+  await expect(editor).toHaveCSS('outline-style', 'solid');
+  await expect(field).toHaveCSS('outline-style', 'none');
   await editor.getByText('Preview', { exact: true }).click();
   await expect(editor.locator('.markdown-body strong')).toHaveText('Unsaved preview');
   await expect(editor.locator('.markdown-body')).toHaveCSS('padding-left', '16px');
@@ -1900,7 +1904,7 @@ test('Primer releases distinguish tags, latest assets and detail actions', async
   await search.fill('');
   await latest.locator('summary').press('Enter');
   await expect(latest.locator('details')).toHaveJSProperty('open', false);
-  await latest.locator('h2 a').click();
+  await latest.locator('h2.gbp-release-name a').click();
   await expect(page.locator('.gbp-release-back')).toHaveAttribute('href', path);
   await expect(page.locator('#delete-form #edit')).toBeVisible();
   await expect(latest.locator('.markdown-body li')).toHaveText('Keep this list');
@@ -2172,12 +2176,26 @@ test('Primer milestone form preserves Markdown, validates dates and guards draft
     await page.getByRole('button', { name: 'Clear due date' }).click();
     await expect(date).toHaveValue('');
   }
-  await date.fill('2027-02-31');
-  await page.locator('#title').click();
-  await page.locator('.gbp-mf input[type=submit]').click();
-  await expect(page.locator('#error-dueDate')).toContainText('YYYY-MM-DD');
+  const error = page.locator('#error-dueDate');
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme });
+    await date.fill('2027-02-31');
+    await page.locator('#title').click();
+    await page.locator('.gbp-mf input[type=submit]').click();
+    await expect(date).toBeFocused();
+    await expect(date).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('.datepicker-days')).toBeHidden();
+    await expect(error).toBeInViewport();
+    await page.locator('#title').click();
+    await expect(error).toBeVisible();
+    await expect(error).toContainText('YYYY-MM-DD');
+    await date.fill('2027-02-28');
+    await page.locator('#title').click();
+    await expect(error).toBeEmpty();
+    await expect(date).toHaveAttribute('aria-invalid', 'false');
+  }
   const dialog = page.waitForEvent('dialog');
-  const cancel = page.getByText('Cancel', { exact: true }).click();
+  const cancel = page.locator('.gbp-mf').getByRole('link', { name: 'Cancel', exact: true }).click();
   const warning = await dialog;
   await warning.dismiss();
   await cancel;
@@ -2498,7 +2516,7 @@ for (const colorScheme of ['light','dark'] as const) {
     await page.locator('.gbp-dash-bar a[href$="?tab=activity"]:visible').click();
     await expect(page.locator('.gbp-dash-rss')).toHaveAttribute('href','/mira.atom');
     await page.getByLabel('Filter activity').selectOption('git');
-    await page.locator('.gbp-dash-group summary').first().click();
+    await page.locator('.gbp-dash-group summary:visible').first().click();
     await expect(page.locator('.gbp-dash-group[open] .block').first()).toBeVisible();
     await page.locator('.gbp-dash-more summary').click();
     await page.locator('.gbp-dash-popup a[href="/gist/mira/_profile"]').click();
@@ -2609,7 +2627,7 @@ for (const colorScheme of ['light','dark'] as const) {
     await page.goto('/datenwerkstatt/_editgroup');
     await expect(root.locator('#groupName')).toHaveJSProperty('readOnly',true);
     await expect(root.locator('#avatar img')).toHaveCSS('width','80px');
-    await expect(root.locator('.gbp-group-danger #delete')).toHaveAttribute('href','/datenwerkstatt/_deletegroup');
+    await expect(root.locator('.gbp-group-danger button#delete')).toHaveAttribute('type','button');
     await fits();
     await root.locator('header + details summary').click();
     await root.locator('nav a[href$="/_hooks"]').click();
@@ -2710,7 +2728,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(finder).toHaveCSS('padding-left', '34px');
     await expect(page.locator('.gbp-path').first()).toBeVisible();
     await finder.press('ArrowDown');
-    await expect(page.locator('.navigation-focus a')).toHaveText('queries/README.md');
+    await expect(page.locator('a.gbp-path.navigation-focus')).toHaveText('queries/README.md');
     await finder.fill('running');
     await expect(page.locator('.gbp-path')).toHaveText(['queries/running_totals.sql']);
     await finder.press('Enter');
@@ -2964,14 +2982,16 @@ for (const colorScheme of ['light','dark'] as const) {
       expect(Math.abs(end!.x + end!.width - box!.x - box!.width)).toBeLessThan(3);
       for (const selector of ['.gbp-tree-add','.gbp-tree-code-menu','.gbp-tree-toc']) {
         const menu = page.locator(selector);
-        await menu.locator('summary').click();
+        const trigger = menu.locator(':scope > :is(summary,button)');
+        await trigger.click();
         const popup = menu.locator('.gbp-tree-dropdown');
         await expect(popup).toBeVisible();
         const pos = await popup.boundingBox();
         expect(pos!.x).toBeGreaterThanOrEqual(0);
         expect(pos!.x+pos!.width).toBeLessThanOrEqual(width+1);
-        await menu.locator('summary').press('Escape');
+        await page.keyboard.press('Escape');
         await expect(popup).toBeHidden();
+        if (selector === '.gbp-tree-add') await expect(trigger).toBeFocused();
       }
     }
     await page.click('.gbp-tree-toc summary');
@@ -2981,10 +3001,13 @@ for (const colorScheme of ['light','dark'] as const) {
     await page.goto('/mira/sql-katas/tree/main/queries');
     await expect(page.locator('.gbp-tree-path button')).toBeVisible();
     await expect(tree.getByLabel('Parent directory')).toHaveAttribute('href','/mira/sql-katas');
-    await page.click('.gbp-tree-add summary');
+    await page.click('.gbp-tree-add > button');
     await expect(page.getByText('Upload files',{exact:true})).toHaveAttribute('href','/mira/sql-katas/upload/main/queries');
     await expect(page.getByText('Create new file',{exact:true})).toHaveAttribute('href','/mira/sql-katas/new/main/queries');
-    await page.click('.gbp-tree-code-menu summary');
+    // The mobile sheet blocks the underlying toolbar until dismissed.
+    await page.mouse.click(10,100);
+    await expect(page.locator('#gbp-add-panel')).toBeHidden();
+    await page.click('.gbp-tree-code-menu > button');
     await expect(page.locator('.gbp-tree-code-menu a[href$="main.zip?path=queries"]')).toBeVisible();
   });
 }
@@ -3056,3 +3079,633 @@ for (const colorScheme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test('Primer file deletion preview and shared dialog in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const writes: string[] = [];
+    await page.route('**/remove', route => {
+      writes.push(route.request().method());
+      return route.abort();
+    });
+    await page.goto(sqlFile);
+    await checkOcticon(page.locator('a[href*="/remove/"] .octicon-trashcan'), 'trash');
+    for (const [width, url] of [[1440, sqlFile], [390, model], [320, sqlFile]] as const) {
+      await page.setViewportSize({width, height:844});
+      await page.goto(url.replace('/blob/', '/remove/').split('#')[0]);
+      const source = await page.locator('#oldText').inputValue();
+      const lines = source.replace(/\n$/, '').split('\n');
+      const rows = page.locator('#diffText td.body.delete');
+      await expect(rows).toHaveCount(lines.length);
+      await expect(rows.first()).toHaveCSS('line-height','20px');
+      await expect(page.locator('.gbp-delete-count')).toHaveText('−' + lines.length);
+      const open = page.locator('.gbp-file-actions button');
+      await open.click();
+      const file = await page.locator('#fileName').inputValue();
+      await expect(page.locator('.gbp-delete-target')).toContainText(file);
+      await expect(page.locator('#message')).toHaveValue('Delete ' + file);
+      await page.fill('#message','Keep draft');
+      await page.check('dialog [name=newBranch][value=true]');
+      await page.keyboard.press('Escape');
+      await expect(open).toBeFocused();
+      await open.click();
+      await expect(page.locator('#message')).toHaveValue('Keep draft');
+      await expect(page.locator('dialog [name=newBranch][value=true]')).toBeChecked();
+      await page.fill('#message','');
+      await page.click('dialog button.btn-default');
+      await expect(page.locator('dialog[aria-labelledby=gbp-commit-title]')).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer file paths, collisions and move preview in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/sql-katas/update', route => route.fulfill({status:204}));
+    await page.goto(sqlFile.replace('/blob/','/edit/'));
+    const file = page.locator('#newFileName');
+    const open = page.locator('.gbp-file-actions button');
+    const toggle = page.locator('.gbp-path-toggle');
+    const target = page.locator('input[name=newFileName]');
+    await expect(open).toBeDisabled();
+    await file.press('Home');
+    await file.pressSequentially('archive/');
+    await expect(target).toHaveValue('queries/archive/running_totals.sql');
+    await expect(file).toHaveValue('running_totals.sql');
+    await expect(open).toBeEnabled();
+    await file.pressSequentially('../');
+    await expect(open).toBeDisabled();
+    await file.press('Backspace');
+    await expect(file).toHaveValue('queries/running_totals.sql');
+    await toggle.click();
+    for (const bad of ['../outside.sql','queries/README.md','README.md/test.sql','queries','reports//test.sql']) {
+      await file.fill(bad);
+      await expect(page.locator('#gbp-path-error')).toHaveText(/valid repository path|already used/);
+      await expect(open).toBeDisabled();
+    }
+    await file.fill('queries/renamed.js');
+    await expect.poll(() => page.locator('#editor').evaluate(el => (el as any).env.editor.session.getMode().$id)).toBe('ace/mode/javascript');
+    await open.click();
+    await expect(page.locator('#message')).toHaveValue('Rename running_totals.sql to renamed.js');
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:320,height:640});
+    await file.fill('reports/monthly.sql');
+    await page.click('#btn-preview');
+    await expect(page.locator('.gbp-path-summary').first()).toContainText('No content changes');
+    await expect(page.locator('#diffText')).toBeHidden();
+    await page.click('#btn-code');
+    await page.locator('#editor').evaluate(el => (el as any).env.editor.setValue('select 1;'));
+    await page.click('#btn-preview');
+    await expect(page.locator('#diffText')).toContainText('select 1;');
+    await expect(page.locator('.gbp-path-summary').first()).toContainText('final newline');
+    await open.click();
+    await expect(page.locator('dialog .gbp-path-summary')).toContainText('final newline');
+    await expect(page.locator('#message')).toHaveValue('Move queries/running_totals.sql to reports/monthly.sql');
+    expect(await page.locator('dialog[aria-labelledby=gbp-commit-title]').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    // Inspect the form in memory. Do not submit against retained fixtures.
+    const data = new Map(await page.locator('form.gbp-file-edit').evaluate(form =>
+      Array.from(new FormData(form as HTMLFormElement).entries())));
+    expect(data.get('oldFileName')).toBe('queries/running_totals.sql');
+    expect(data.get('newFileName')).toBe('reports/monthly.sql');
+    expect(data.get('path')).toBe('');
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer file finder dialog and direct page in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const trigger = page.locator('.gbp-find-trigger');
+    const dialog = page.locator('dialog.gbp-finder');
+    const input = page.locator('#tree-finder-field');
+    const rows = page.locator('.gbp-path');
+    const sql = '/mira/sql-katas';
+    await page.goto(sql);
+    await trigger.click();
+    await expect(input).toBeFocused();
+    await expect(rows).toHaveCount(4);
+    await input.fill('missing-test-file');
+    await expect(dialog.getByRole('status')).toContainText('No matching');
+    await dialog.getByLabel('Clear search').click();
+    await expect(input).toBeFocused();
+    await input.press('ArrowDown');
+    await expect(page.locator('.gbp-path[aria-selected=true]')).toHaveText('queries/README.md');
+    await input.press('ArrowUp');
+    await expect(input).toHaveAttribute('aria-activedescendant','gbp-match-0');
+    await input.fill('queries');
+    await expect(rows.first()).toHaveAttribute('href',sql+'/tree/main/queries');
+    const popup = page.waitForEvent('popup');
+    await input.press('Control+Enter');
+    const folder = await popup;
+    await expect(folder).toHaveURL(sql+'/tree/main/queries');
+    await folder.close();
+    await input.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('t');
+    await expect(input).toHaveValue('');
+    await page.mouse.click(4,4);
+    await expect(dialog).toBeHidden();
+    await page.goto(sql+'/find/main');
+    await expect(rows).toHaveCount(4);
+    await input.press('Escape');
+    await expect(page).toHaveURL(sql+'/tree/main');
+    await page.keyboard.press('t');
+    await expect(rows).toHaveCount(4);
+    await input.fill('running');
+    await input.press('Enter');
+    await expect(page).toHaveURL(sqlFile);
+
+    await page.setViewportSize({width:320,height:640});
+    for (const url of [sqlFile,sqlFile.replace('/blob/','/blame/'),sqlFile.replace('/blob/','/commits/'),
+      model+'#source',model+'#diagram',model+'#catalog',repo+'/commits/main',repo+'/tree/main/model']) {
+      await page.goto(url);
+      await trigger.click();
+      await expect(rows.first()).toBeVisible();
+      await expect(dialog.locator('.gbp-search-help')).toBeHidden();
+      const box = (await dialog.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(320);
+      expect(box.y + box.height).toBeLessThanOrEqual(640);
+      expect((await rows.first().boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await dialog.getByLabel('Close',{exact:true}).click();
+      await expect(trigger).toBeFocused();
+    }
+    await page.goto(repo+'/tree/feature/parcel-metrics');
+    await page.route('**/tree-list/**', r => r.abort(), {times:1});
+    await trigger.click();
+    await dialog.getByRole('button',{name:'Retry'}).click();
+    await input.fill('municipality_totals.sql');
+    await expect(rows.first()).toHaveAttribute('href',repo+'/blob/feature/parcel-metrics/sql/municipality_totals.sql');
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer Code menu, CLI, directory archives and mobile sheet in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    // Capture the exact string without overwriting the user's clipboard.
+    await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:{
+      writeText: async (value:string) => {
+        if (document.body.dataset.rejectCopy) throw Error('Denied');
+        document.body.dataset.copied = value;
+      }
+    }}));
+    const trigger = page.locator('.gbp-tree-code-menu > button');
+    const menu = page.locator('#gbp-code-panel');
+    const field = menu.locator('#repository-url');
+    const copy = menu.locator('#repository-url-copy');
+    const tabs = menu.getByRole('tab');
+    const base = '/mira/sql-katas';
+    await page.goto(base);
+    const url = await page.locator('#repository-url').inputValue();
+    await trigger.click();
+    await expect(tabs.first()).toHaveText(/^HTTPS?$/);
+    await expect(field).toHaveValue(url);
+    await copy.click();
+    await expect(page.locator('body')).toHaveAttribute('data-copied',url);
+    await expect(menu.getByRole('status')).toHaveText('Copied!');
+    await expect(menu.locator('.gbp-tree-check')).toBeVisible();
+    await tabs.first().press('ArrowLeft');
+    await expect(tabs.last()).toBeFocused();
+    await expect(field).toHaveValue('git clone ' + url);
+    await copy.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-copied','git clone ' + url);
+    await expect(menu.getByRole('status')).toHaveText('',{timeout:4000});
+    await page.evaluate(() => document.body.dataset.rejectCopy = 'true');
+    await copy.click();
+    await expect(field).toBeFocused();
+    await expect(menu.getByRole('status')).toContainText('manually');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.mouse.click(5,5);
+    await expect(menu).toBeHidden();
+
+    await login(page);
+    await page.goto(base+'/tree/main/queries');
+    await page.route('**/mira/sql-katas',r => r.abort(),{times:1});
+    await trigger.click();
+    await expect(menu.getByText('Retry')).toBeVisible();
+    await expect(menu.locator('a[href$="main.zip"]')).toBeVisible();
+    await expect(menu.locator('a[href$="main.zip?path=queries"]')).toBeVisible();
+    await menu.getByText('Retry').click();
+    await expect(field).toHaveValue(url);
+    await menu.getByLabel('Clone help').click();
+    await expect(menu.locator('.gbp-code-hint')).toBeVisible();
+    await page.keyboard.press('Escape');
+    for (const width of [390,320]) {
+      await page.setViewportSize({width,height:640});
+      await page.goto(repo+'/tree/feature/parcel-metrics/sql');
+      await trigger.click();
+      await expect(page.locator('#gbp-code-panel:modal')).toBeVisible();
+      await tabs.last().click();
+      await expect(field).toHaveValue(/^git clone https?:\/\/.*civic-data.git$/);
+      await expect(menu.locator('#repository-clone-url')).toBeHidden();
+      await expect(menu.locator('a[href$="feature%2Fparcel-metrics.zip?path=sql"]')).toBeVisible();
+      await expect(menu.locator('a[href$="feature%2Fparcel-metrics.zip"]')).toBeVisible();
+      expect(await menu.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+      expect(await field.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+      await menu.getByLabel('Close',{exact:true}).click();
+      await expect(trigger).toBeFocused();
+    }
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer Add file keyboard, placement and mobile dialog in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await login(page);
+    await page.goto('/mira/sql-katas/tree/main/queries');
+    const trigger = page.locator('.gbp-tree-add > button');
+    const panel = page.locator('#gbp-add-panel');
+    const items = panel.getByRole('menuitem');
+    await trigger.press('ArrowDown');
+    await expect(items.first()).toBeFocused();
+    await items.first().press('End');
+    await expect(items.last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(items.last()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await trigger.press('ArrowUp');
+    await expect(items.last()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(items.first()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel).toBeHidden();
+    await trigger.press('Space');
+    await expect(panel).toBeVisible();
+    await page.setViewportSize({width:1024,height:248});
+    await expect.poll(async () => (await panel.boundingBox())!.y + (await panel.boundingBox())!.height).toBeLessThan((await trigger.boundingBox())!.y);
+    await page.setViewportSize({width:1024,height:768});
+    await page.click('.gbp-tree-code-menu > button');
+    await expect(panel).toBeHidden();
+    await trigger.click();
+    await expect(page.locator('#gbp-code-panel')).toBeHidden();
+    await page.click('.gbp-ref-trigger > button');
+    await expect(panel).toBeHidden();
+    await trigger.click();
+    await expect(page.locator('.gbp-ref-panel')).toBeHidden();
+    await page.setViewportSize({width:320,height:640});
+    await expect(panel).toBeHidden();
+    await trigger.click();
+    await expect(page.locator('#gbp-add-panel:modal')).toBeVisible();
+    expect((await trigger.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+    for (const item of await items.all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await panel.getByRole('button',{name:'Close'}).click();
+    await expect(trigger).toBeFocused();
+    await trigger.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/new\/main\/queries$/);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer fork dialog and network in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const trigger = page.locator('.gbp-fork-trigger');
+    const panel = page.locator('dialog.gbp-fork');
+    const submit = panel.getByRole('button',{name:'Create fork'});
+    const state = panel.getByRole('status');
+    await page.goto(repo);
+    await expect(trigger).toHaveAttribute('href',/signin/);
+    await login(page);
+    await page.goto(repo);
+    await trigger.press('Enter');
+    await expect(panel.getByLabel('Owner')).toHaveValue('mira');
+    await expect(panel.locator('option[value=datenwerkstatt]')).toBeDisabled();
+    await expect(panel.getByLabel('Repository name')).not.toBeEditable();
+    await expect(state).toContainText('mira/civic-data');
+    await expect(submit).toBeEnabled();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.route('**/api/v3/repos/mira/civic-data',route=>route.fulfill({json:{full_name:'mira/civic-data',fork:false}}));
+    await trigger.click();
+    await expect(state).toContainText('already exists');
+    await expect(submit).toBeDisabled();
+    await expect(state.locator('a')).toHaveAttribute('href','/mira/civic-data');
+    await panel.getByText('Cancel').click();
+    await page.goto('/mira/sql-katas');
+    await trigger.click();
+    await expect(state).toContainText('datenwerkstatt/sql-katas');
+    for (const width of [1024,390,320]) {
+      await page.setViewportSize({width,height:640});
+      await expect(submit).toBeVisible();
+      expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      if (width<768) expect((await submit.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await panel.getByText('View forks').click();
+    await expect(page.locator('.gbp-network')).toContainText('Origin');
+    await expect(page.locator('.gbp-network')).toContainText('No forks yet');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer notification menu keyboard and responsive layout in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const toggle = page.locator('.gbp-watch');
+    const panel = page.locator('.gbp-watch-panel');
+    const rows = panel.getByRole('menuitemradio');
+    await page.goto(repo);
+    await expect(toggle).toHaveCount(0);
+    await login(page);
+    await page.goto(repo);
+    await toggle.press('Space');
+    await expect(panel.getByRole('menuitemradio',{checked:true})).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(rows.first()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(rows.last()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(rows.first()).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(rows.last()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await toggle.press('ArrowDown');
+    await page.keyboard.press('Tab');
+    await expect(panel).toBeHidden();
+    await toggle.click();
+    await toggle.click();
+    await expect(panel).toBeHidden();
+    for (const width of [1024,390,320]) {
+      await page.setViewportSize({width,height:640});
+      await toggle.click();
+      await expect(panel).toBeVisible();
+      const rect = (await panel.boundingBox())!;
+      expect(rect.x).toBeGreaterThanOrEqual(0);
+      expect(rect.x+rect.width).toBeLessThanOrEqual(width+1);
+      expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      if (width<768) {
+        expect(Math.round(rect.y+rect.height)).toBe(640);
+        await expect(page.locator('.gbp-watch-panel:modal')).toBeVisible();
+        for (const item of await rows.all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      }
+      await panel.getByRole('button',{name:'Close'}).click();
+      await expect(toggle).toBeFocused();
+    }
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer subscription preferences and discussion controls in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const section = page.locator('.gbp-thread-notifications');
+    await page.goto(repo + '/issues/2');
+    await expect(section).toHaveCount(0);
+    await login(page);
+    for (const [path,subject,width] of [['/issues/2','issue',1440],['/pull/3','pull request',320]] as const) {
+      await page.setViewportSize({width,height:844});
+      await page.goto(repo + path);
+      const button = section.getByRole('button');
+      await expect(button).toHaveText(/^(Unsubscribe|Subscribe)$/);
+      const subscribed = await button.innerText() === 'Unsubscribe';
+      await expect(section.locator('#label-issue-notification')).toHaveText(
+        'You’re ' + (subscribed ? '' : 'not ') + 'subscribed to this ' + subject + '.');
+      await expect(section.getByRole('link')).toHaveAttribute('href','/mira/_notifications');
+      if (width<768) await expect(button).toHaveCSS('height','44px');
+      expect(await section.evaluate(x=>x.scrollWidth<=x.clientWidth)).toBe(true);
+    }
+    await page.locator('.gbp-watch').click();
+    await page.locator('.gbp-watch-panel').getByRole('link',{name:'Email notification settings'}).click();
+    await expect(page).toHaveURL(/\/mira\/_notifications$/);
+    const group = page.getByRole('group',{name:'Email notifications'});
+    await expect(group.getByRole('radio')).toHaveCount(2);
+    const initial = await group.locator(':checked').inputValue();
+    for (const value of ['true','false',initial]) {
+      const radio = group.locator('input[value="'+value+'"]');
+      await radio.check();
+      expect(await radio.evaluate((x:HTMLInputElement)=>new FormData(x.form!).getAll('disable'))).toEqual([value]);
+    }
+    await expect(page.getByRole('button',{name:'Save preferences'})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+}
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer Create new actions, keyboard and mobile sheet in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const button = page.locator('.gbp-create-trigger');
+    const panel = page.locator('#gbp-create-panel');
+    const links = panel.locator('a[role=menuitem]');
+    await page.goto(repo);
+    await expect(button).toHaveCount(0);
+    await login(page);
+    await page.goto('/');
+    await button.press('Space');
+    await expect(links).toHaveText(['New repository','Import repository','New snippet','New group']);
+    await expect(links.nth(0)).toHaveAttribute('href',/\/new$/);
+    await expect(links.nth(2)).toHaveAttribute('href','/gist/_new');
+    await expect(links.nth(3)).toHaveAttribute('href',/\/groups\/new$/);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    await page.goto(repo);
+    await button.press('ArrowDown');
+    await expect(links).toHaveCount(6);
+    await expect(links.first()).toBeFocused();
+    await expect(links.first()).toHaveAttribute('href',repo+'/issues/new');
+    await expect(links.nth(1)).toHaveAttribute('href',/\/civic-data\/compare(\?quick=true)?$/);
+    await expect(button).toHaveCSS('height','32px');
+    await checkOcticon(button.locator('i').first(),'plus');
+    await checkOcticon(button.locator('i').last(),'triangle-down');
+    await page.keyboard.press('ArrowUp');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await expect(links.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(panel).toBeHidden();
+    const avatar = page.locator('.gbp-user-trigger');
+    await avatar.click();
+    await expect(page.locator('#gbp-user-panel:modal')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await button.click();
+    await expect(page.locator('#gbp-user-panel')).toBeHidden();
+    await page.locator('.headbar').click({position:{x:2,y:2}});
+    await expect(page).toHaveURL(repo);
+    await expect(panel).toBeHidden();
+    for (const width of [390,320]) {
+      await page.setViewportSize({width,height:640});
+      await button.click();
+      await expect(page.locator('#gbp-create-panel:modal')).toBeVisible();
+      const box = await panel.boundingBox();
+      expect(box!.width).toBe(width);
+      expect(Math.round(box!.y+box!.height)).toBe(640);
+      for (const item of await links.all()) expect((await item.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await panel.getByRole('button',{name:'Close'}).click();
+      await expect(button).toBeFocused();
+    }
+    await button.press('Enter');
+    await links.nth(3).press('Space');
+    await expect(page).toHaveURL(/\/new\?init=import$/);
+    await expect(page.locator('#sourceUrl')).toBeVisible();
+    await expect(page.locator('[value=COPY]')).toBeChecked();
+  });
+}
+
+test('Primer Create new respects missing actions and retries failed context lookup', async ({page}) => {
+  test.skip(!primer);
+  await login(page);
+  // Simulate restricted header links and an absent snippets plugin, without changing server settings.
+  await page.route('**/datenwerkstatt/civic-data', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replaceAll('href="/new"', 'href="#"').replaceAll('href="/gist"', 'href="#"');
+    await route.fulfill({response,body});
+  });
+  await page.route('**/civic-data/issues',route=>route.fulfill({body:'<html></html>',contentType:'text/html'}));
+  let fail = true;
+  await page.route('**/civic-data/pulls',route=>fail ? route.fulfill({status:503}) : route.continue());
+  await page.goto(repo);
+  const button = page.locator('.gbp-create-trigger');
+  const panel = page.locator('#gbp-create-panel');
+  await button.click();
+  await expect(panel).toContainText('Reopen to retry');
+  await expect(panel.locator('a')).toHaveText(['New group']);
+  await page.keyboard.press('Escape');
+  fail = false;
+  await button.click();
+  await expect(panel.locator('a')).toHaveText(['New pull request','New group']);
+});
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer personal navigation keyboard and mobile in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    const button = page.locator('.gbp-user-trigger');
+    const panel = page.locator('#gbp-user-panel');
+    const links = panel.locator('a');
+    await page.goto(repo);
+    await expect(button).toHaveCount(0);
+    await login(page);
+    await expect(button.locator('img')).toHaveCSS('width','32px');
+    await page.locator('.gbp-create-trigger').click();
+    await button.click();
+    await expect(page.locator('#gbp-create-panel')).toBeHidden();
+    await expect(panel.locator('header span')).toHaveText('Mira Beispiel');
+    await expect(links).toHaveText(['Your profile','Your repositories','Your activity','Your snippets','Settings','Notifications','Sign out']);
+    expect(await links.evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual([
+      '/mira','/mira?tab=repositories','/mira?tab=activity','/gist/mira/_profile','/mira/_edit','/mira/_notifications','/signout'
+    ]);
+    await checkOcticon(links.first().locator('i'),'person');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(links.nth(1)).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+    await button.press('ArrowUp');
+    await expect(links.last()).toBeFocused();
+    await page.mouse.click(500,300);
+    await expect(panel).toBeHidden();
+    await expect(button).toBeFocused();
+    await page.goto(repo);
+    for (const width of [390,320]) {
+      await page.setViewportSize({width,height:640});
+      await expect(page.locator('.main-header')).toHaveCSS('height','52px');
+      await button.press('Space');
+      await expect(panel).toHaveCSS('width','320px');
+      await expect(links.first()).toHaveCSS('height','44px');
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth && el.matches(':modal'))).toBeTruthy();
+      await panel.getByRole('button',{name:'Close'}).click();
+      await expect(button).toBeFocused();
+    }
+    await button.press('Enter');
+    await links.nth(1).press('Space');
+    await expect(page).toHaveURL('/mira?tab=repositories');
+  });
+}
+
+test('Primer personal navigation uses the server administration link', async ({page}) => {
+  test.skip(!primer);
+  await login(page,true);
+  await page.locator('.gbp-user-trigger').click();
+  const admin = page.locator('#gbp-user-panel').getByText('Site administration');
+  await expect(admin).toHaveAttribute('href','/admin/users');
+  await admin.click();
+  await expect(page.locator('.gbp-admin')).toBeVisible();
+});
+
+for (const colorScheme of ['light','dark'] as const) {
+  test('Primer sign-in layout, field errors and retry in ' + colorScheme, async ({page}) => {
+    test.skip(!primer);
+    await page.emulateMedia({colorScheme});
+    await page.goto('/signin');
+    await checkMode(page,colorScheme);
+    await expect(page.locator('.main-header')).toBeHidden();
+    await expect(page.getByRole('heading',{name:'Sign in to GitBucket'})).toBeVisible();
+    await expect(page.getByRole('link',{name:'GitBucket home'})).toHaveAttribute('href',/\/$/);
+    const user = page.getByLabel('Username',{exact:true});
+    const password = page.getByLabel('Password',{exact:true});
+    const submit = page.getByRole('button',{name:'Sign in',exact:true});
+    await expect(user).toHaveAttribute('autocomplete','username');
+    await expect(password).toHaveAttribute('autocomplete','current-password');
+    await expect(password).toHaveAttribute('type','password');
+    await expect(page.locator('form[action="/signin"]')).not.toHaveAttribute('autocomplete','off');
+    for (const width of [1440,390,320]) {
+      await page.setViewportSize({width,height:width === 320 ? 360 : 850});
+      for (const el of [user,password,submit]) {
+        await expect(el).toHaveCSS('width',Math.min(352,width-32)+'px');
+        await expect(el).toHaveCSS('height','40px');
+      }
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
+    }
+    await page.route('**/signin/validate',route=>route.fulfill({status:503}),{times:1});
+    await submit.click();
+    await expect(page.getByRole('alert')).toContainText('Please try again');
+    await expect(submit).toBeEnabled();
+    await submit.click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    for (const field of [user,password]) {
+      await expect(field).toHaveAttribute('aria-invalid','true');
+      await expect(field).toHaveAccessibleDescription(/required/);
+    }
+    await user.fill('synthetic-login-test');
+    await password.fill('invalid-test-value');
+    await submit.click();
+    await expect(page.getByRole('alert')).toContainText('incorrect');
+    await expect(user).toHaveValue('synthetic-login-test');
+    await expect(password).toHaveValue('');
+    await checkOcticon(page.locator('.alert:visible i'),'stop');
+    await page.getByRole('button',{name:'Dismiss'}).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+  });
+}
+
+test('Primer sign-in preserves redirect and hash',async ({page,baseURL})=>{
+  test.skip(!primer);
+  expect(['localhost','127.0.0.1']).toContain(new URL(baseURL!).hostname);
+  await page.goto('/signin?redirect='+encodeURIComponent(sqlFile)+'#L3');
+  await page.locator('#userName').fill(DEMO.username);
+  await page.locator('#password').fill(DEMO.password);
+  await page.locator('#password').press('Enter');
+  await expect(page).toHaveURL(sqlFile+'#L3');
+  await expect(page.locator('.gbp-user-trigger')).toBeVisible();
+});

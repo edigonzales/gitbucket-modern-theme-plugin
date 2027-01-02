@@ -29,7 +29,7 @@
       setTimeout(() => {
         button.replaceChildren(icon(symbol));
         button.title = label;
-      }, 1800);
+      }, 2000);
     };
     return button;
   }

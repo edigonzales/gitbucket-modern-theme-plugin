@@ -170,16 +170,6 @@ span.error, .has-error .help-block, .text-danger, .has-error label { color: var(
 .label-success, .label-primary { background: var(--gbp-primary) !important; }
 .label-danger { background: var(--bgColor-danger-emphasis) !important; }
 .label.issue-status { padding: 6px 12px; border-radius: var(--borderRadius-full); font-size: 14px; }
-.alert {
-  background: var(--bgColor-accent-muted) !important;
-  color: var(--fgColor-default) !important;
-  border: 1px solid var(--borderColor-accent-muted);
-  border-radius: var(--borderRadius-default);
-}
-.alert.alert-success { background: var(--bgColor-success-muted) !important; border-color: var(--borderColor-success-muted); }
-.alert.alert-danger, .alert.alert-error { background: var(--bgColor-danger-muted) !important; border-color: var(--borderColor-danger-muted); }
-.alert.alert-warning { background: var(--bgColor-attention-muted) !important; border-color: var(--borderColor-attention-muted); }
-.alert a { color: inherit; }
 .dropdown-menu, .popover, .modal-content, #facebox .content, .ui-autocomplete, .ui-datepicker {
   color: var(--fgColor-default);
   background: var(--overlay-bgColor);
@@ -255,7 +245,6 @@ ul.dropdown-menu > li > a > i.octicon:first-child {
 .dropdown-menu .divider { background: var(--borderColor-default); }
 .modal-header, .modal-footer, hr { border-color: var(--borderColor-default); }
 .close, .close:hover { color: var(--fgColor-default); text-shadow: none; opacity: 1; }
-.tooltip .tooltip-inner { background: var(--bgColor-inverse); color: var(--fgColor-onInverse); }
 .pagination > li > :is(a,span) { color: var(--fgColor-link); background: var(--bgColor-default); border-color: var(--borderColor-default); }
 .pagination > li > a:is(:hover,:focus) { color: var(--fgColor-link); background: var(--bgColor-muted); border-color: var(--borderColor-default); }
 .pagination > .active > :is(a,span), .pagination > .active > :is(a,span):is(:hover,:focus) {

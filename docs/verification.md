@@ -1,5 +1,132 @@
 # Theme verification record
 
+## P3 Primer emoji
+
+2026-12-31 · Local theme and infra worktrees based on `b3bf4c4` and `c5c71dd`. The rebuilt image `4f59b0060ae1` passed 75 runtime checks on a temporary loopback instance with a separate Docker volume, seed data and INTERLIS fixtures. The installed Emoji 4.6.0 provider supplied 867 options. The image directory alone contains 873 PNGs.
+
+With `GITBUCKET_URL` set to that instance, Playwright 1.66.1 ran the following checks.
+
+```sh
+npx playwright test autocomplete.spec.ts --grep Emoji --browser=all --workers=3
+npx playwright test autocomplete.spec.ts --grep References --workers=1
+```
+
+Both commands exited 0. All 12 emoji cases passed across Chromium, Firefox and WebKit. All eight Chromium reference regressions passed. Both suites covered light and dark modes.
+
+The desktop cases exercise actual provider lookup counts, default and recent ordering, full and partial codes, aliases, arrows, Tab, Enter, Ctrl+J, Escape and mouse selection. Negative cases include times, URLs and closing colons. Mobile tests use touch emulation at 390×844 and 320×470 in a PR comment and load two real images through Markdown preview. No physical phone or screen reader was used.
+
+[Desktop light](screenshots/primer/autocomplete/popular-light.png) · [Desktop dark](screenshots/primer/autocomplete/popular-dark.png) · [Mobile light](screenshots/primer/autocomplete/emoji-mobile-light.png) · [Mobile dark](screenshots/primer/autocomplete/emoji-mobile-dark.png)
+
+## P3 Primer autocomplete
+
+2026-12-31 · Theme base `b3bf4c4`, infra base `c5c71dd`, both with local changes. Image `260440f458bc` passed 75 runtime checks (`python3 /seed/smoke_test.py --primer`) in an isolated loopback container with a temporary volume, seeded data and the INTERLIS viewer fixtures. The initial control run lacked the optional viewer repository. Seeding it fixed the viewer test.
+
+With `GITBUCKET_URL` set to the isolated instance, Playwright 1.66.1 used Chromium 161.0.8219.4, Firefox 162.0.1 and WebKit 27.2. The first command covers light and dark mode at 1440×900, 1024×768 and touch emulation at 390×844 and 320×470. The second selects Chromium image regressions.
+
+```sh
+npx playwright test autocomplete.spec.ts --browser=all --workers=3
+npx playwright test image.spec.ts --grep 'Primer (issue detail|PR conversation|new issue|compare shares|keeps INTERLIS|keeps the repository header)'
+```
+
+All 24 autocomplete cases passed across runs. Chromium and WebKit passed all 16 cases in parallel. Firefox timed out waiting for network idle after sign-in during the parallel run (exit 1). Repeating `npx playwright test autocomplete.spec.ts --browser=firefox --workers=1` passed 8/8 (exit 0). The selected image suite passed 8/8 (exit 0).
+
+The tests exercise typing in issue comments, new issues and PR comments, exact-number ranking, multiple words, keyboard insertion, focus, Escape, cache hit and expiry, emoji completion, touch selection and a live colour switch. Tests use real references plus browser-only status fixtures for merged, draft and closed PRs, intercepted API failures and a simulated clock advance. No physical phone keyboard, screen reader or full image suite was tested.
+
+[Users light](screenshots/primer/autocomplete/people-light.png) · [Users dark](screenshots/primer/autocomplete/people-dark.png) · [References light](screenshots/primer/autocomplete/references-light.png) · [References dark](screenshots/primer/autocomplete/references-dark.png) · [Mobile light](screenshots/primer/autocomplete/mobile-light.png) · [Mobile dark](screenshots/primer/autocomplete/mobile-dark.png)
+
+## P3 Primer preview cards
+
+Image `e5499ac61c0d` passed 74 runtime checks on a separate loopback container with a temporary volume, synthetic repositories and the INTERLIS plugin. With `GITBUCKET_URL` set to that instance, run `npx playwright test hovercards.spec.ts tooltips.spec.ts --browser=all`.
+
+All 42 preview and tooltip cases passed in Chromium, Firefox and WebKit. Thirteen selected Chromium regressions passed, including the mobile filter menu, file finder, history and INTERLIS viewer. The full image suite was not run.
+
+The preview tests cover five card types, mouse transitions, Alt + Down, Escape and focus return in both colour schemes. At 320 px they exercise a touch dialog, group preview and direct link navigation. Injected Markdown references point to real public and private repositories. The tests check guest, owner and signed-out access, delayed requests and cache reuse. The expiry test advances the page clock. The open pull request is real. Merged, draft and closed examples use browser-only response overrides.
+
+[User](screenshots/primer/hovercards/user-dark.png) · [Group](screenshots/primer/hovercards/group-light.png) · [Repository](screenshots/primer/hovercards/repository-light.png) · [Issue](screenshots/primer/hovercards/issue-dark.png) · [Pull request](screenshots/primer/hovercards/pull-light.png) · [Mobile light](screenshots/primer/hovercards/mobile-light.png) · [Mobile dark](screenshots/primer/hovercards/mobile-dark.png)
+
+## P3 Primer tooltips and popovers
+
+Image `9f6569215aca` passed 73 runtime checks on a separate loopback container with a temporary volume, synthetic repositories and the INTERLIS plugin. With `GITBUCKET_URL` pointing at that instance, `npx playwright test tooltips.spec.ts --browser=all` passed all 18 cases. Chromium, Firefox and WebKit covered light and dark mode, mouse and keyboard hints, timestamp details, 320 px touch emulation, SHA copying, keyboard shortcuts, truncated file paths, avatar hints, UML zoom and export. The plain-text popover and Markdown boundary test uses injected controls.
+
+Ten selected Chromium image regressions passed for the viewer, header, issue list, history, branches, labels and file finder. The full image suite was not run.
+
+[UML light](screenshots/primer/tooltips/uml-light.png) · [UML dark](screenshots/primer/tooltips/uml-dark.png) · [Date details](screenshots/primer/tooltips/time-light.png) · [Mobile dark](screenshots/primer/tooltips/mobile-dark.png)
+
+## P3 Primer confirmations
+
+All 18 confirmation tests passed on image `d6b1ae14d4d4` in Chromium, Firefox and WebKit, in light and dark mode. The first Firefox run interrupted a page load. The test now waits for navigation after revocation and deletion. The repeated run passed in both modes.
+
+Run only on a new loopback container with registration enabled and no retained volume. The [confirmation tests](../tests/confirmation.spec.ts) create synthetic users, groups, repositories and tokens. The feedback suite also uses an initialized public `root/example`.
+
+```sh
+export GITBUCKET_URL="http://$(docker port gb-confirm-final 8080)"
+DISPOSABLE_CONFIRMATION=1 DISPOSABLE_FEEDBACK=1 npx playwright test confirmation.spec.ts feedback.spec.ts --browser=all
+```
+
+The browser tests exercise focus, Escape, exact input, Enter, cancellation, AJAX failure and retry, token revocation, label removal and repository deletion. The move test checks one POST per operation and verifies the transferred repository through the API. Account and group deletion, password changes and SQL import stop at confirmation. The remaining controls, including keys and webhooks, use GitBucket 4.48 markup fixtures with outgoing actions blocked. Native navigation warnings remain enabled.
+
+[Label](screenshots/primer/confirmation/label-light.png) · [Transfer](screenshots/primer/confirmation/transfer-dark.png) · [Mobile light](screenshots/primer/confirmation/mobile-light.png) · [Mobile dark](screenshots/primer/confirmation/mobile-dark.png)
+
+## P3 Primer feedback
+
+All six feedback cases passed on the final image in Chromium, Firefox and WebKit in light and dark mode. All twelve sign-in and registration cases passed before the final account-settings CSS adjustment for the SMTP success color.
+
+Use an isolated image with a fresh database, registration enabled, and a disposable public repository `root/example` initialized on `main`. The tests save repository settings and exercise the branch protection form. Do not run them against retained data.
+
+```sh
+export GITBUCKET_URL="http://$(docker port gb-feedback-final 8080)"
+DISPOSABLE_FEEDBACK=1 DISPOSABLE_REGISTRATION=1 npx playwright test tests/feedback.spec.ts tests/registration.spec.ts tests/image.spec.ts --browser=all -g 'Primer feedback|Primer registration|Primer sign-in layout'
+```
+
+The [feedback tests](../tests/feedback.spec.ts) cover 1440, 390 and 320 px in both color schemes. They exercise repository save and retry, branch warnings, validation, copy confirmation, webhook errors, priority ordering, SMTP and import validation. Playwright supplies simulated network failures, SMTP replies, a multi-field validation response and a sign-in announcement. The browser dismisses the destructive import confirmation and blocks the import endpoint. No external SMTP server or webhook receiver is needed.
+
+[Saved](screenshots/primer/feedback/saved-light-320.png) · [Branch warning](screenshots/primer/feedback/warning-dark-320.png) · [Validation](screenshots/primer/feedback/url-dark-320.png) · [Retry](screenshots/primer/feedback/network-light-1440.png) · [Information](screenshots/primer/feedback/info-dark-320.png) · [Mail test](screenshots/primer/feedback/mail-light-320.png)
+
+
+## P3 Primer error pages
+
+The rebuilt image passed 18 Playwright tests in Chromium, Firefox and WebKit across light and dark mode. The disposable instance used a fresh H2 database with registration and password recovery enabled. Compile the [test plugin](../tests/fixtures/errors/Fixture.scala) with Scala 2.13.18 against the image’s `WEB-INF/lib/*`, package the resulting classes at the root of a JAR and mount it read-only at `/opt/gitbucket-plugins/error-fixture.jar` on the isolated container. Never install this plugin on a shared server.
+
+```sh
+export GITBUCKET_URL="http://$(docker port gb-errors-check 8080)"
+DISPOSABLE_ERRORS=1 DISPOSABLE_REGISTRATION=1 npx playwright test tests/errors.spec.ts tests/registration.spec.ts tests/image.spec.ts --browser=all -g 'Primer error|Primer registration|Primer sign-in layout'
+```
+
+Checks cover 1440, 390 and 320 px, native 404 and 500 HTML, GET after failed POST, repository search, keyboard access, administrator-only diagnostics, clipboard handling, invalid password links, JSON and AJAX errors. The 400, 401, 403 and 503 layouts use simulated responses based on the GitBucket template. Responses without that template stay unchanged. Additional Chromium checks found a test repository through the missing-file search in both modes. Missing issues and pull requests returned 404. A missing directory returned GitBucket’s own 500. No repository link is guessed from the URL.
+
+[404 light](screenshots/primer/errors/404-light-1440.png) · [404 mobile dark](screenshots/primer/errors/404-dark-320.png) · [500 mobile dark](screenshots/primer/errors/500-dark-320.png) · [Admin mobile](screenshots/primer/errors/admin-light-320.png) · [Expanded details](screenshots/primer/errors/details-dark-1440.png)
+
+
+## P3 Primer Code menu
+
+Six checks passed with `npm run test:image -- --browser=all -g 'Primer Code menu'` and five Chromium regression checks passed for repository colours, header and directory listings. The colour check uses an SQL file with a linked author. Checked clipboard strings and denial with a clipboard stub, tab navigation, retry, focus and both mobile colour modes. Inspected Chromium screenshots at 1440, 1024, 390 and 320 px. The HTTP clone succeeded. Compared the main/queries and feature/parcel-metrics/sql ZIP contents byte for byte with the corresponding repository archives.
+
+An isolated GitBucket instance with SSH enabled supplied the expected SSH URL, CLI command and Desktop link at the root and in a tagged directory. No SSH connection, external desktop application, physical phone or OS clipboard was exercised.
+
+[Light](screenshots/primer/code-light.png) · [CLI dark](screenshots/primer/code-cli-dark.png) · [Mobile light](screenshots/primer/code-mobile-light.png) · [Mobile dark](screenshots/primer/code-mobile-dark.png)
+
+## P3 Primer file finder
+
+The packaged image was checked with `npm run test:image -- --browser=all -g 'Primer file finder'` in light and dark mode. Tests cover keyboard navigation, a new tab, immediate Enter, Escape, direct access, file and repository history, Blame, INTERLIS tabs, branch names containing slashes and retry after a failed listing. Six additional Chromium checks passed for search, repository listings and the branch switcher. A disposable instance verified a tag and full SHA, URL encoding for spaces and #, and a 65-entry tree. Mobile checks used desktop browser viewports without a physical on-screen keyboard.
+
+[Light](screenshots/primer/finder-1440.png) · [Dark](screenshots/primer/finder-1024.png) · [Mobile dark](screenshots/primer/finder-390.png) · [Mobile light](screenshots/primer/finder-320.png)
+
+## P3 Primer file moves
+
+Six tests passed with `npm run test:image -- --browser=all -g 'Primer file paths'` in Chromium, Firefox and WebKit in light and dark mode. Checked the path controls, Ace mode, duplicate names, missing final newline, preview, dialog and form data. Inspected 1440, 1024, 390 and 320 px layouts in Chromium. Mobile checks used simulated viewports.
+
+On an isolated instance, direct and pull request moves preserved the Git blob. A rename without a final newline showed the warning and GitBucket added the newline. During an earlier run a request interception failed on the retained local SQL fixture. Commit 5ceff65 was reverted in de87009 and the tree verified identical to 720390a. The regression test now reads FormData without submitting.
+
+[Light](screenshots/primer/move-light.png) · [Diff](screenshots/primer/move-diff.png) · [Mobile](screenshots/primer/move-mobile.png) · [Dialog](screenshots/primer/move-dialog.png)
+
+## P3 Primer file deletion
+
+Rebuilt the Compose image and verified Primer assets. All eight targeted Chromium tests passed with `npm run test:image -- -g 'Primer file (deletion|upload|editor)|direct links, form and viewer'`. Both deletion tests also passed with each of Firefox and WebKit. Checked SQL and INTERLIS previews, line counts, Escape, focus restoration and retained message and branch selection. Inspected light and dark layouts at desktop and simulated mobile sizes, with overflow checks at 1440, 1024, 390 and 320 px. No hardware phone test.
+
+On a disposable instance, verified empty and binary file fallbacks, a direct deletion commit and deletion via a new branch with a pull request. No deletion was submitted on the persistent instance.
+
+[Light](screenshots/primer/delete-light.png) · [Dark](screenshots/primer/delete-dark.png) · [Mobile](screenshots/primer/delete-mobile.png) · [Dialog](screenshots/primer/delete-dialog.png)
+
 ## P3 Primer branch and tag picker
 
 Infra `c5c71dd`. The Chromium image suite passed 86 tests and skipped the admin write on retained data. Verified the generated assets and 62 runtime checks. All twelve targeted tests passed across Chromium, Firefox and WebKit. Covered repository roots, directories, source files, INTERLIS files, blame and history in both colour modes. Tested guest permissions, tab changes, keyboard navigation, search clearing, empty states, duplicate names, modal layout at 320 px and button focus restoration.
@@ -857,3 +984,258 @@ On 5e09280 with local changes, `npx playwright test -g 'renders and navigates th
 On 5e09280 with local changes, `npm run test:theme -- -g 'loads local fonts|highlights Java|renders and navigates|both diff modes'` passed 4/4 (exit 0, Playwright 1.66.1, Chromium 161.0.8219.4). Checked keyword weight and syntax colours in [Java source](screenshots/after/syntax-java.png), the unsaved Markdown issue preview and the pull request diff. The lowest calculated contrast for the new colours was 5.34:1 on the addition background. Deletion contrast was checked via tokens.
 
 Additional source and diff checks at 1440×900, 1024×768 and 390×844 found no page-level horizontal overflow. Reviewed desktop source and mobile source and diff screenshots. The full suite and other browsers were not run for this change.
+
+### Add file · 2026-12-31
+
+P3 working tree based on b3bf4c4, Playwright 1.66.1. Primer asset check passed and the rebuilt Compose service became healthy. Both final commands exited 0.
+
+- `npm run test:image -- --browser=all --output=/tmp/gb-addtest -g 'Primer Add file'` passed 6 cases across Chromium, Firefox and WebKit. Includes keyboard traversal, flip at 1024×248, dismissal, menu switching and folder navigation.
+- `npm run test:image -- --output=/tmp/gb-addfinal -g 'Primer Code menu|Primer directory listing'` passed 4 Chromium cases after updating the mobile test to dismiss the modal before switching menus.
+
+Inspected Chromium screenshots in screenshots/primer/add-{1440,1024,390,320}.png at 1440×900 and 390×844 light, 1024×768 and 320×640 dark. Verified live colour change and keyboard activation of Upload files. Mobile sizes simulated. No file submission or physical device tests.
+
+### Fork dialog and network · 2026-12-31
+
+P3 working tree based on b3bf4c4, Playwright 1.66.1. `npm run primer:check`, Compose config and image rebuild with health check passed. `./scripts/smoke-test.sh` passed all 62 checks. `npm run test:image -- --output=/tmp/gb-fkregr -g 'Primer keeps the repository header|Primer repository and profile colours|Primer directory listing'` passed 5 Chromium cases (exit 0).
+
+Inspected Chromium dialogs at 1440×900 and 390×844 light, 1024×768 and 320×640 dark, plus the empty network in mobile light and dark. See screenshots/primer/fork-*.png. A disposable instance of the rebuilt image on port 18943 created a real group fork and separately two unrelated repositories with the same name. Opening the dialog again correctly distinguished both conflicts. Inspected the populated network on desktop in light mode and mobile in dark mode. The instance was removed. No retained repositories were changed. Mobile sizes were simulated. Hidden private destinations and concurrent changes remain subject to GitBucket's access rules and final server check.
+
+`npm run test:image -- --browser=all --output=/tmp/gb-fktest -g 'Primer fork dialog'` passed 6 cases (exit 0) in Chromium, Firefox and WebKit for both colour modes. The automated same-name case uses a mocked repository response. The disposable test above verified actual server responses independently.
+
+### Repository notifications · 2026-12-31
+
+P3 working tree based on b3bf4c4, Playwright 1.66.1. Primer assets regenerated and verified, Compose configuration validated, rebuilt service healthy. The read-only smoke script passed 63 runtime checks. Inspected Chromium screenshots in screenshots/primer/watch-{1440,1024,390,320}.png at 1440×900 and 390×844 light, 1024×768 and 320×640 dark. Mobile devices were emulated. Verified the control on 14 repository views including issue and PR lists and details, changed files, wiki, settings, branches, releases, network, root, folder, file and history.
+
+A disposable instance on port 18943 saved ignoring, not_watching and watching via the native endpoint. Each choice persisted across reload. A delayed simulated 503 received one request for two quick inputs. Selection stayed unchanged, an error appeared (watch-error.png) and retry succeeded. The container was removed. Only desktop horizontal positioning changed after this exercise. No notification preferences were submitted on the retained instance.
+
+- `npm run test:image -- --browser=all --output=/tmp/gb-watchtests -g 'Primer notification menu'` passed all 6 cases in Chromium, Firefox and WebKit (exit 0).
+- `npm run test:image -- --output=/tmp/gb-watchregr -g 'Primer keeps the repository header|Primer fork dialog'` passed 3 Chromium regression cases (exit 0).
+
+### Notification preferences and subscriptions · 2026-12-31
+
+P3 working tree b3bf4c4 with local changes, Playwright 1.66.1. Rebuilt image healthy, Primer assets verified, 63 smoke checks passed. Chromium screenshots at 1440 and 390 px light, 1024 and 320 px dark (900 px viewport height) covered settings, issues and pull requests without page overflow. Mobile sizes were simulated. See screenshots/primer/notifications-*.png.
+
+On an isolated instance, toggled email off and on, unsubscribed and resubscribed on a real issue and pull request and reloaded after every change. A delayed simulated HTTP 500 preserved the label, blocked duplicate submissions and allowed retry. The disposable instance was removed. Afterwards adjusted radio alignment and tightened detection of the native plugin markup. No email delivery test and no retained account changes.
+
+`npm run test:image -- --output=/tmp/gb-nreg -g 'Primer personal settings and syntax preview|Primer notification menu keyboard|Primer PR conversation keeps guest permissions|Primer issue detail uses the shared timeline'` passed all 6 Chromium cases (exit 0).
+
+`npm run test:image -- --browser=all --output=/tmp/gb-notifcases -g 'Primer subscription preferences'` passed 6 cases in Chromium, Firefox and WebKit in both colour modes (exit 0).
+
+### Header Create new menu · 2026-12-31
+
+P3 working tree b3bf4c4 with local changes, Playwright 1.66.1. Primer asset checks and 64 runtime checks passed after rebuilding the image. Reviewed Chromium captures in light mode at [1440 × 900](screenshots/primer/create-menu-1440.png) and [390 × 844](screenshots/primer/create-menu-390.png) and dark mode at [1024 × 768](screenshots/primer/create-menu-1024.png) and [320 × 640](screenshots/primer/create-menu-320.png). Mobile checks used simulated viewports. The import check stopped at the preselected form. No repositories or issues were created. Missing actions and HTTP 503 responses were simulated.
+
+`npm run test:image -- --browser=all --output=/tmp/gb-plusfinal -g 'Primer Create new'` passed 9 cases in Chromium, Firefox and WebKit (exit 0).
+
+`npm run test:image -- --output=/tmp/gb-plusreg -g 'Primer keeps the repository header|Primer repository creation form|Primer directory listing|Primer Code menu|Primer Add file|Primer search categories'` passed 11 Chromium cases (exit 0).
+
+### Personal navigation · 2026-12-31
+
+P3 working tree b3bf4c4 with local changes. Built with `docker compose up -d --build --wait gitbucket`. Primer assets verified and 67 runtime checks passed with `./scripts/smoke-test.sh --primer`. Reviewed Chromium captures of the repository header and panel in light mode at [1440 × 900](screenshots/primer/user-menu-1440.png) and [390 × 844](screenshots/primer/user-menu-390.png) and dark mode at [1024 × 768](screenshots/primer/user-menu-1024.png) and [320 × 640](screenshots/primer/user-menu-320.png). The [admin view](screenshots/primer/user-menu-admin.png) includes the server-provided administration action. Mobile checks used simulated viewports. A simulated profile HTTP 503 kept the handle and navigation to notification preferences usable.
+
+`npm run test:image -- --browser=all --output=/tmp/gb-usercheck -g 'Primer personal navigation|Primer Create new'` passed 18 cases in Chromium, Firefox and WebKit (exit 0). The tests cover focus restoration after backdrop dismissal, keyboard navigation, the two header menus, mobile layout and role-dependent links.
+
+`npm run test:image -- --output=/tmp/gb-user3reg -g 'Primer user profile|Primer personal settings|Primer search categories|Primer notification menu|Primer subscription preferences|Primer keeps the repository header'` passed 11 Chromium cases (exit 0).
+
+### Sign in · 2026-12-31
+
+P3 working tree b3bf4c4 with local changes. Rebuilt the image with `docker compose up -d --build --wait gitbucket`, verified Primer assets and passed 68 runtime checks. Reviewed Chromium at [1440](screenshots/primer/signin-1440.png) and [390](screenshots/primer/signin-390.png) in light mode and [1024](screenshots/primer/signin-1024.png) and [320](screenshots/primer/signin-320.png) in dark mode. Mobile dimensions were simulated. Checked [rejected sign-in](screenshots/primer/signin-error.png), empty fields and a simulated HTTP 503 followed by retry. Verified autocomplete attributes only. Optional registration, recovery and OpenID Connect controls were previewed with simulated markup.
+
+`npm run test:image -- --browser=all --output=/tmp/gb-signfinal -g 'Primer sign-in'` passed 9 tests in Chromium, Firefox and WebKit including a real demo sign-in with a file redirect and line fragment.
+
+`npm run test:image -- --output=/tmp/gb-signreg -g 'Primer repository and profile colours|Primer personal navigation'` passed 5 Chromium regression tests.
+
+### Account registration · 2026-12-31
+
+Built the P3 image with `docker compose build gitbucket` and verified Primer assets. Started a disposable loopback-only container with a fresh GitBucket home, no persistent volume and `allow_account_registration=true`. The retained instance remained unchanged.
+
+With GITBUCKET_URL pointing at the isolated container, `DISPOSABLE_REGISTRATION=1 npx playwright test tests/registration.spec.ts tests/image.spec.ts -g 'Primer registration|Primer sign-in layout' --browser=all` passed 12 cases across Chromium, Firefox and WebKit. The registration suite writes temporary accounts. It covers required fields, visibility toggle, autocomplete attributes, simulated validation failure, optional fields, additional email validation, picture upload and subsequent sign-in. A separate delayed validation check confirmed that two immediate submits sent one request. No external password manager was used.
+
+Reviewed [desktop light](screenshots/primer/register-1440.png), [desktop dark](screenshots/primer/register-1024.png), [mobile light](screenshots/primer/register-390.png), [mobile dark](screenshots/primer/register-320.png), [expanded profile](screenshots/primer/register-open.png), [field errors](screenshots/primer/register-errors.png) and the shared sign-in view. Mobile widths used simulated viewports.
+
+### Password recovery · 2026-12-31
+
+Rebuilt P3 with `docker compose build gitbucket`. Used two disposable GitBucket homes with no mounted data. Each had a local Mailpit v1.27.8 instance sharing the GitBucket container's network namespace. Only loopback ports were published. GitBucket settings included `allow_account_registration=true`, `allow_reset_password=true`, `notification=true`, `useSMTP=true`, `smtp.host=127.0.0.1`, `smtp.port=1025` and `smtp.from_address=test@example.test`. Without notifications GitBucket displayed the sent screen but did not send mail.
+
+With GITBUCKET_URL and MAILPIT_URL pointing at the isolated HTTP endpoints (127.0.0.1 with ephemeral ports), ran `DISPOSABLE_REGISTRATION=1 npx playwright test tests/reset.spec.ts tests/registration.spec.ts tests/image.spec.ts -g 'Primer password recovery|Primer registration|Primer sign-in layout' --browser=all`. All 18 tests passed. This suite writes synthetic accounts. The six recovery runs checked the neutral response for unknown addresses, retry after a simulated HTTP 503, actual SMTP delivery, password confirmation, server length validation, old password rejection, new password acceptance and scoped 404 handling. A second instance with `reset_password_token_expiration=0` demonstrated real expiry after delivery in both colour modes. HTTP 404 was preserved.
+
+| Chromium | Light (1440 px) | Dark (320 px) |
+| --- | --- | --- |
+| Request | [Light](screenshots/primer/reset/request-light.png) | [Dark](screenshots/primer/reset/request-dark.png) |
+| Inbox prompt | [Light](screenshots/primer/reset/sent-light.png) | [Dark](screenshots/primer/reset/sent-dark.png) |
+| New password | [Light](screenshots/primer/reset/password-light.png) | [Dark](screenshots/primer/reset/password-dark.png) |
+| Mismatch | [Light](screenshots/primer/reset/mismatch-light.png) | [Dark](screenshots/primer/reset/mismatch-dark.png) |
+| Updated | [Light](screenshots/primer/reset/complete-light.png) | [Dark](screenshots/primer/reset/complete-dark.png) |
+| Invalid | [Light](screenshots/primer/reset/invalid-light.png) | [Dark](screenshots/primer/reset/invalid-dark.png) |
+
+Additional simulated mobile captures at 390 px show expired links in [light](screenshots/primer/reset/expired-light.png) and [dark](screenshots/primer/reset/expired-dark.png) mode.
+
+### Reactions in the packaged Primer image
+
+Use a separate, freshly seeded instance for [the write tests](../../gitbucket-reactions-plugin/README.md). They add activity to the private repository, which changes dashboard and profile fixture ordering. The test suite covers signed-in and guest visibility, private access, removal and deletion, keyboard operation, failed writes, PR discussion and inline review consistency. Touch emulation exercises all eight choices and wrapping at 320 px in Chromium and WebKit. Firefox runs the desktop and small viewport keyboard tests.
+
+[Issue, light](screenshots/primer/reactions/issue-light.png) · [Issue, dark](screenshots/primer/reactions/issue-dark.png) · [Inline review, light](screenshots/primer/reactions/review-light.png) · [Inline review, dark](screenshots/primer/reactions/review-dark.png) · [Mobile, light](screenshots/primer/reactions/mobile-light.png) · [Mobile, dark](screenshots/primer/reactions/mobile-dark.png)
+
+### Issue and pull request Markdown editor
+
+The Primer source-links plugin injects `markdown.js` on issue, compare and PR pages, including Files changed. Its matching stylesheet is `components/markdown.css`. Releases, wiki pages and milestones keep their own controls. Screenshots show [Write](screenshots/primer/markdown/lightWrite.png), [Preview](screenshots/primer/markdown/darkPreview.png), [compact tools](screenshots/primer/markdown/mobile-dark.png) and [a review editor](screenshots/primer/markdown/review-light.png).
+
+Run `npx playwright test markdown.spec.ts` against the seeded image. The layout checks exercise both themes, compare, issues, PRs, inline reviews and compact widths. They check the active tab against the toolbar baseline and editor background. Formatting and preview tests cover failed previews, selection, autocomplete and editing existing content.
+
+Only on a disposable seed, set `DISPOSABLE_MARKDOWN=1` and `GITBUCKET_URL` to the isolated loopback instance. This enables real upload and comment submissions, including a review comment. Run with one worker. Use fresh fixtures for other tests that depend on the original timeline.
+
+## Rendered Markdown in the packaged Primer theme
+
+2026-12-31 · b3bf4c4 with local changes · Playwright 1.66.1 · GitBucket 4.48.0, Java 25
+
+Run `npx playwright test rendered.spec.ts --workers=1` with `GITBUCKET_URL` pointing to the seeded loopback instance. For the full run, create a disposable instance with a separate home volume, install the viewer and seed the standard fixtures. Add a public repository `mira/render-check` with `tests/fixtures/rendered.md` as `README.md` on main. Set `DISPOSABLE_RENDER=1` only there. It enables real issue comments and document checks. Use `--browser=webkit` for the second engine. Only Chromium grants clipboard access to verify the copied code.
+
+The document tests cover the repository and blob at 1440, 1024, 390 and 320 px. Preview and submission checks cover the five alert types, normal quotes, literal markers, highlighted code, task lists, headings, tables and mobile overflow. The inline review test switches colour schemes in the open editor.
+
+[Light document](screenshots/primer/rendered/document-1440-light.png) · [Dark document](screenshots/primer/rendered/document-1440-dark.png) · [Mobile](screenshots/primer/rendered/document-390-light.png) · [Mobile preview](screenshots/primer/rendered/preview-390-dark.png)
+
+The final local image 97eba6dd014d passed 78 smoke checks and all five rendered.spec.ts tests in each of Chromium and WebKit (exit 0). The targeted Chromium regression run before the inline review boundary fix passed 13 image cases, including wiki, releases, milestones, repository listings, profiles and viewer checks. The full image suite was not run.
+
+## Extended Markdown
+
+2026-12-31 · GitBucket 4.48.0 · ARM64 · Java 25 · Playwright 1.66.1 · Docker image ce6dcd3aea17
+
+Follow the [plugin fixture setup](../../gitbucket-markdown-plugin/README.md). On the isolated instance, `DISPOSABLE_DETAILS=1 npx playwright test disclosures.spec.ts --browser=chromium --workers=1` and the corresponding WebKit command each passed all four cases (exit 0). Both colour schemes, 1440/1024/390/320 px, native keyboard toggles, saved issue comments, previews, both renderer extensions, literal code, attribute filtering and reference URLs were checked. The image passed 78 runtime checks. Sixteen selected image, editor and Markdown regression tests passed before the final change to reference URLs. Five selected editor, rendered Markdown and inline review checks passed again on the final image. No full suite or AMD64 run.
+
+[Desktop light](screenshots/primer/disclosures/guide-1440-light.png) · [Desktop dark](screenshots/primer/disclosures/guide-1440-dark.png) · [Mobile light](screenshots/primer/disclosures/guide-390-light.png) · [Mobile dark](screenshots/primer/disclosures/guide-390-dark.png)
+
+### Responsive Markdown images
+
+2026-12-31 · GitBucket 4.48.0 · ARM64 · Java 25 · Extended Markdown 1.1.0 · Docker image 3d4a4f48f431
+
+Use the [picture fixture](../../gitbucket-markdown-plugin/tests/pictures/README.md) and [setup instructions](../../gitbucket-markdown-plugin/README.md) on a disposable server. The tests in `pictures.spec.ts` inspect loaded images via currentSrc and naturalWidth after switching between light and dark in the same page at 1440, 1024, 390 and 320 px at DPR 1 and 2. They also check WebP selection, invalid lists, fallback, wiki previews, paths on a branch with a slash, issue preview and saved comments. AVIF and external HTTPS are checked as markup only. The test page uses local images.
+
+[Desktop light](screenshots/primer/pictures/model-1440-light.png) · [Desktop dark](screenshots/primer/pictures/model-1440-dark.png) · [Mobile light](screenshots/primer/pictures/model-390-light.png) · [Mobile dark](screenshots/primer/pictures/model-390-dark.png)
+
+All six cases passed in Chromium, Firefox and WebKit (the wiki request test ran separately in Chromium and WebKit). The image passed 78 runtime checks and 13 selected Chromium regression tests for disclosures, wiki, repository listings, editors, review previews and Markdown. A direct commit URL also produced revision-specific raw image URLs. Primer asset verification and Compose configuration checks passed. No full suite or AMD64 run.
+
+### Technical Markdown documents
+
+GitBucket 4.48.0 · ARM64 · Java 25 · Extended Markdown 1.3.0 · Docker image 551f82aed4db
+
+The [combined fixture and setup](../../gitbucket-markdown-plugin/README.md) ran on a separate loopback container and volume. Five cases from `tests/document.spec.ts` passed in each of Chromium, Firefox and WebKit. The repeated saved comment case ran separately. Checks covered live colour changes, 1440/390/320 px, headings, paths, footnote links, escaped table pipes, inline and display formulas, Mermaid, invalid input, swatches, issue and review previews, literal code and local loading. Clipboard and fullscreen were exercised in Chromium. The selected 21 Chromium regression cases covered disclosures, the INTERLIS viewer, wiki, tree, editor, responsive images, rendered Markdown and review comments. All 78 runtime checks passed. No full application suite, native phone or AMD64 run.
+
+[Desktop light](screenshots/primer/handbook/readme-1440-light.png) · [Desktop dark](screenshots/primer/handbook/readme-1440-dark.png) · [Mobile light](screenshots/primer/handbook/readme-390-light.png) · [Mobile dark](screenshots/primer/handbook/readme-390-dark.png) · [Issue light](screenshots/primer/handbook/discussion-light.png) · [Issue dark](screenshots/primer/handbook/discussion-dark.png)
+
+### Primer Mermaid viewer
+
+The [combined README](../../gitbucket-markdown-plugin/tests/README.md) now includes eight diagram types and an additional wide class model. Use a disposable P3 container, the seeded repositories and the [handbook setup](../../gitbucket-markdown-plugin/README.md). Point GITBUCKET_URL at the isolated container. The document tests write temporary comments.
+
+```sh
+DISPOSABLE_HANDBOOK=1 npx playwright test document.spec.ts mermaid.spec.ts --browser=all --workers=1
+```
+
+The gallery downloads all nine SVG files per colour scheme and opens the saved files outside GitBucket. The navigation checks cover a wide model, keyboard shortcuts, pointer drag, wheel zoom, focus restoration and resizing the dialog at 390 and 320 CSS pixels. The two-finger test uses Chromium's touch protocol. Desktop browser emulation does not test a physical touchscreen.
+
+| Example | Light | Dark |
+| --- | --- | --- |
+| Inline flowchart | [Screenshot](screenshots/primer/mermaid/flow-light.png) | [Screenshot](screenshots/primer/mermaid/flow-dark.png) |
+| Expanded model | [Screenshot](screenshots/primer/mermaid/dialog-light.png) | [Screenshot](screenshots/primer/mermaid/dialog-dark.png) |
+| Mobile classes | [Screenshot](screenshots/primer/mermaid/mobile-light.png) | [Screenshot](screenshots/primer/mermaid/mobile-dark.png) |
+| Downloaded SVG | [Model](screenshots/primer/mermaid/model-light.svg) | [Model](screenshots/primer/mermaid/model-dark.svg) |
+
+P3 ARM64 image b02eed8713fb passed 78 runtime checks, 27 selected Chromium regression checks and 28 document and Mermaid cases across Chromium, Firefox and WebKit. The two non-Chromium pinch cases were skipped. Clipboard and browser fullscreen were exercised in Chromium. No full application suite or AMD64 run.
+
+## MathJax in Primer
+
+Use the disposable handbook setup above with the [shared examples](../../gitbucket-markdown-plugin/tests/README.md#formeln). Set GITBUCKET_URL to the isolated loopback instance and run `DISPOSABLE_HANDBOOK=1 npx playwright test math.spec.ts document.spec.ts mermaid.spec.ts --browser=all --workers=2`. Document tests post synthetic comments.
+
+The math cases cover five inline expressions, seven display equations, two intentional syntax errors, source toggling, SVG downloads reopened as separate documents, zoom, keyboard focus and 320/390 px layouts. Chromium's accessibility tree exposed all twelve expressions as MathMLMath, including fractions, tables and roots. Browser fullscreen and clipboard were checked in Chromium. Pinch tests require Chromium touch emulation. No physical phone or spoken screen reader was tested.
+
+| Example | Light | Dark |
+| --- | --- | --- |
+| Document | [Reader](screenshots/primer/math/reader-light.png) | [Reader](screenshots/primer/math/reader-dark.png) |
+| Formula viewer | [Dialog](screenshots/primer/math/dialog-light.png) | [Dialog](screenshots/primer/math/dialog-dark.png) |
+| Mobile controls | [Mobile](screenshots/primer/math/mobile-light.png) | [Mobile](screenshots/primer/math/mobile-dark.png) |
+| Mobile fit | [Dialog](screenshots/primer/math/touch-light.png) | [Dialog](screenshots/primer/math/touch-dark.png) |
+| Invalid LaTeX | [Fallback](screenshots/primer/math/errors-light.png) | [Fallback](screenshots/primer/math/errors-dark.png) |
+| Matrix download | [SVG](screenshots/primer/math/matrix-light.svg) | [SVG](screenshots/primer/math/matrix-dark.svg) |
+
+P3 ARM64 image 31ac72a8ba4e passed 78 runtime checks, 41 browser cases and 27 selected Chromium regressions. Four non-Chromium pinch cases were skipped. No full application suite or AMD64 run.
+
+## Markdown tables
+
+On a disposable seeded P3 instance, install the [handbook fixture](../../gitbucket-markdown-plugin/tests/README.md#tabellen) and point GITBUCKET_URL at the isolated server. Run `DISPOSABLE_HANDBOOK=1 npx playwright test tables.spec.ts document.spec.ts math.spec.ts mermaid.spec.ts --browser=all --workers=2`. The document tests write temporary comments.
+
+Table checks cover both colour schemes, 320/390/1024 px resizing, keyboard scrolling, edge shadows, pinning, focus restoration and CSV field escaping in Chromium, Firefox and WebKit. Clipboard readback uses Chromium. The [downloaded CSV](screenshots/primer/tables/messwerte.csv) parses into five records with six fields each, including an embedded line break.
+
+| View | Light | Dark |
+| --- | --- | --- |
+| Reader | [Desktop](screenshots/primer/tables/desktop-light.png) | [Desktop](screenshots/primer/tables/desktop-dark.png) |
+| Touch actions | [Mobile](screenshots/primer/tables/mobile-light.png) | [Mobile](screenshots/primer/tables/mobile-dark.png) |
+| Inspection log | [Expanded](screenshots/primer/tables/dialog-light.png) | [Expanded](screenshots/primer/tables/dialog-dark.png) |
+| Pinned column | [Mobile](screenshots/primer/tables/touch-light.png) | [Mobile](screenshots/primer/tables/touch-dark.png) |
+
+ARM64 image 3c16a42cd3df passed 78 runtime checks and 27 selected regressions. Of 57 browser cases, 50 passed initially and four non-Chromium pinch cases were skipped. All three failures passed in a nine-case rerun after the tests waited for sidebar resizing and checked the specific copy action. Mobile screenshots used touch emulation.
+
+## Markdown code blocks
+
+The Primer theme bundles Prism 1.30.0 in a worker, independent of the source editor and file viewer. Regenerate it with `npm run primer:assets` after installing pinned packages and verify with `npm run primer:check`. The checked-in INTERLIS grammar in scripts/interlis.js comes from the sibling viewer's src/interlis.ts, with TypeScript declarations replaced by a Prism registration. The worker returns token text and types only. Syntax analysis has a three-second timeout per block, with a plain text fallback.
+
+Use the shared [code gallery](../../gitbucket-markdown-plugin/tests/README.md#codebeispiele) in a disposable mira/handbook repository on the seeded image. Set GITBUCKET_URL to the isolated loopback URL and run `DISPOSABLE_HANDBOOK=1 npx playwright test code-block.spec.ts --browser=all --workers=2`. The suite checks the two INTERLIS identifiers, language colours, literal content, clipboard in Chromium, UTF-8 downloads, dialog navigation, wrapping, a 64-line disclosure, scroll position and live issue previews. The responsive checks use 320, 390 and 1200 CSS pixels. Screenshots use Chromium with touch emulation for mobile.
+
+| View | Light | Dark |
+| --- | --- | --- |
+| Reader | [Desktop](screenshots/primer/code-blocks/reader-light.png) | [Desktop](screenshots/primer/code-blocks/reader-dark.png) |
+| Actions | [Desktop](screenshots/primer/code-blocks/actions-light.png) | [Desktop](screenshots/primer/code-blocks/actions-dark.png) |
+| Small screen | [Mobile](screenshots/primer/code-blocks/mobile-light.png) | [Mobile](screenshots/primer/code-blocks/mobile-dark.png) |
+| Touch menu | [Menu](screenshots/primer/code-blocks/menu-light.png) | [Menu](screenshots/primer/code-blocks/menu-dark.png) |
+| Expanded | [Dialog](screenshots/primer/code-blocks/dialog-light.png) | [Dialog](screenshots/primer/code-blocks/dialog-dark.png) |
+| Wrapped lines | [Mobile](screenshots/primer/code-blocks/touch-light.png) | [Mobile](screenshots/primer/code-blocks/touch-dark.png) |
+
+[Downloaded INTERLIS example](screenshots/primer/code-blocks/example.ili)
+
+ARM64 image 9b463341d60a passed 78 runtime checks, 18 code block tests and 53 document, math, Mermaid and table tests. Four Chromium-specific pinch tests were skipped outside Chromium. Of 27 selected regression checks, 26 passed initially. The dark mobile editor formatting menu check timed out once during resizing and passed twice on independent reruns without changes. All 18 top-level gallery payloads matched the input in Chromium, Firefox and WebKit. A Chromium touch gesture scrolled only the long shell block in both themes. No physical phone or AMD64 run.
+
+### Markdown image viewer
+
+2027-01-01 · b3bf4c4 with workspace changes · ARM64 image 7eeb1e37396b · isolated P3 project gbpicture97 on 127.0.0.1:18997. Seeded synthetic fixtures, the INTERLIS viewer, mira/handbook and mira/pictures (main and feature/pictures). Playwright 1.66.1. Run the following with GITBUCKET_URL set to the isolated origin.
+
+```sh
+npm run primer:check
+npm run test:image -- --grep 'direct links'
+DISPOSABLE_PICTURES=1 DISPOSABLE_HANDBOOK=1 npx playwright test tests/pictures.spec.ts tests/math.spec.ts tests/mermaid.spec.ts tests/document.spec.ts --browser=all --workers=4
+```
+
+| View | Light | Dark |
+| --- | --- | --- |
+| Desktop | [Viewer](screenshots/primer/pictures/viewer-1440-light.png) | [Viewer](screenshots/primer/pictures/viewer-1440-dark.png) |
+| Mobile | [Viewer](screenshots/primer/pictures/viewer-390-light.png) | [Viewer](screenshots/primer/pictures/viewer-390-dark.png) |
+| Transparent PNG | [Dark canvas](screenshots/primer/pictures/panorama-light.png) | [Light canvas](screenshots/primer/pictures/panorama-dark.png) |
+
+All three commands exited 0. The direct-link checks passed in both modes. The combined suite passed 67 tests with 8 skips for Chromium-only touch gestures on Firefox and WebKit. Picture checks cover 1440, 1024, 390 and 320 px, DPR 1 and 2, changing sources, preview and saved comments, keyboard, download bytes and broken images. Clipboard and simulated two-finger gestures were exercised in Chromium. Separate Chromium checks verified mouse panning and linked-image navigation. The isolated infra smoke test passed all 78 checks. No physical phone or AMD64 run.
+
+### Static SVG viewer
+
+2027-01-01 · workspace changes over b3bf4c4 · isolated P3 gbsvg98 on port 18998, ARM64 image 4af2facc3ab0, Playwright 1.66.1. The seeded public and private fixtures are documented in the Markdown plugin README. Chromium, Firefox and WebKit covered both schemes at 1440, 1024, 390 and 320 pixels.
+
+- DISPOSABLE_SVG=1 npx playwright test tests/svg.spec.ts --browser=all --workers=3 passed all 21 tests (exit 0). Initial access assertions missed standard redirects. Confirmed the anonymous sign-in redirect and unrelated user dashboard redirect, then corrected the tests. Raw remained text/plain. The repository owner could read both private wiki and repository SVGs.
+- The earlier combined run including tests/pictures.spec.ts and tests/document.spec.ts passed all 41 applicable non-SVG regressions and skipped four Chromium-only gesture cases outside Chromium. Its two SVG redirect assertion failures were covered in the final SVG run above.
+- npm run primer:check, three direct-link and touch source checks and 78 runtime smoke checks passed. Separate requests on the disposable limits branch rejected excessive size, nesting and element counts. A mixed sample retained the rectangle and dropped script, animation, foreignObject and external image elements. No physical device, AMD64 or independent security audit.
+- [Desktop light](screenshots/primer/svg/svg-1440-light.png) · [Desktop dark](screenshots/primer/svg/svg-1440-dark.png) · [Mobile light](screenshots/primer/svg/svg-390-light.png) · [Mobile dark](screenshots/primer/svg/svg-390-dark.png)
+
+### Raster image file previews
+
+2027-01-01 · workspace changes over b3bf4c4 · ARM64 image e30b4f807811 · isolated P3 project gbimages99, port 18999. The public and private image fixtures are described in the Markdown plugin README. Playwright 1.66.1 on Chromium, WebKit and Firefox. Reproduce with GITBUCKET_URL pointing to the disposable origin.
+
+```sh
+npm run primer:check
+DISPOSABLE_PICTURES=1 npx playwright test tests/raster.spec.ts --browser=all --workers=2
+DISPOSABLE_PICTURES=1 DISPOSABLE_SVG=1 npx playwright test tests/pictures.spec.ts tests/svg.spec.ts --browser=all --workers=3
+npm run test:image -- --grep 'direct links|taller line links'
+```
+
+| Scenario | Light | Dark |
+| --- | --- | --- |
+| Transparent PNG | [Desktop](screenshots/primer/raster/shore-1440-light.png) | [Desktop](screenshots/primer/raster/shore-1440-dark.png) |
+| Transparent PNG | [Mobile](screenshots/primer/raster/shore-390-light.png) | [Mobile](screenshots/primer/raster/shore-390-dark.png) |
+| JPEG | [Preview](screenshots/primer/raster/lake-light.png) | [Preview](screenshots/primer/raster/lake-dark.png) |
+
+The initial private-branch test timed out waiting for the dashboard because GitBucket redirected straight to the file after login. The corrected test uses a separate anonymous request context. The example images include a 6000 × 3750 PNG, a portrait, an animated GIF, JPEG, WebP, BMP, AVIF, ICO and an intentionally damaged PNG. Checks include byte-for-byte download, commit-pinned copy in Chromium, canvas options, live animation, native dimensions, overflow at 1440, 1024, 390 and 320 px, and simulated Chromium pinch and drag. No physical device or AMD64 test.
+
+Final results: 17 raster, 47 picture and SVG, and 3 direct-link and source tests passed. Eight Chromium-only gesture cases were skipped on other engines. The Primer asset check and 78 runtime smoke checks passed.

@@ -7,8 +7,8 @@
   "scripts": {
     "test:theme": "playwright test tests/theme.spec.ts tests/screenshots.spec.ts tests/design-system.spec.ts",
     "test:install": "playwright install chromium",
-    "primer:assets": "node scripts/primer-assets.mjs",
-    "primer:check": "node scripts/primer-assets.mjs --check",
+    "primer:assets": "node scripts/primer-assets.mjs && node scripts/prism-assets.mjs",
+    "primer:check": "node scripts/primer-assets.mjs --check && node scripts/prism-assets.mjs --check",
     "test:primer": "playwright test tests/primer --grep-invert \"local comparison\"",
     "primer:report": "playwright test tests/primer/report.spec.ts",
     "test:image": "playwright test tests/image.spec.ts"
@@ -17,6 +17,7 @@
     "@playwright/test": "1.66.1",
     "@primer/octicons": "19.44.0",
     "@primer/primitives": "11.10.1",
-    "axe-core": "4.14.1"
+    "axe-core": "4.14.1",
+    "prismjs": "1.30.0"
   }
 }

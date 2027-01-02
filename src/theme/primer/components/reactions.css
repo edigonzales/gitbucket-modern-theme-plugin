@@ -1,0 +1,67 @@
+.gbp-rx {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 16px 12px;
+  color: var(--fgColor-muted);
+  font: var(--text-body-shorthand-small);
+  white-space: normal;
+}
+.gbp-rx:empty { display: none; }
+.gbp-rx [role=alert] { color: var(--fgColor-danger); }
+.gbp-rx-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 34px);
+  position: fixed;
+  z-index: 1060;
+  padding: 6px;
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  background: var(--overlay-bgColor);
+  border: 1px solid var(--borderColor-default);
+  border-radius: 12px;
+  box-shadow: var(--shadow-floating-medium);
+}
+.gbp-rx button, .gbp-rx-picker button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 99px;
+  border: 1px solid var(--borderColor-default);
+  background: transparent;
+  color: var(--fgColor-muted);
+  font: 500 12px/16px var(--fontStack-system);
+  cursor: pointer;
+}
+.gbp-rx .gbp-rx-add { width: 26px; padding: 0; }
+.gbp-rx-picker button { height: 34px; padding: 0; border-color: transparent; border-radius: 6px; }
+.gbp-rx img { width: 16px; height: 16px; }
+.gbp-rx-picker img { width: 20px; height: 20px; }
+.gbp-rx button[aria-disabled=true] { cursor: default; }
+.gbp-rx[aria-busy=true] button { cursor: progress; }
+:is(.gbp-rx,.gbp-rx-picker) button:not([aria-disabled]):hover,
+.gbp-rx button[aria-expanded=true] { background: var(--control-transparent-bgColor-hover); }
+:is(.gbp-rx,.gbp-rx-picker) button[aria-pressed=true] {
+  border-color: var(--borderColor-accent-emphasis);
+  background: var(--reactionButton-selected-bgColor-rest);
+  color: var(--reactionButton-selected-fgColor-rest);
+}
+:is(.gbp-rx,.gbp-rx-picker) button[aria-pressed=true]:hover {
+  background: var(--reactionButton-selected-bgColor-hover);
+  color: var(--reactionButton-selected-fgColor-hover);
+}
+:is(.gbp-rx,.gbp-rx-picker) button:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 1px;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .gbp-rx { padding: 0 8px 8px; }
+  .gbp-rx-picker { grid-template-columns: repeat(4, 44px); }
+  .gbp-rx-picker button, .gbp-rx button { min-width: 44px; height: 44px; }
+}
+/* A spanning review cell must not change the intrinsic widths of split diff columns. */
+table.diff .gbp-rx { contain: inline-size; }

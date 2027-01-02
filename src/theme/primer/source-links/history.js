@@ -155,7 +155,7 @@
       }
       clearTimeout(timer);
       copied(true);
-      timer = setTimeout(() => copied(false), 1800);
+      timer = setTimeout(() => copied(false), 2000);
     });
     function copied(done) {
       copy.classList.toggle('gbp-copied', done);
